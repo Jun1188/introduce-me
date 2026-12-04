@@ -4,6 +4,7 @@ from html import escape
 from pathlib import Path
 import argparse
 import json
+import os
 import re
 from urllib.request import Request, urlopen
 
@@ -20,6 +21,12 @@ def get_repos():
     rows = []
     for page in range(1, 11):
         req = Request(URL + str(page), headers={"Accept": "application/vnd.github+json", "User-Agent": "introduce-me-public-repo-links"})
+        # Use the runner's ephemeral GitHub token to avoid anonymous IP limits.
+        # This fixed public endpoint still returns public repos only; never forward
+        # the authorization header to a redirect target.
+        token = os.environ.get("GH_TOKEN")
+        if token:
+            req.add_unredirected_header("Authorization", "Bearer " + token)
         with urlopen(req, timeout=30) as response:
             batch = json.load(response)
         if not isinstance(batch, list) or len(batch) > 100:

@@ -34,6 +34,7 @@ jobs:
       - name: Fetch exact public counts and verify the rendered activity chapter
         env:
           TZ: Asia/Seoul
+          GH_TOKEN: ${{ github.token }}
         run: |
           python scripts/refresh_activity.py
           python scripts/render_activity.py
