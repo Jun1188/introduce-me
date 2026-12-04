@@ -1,0 +1,72 @@
+name: Refresh portfolio GitHub activity
+
+on:
+  schedule:
+    # 09:17 KST, on the 1st and 15th of every month.
+    - cron: '17 0 1,15 * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Commit the verified activity and project links, and rebuild Pages'
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: portfolio-activity-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch exact public counts and verify the rendered activity chapter
+        env:
+          TZ: Asia/Seoul
+        run: |
+          python scripts/refresh_activity.py
+          python scripts/render_activity.py
+          python scripts/refresh_project_links.py
+          python tests/test_project_links.py
+          python tests/test_activity_data.py
+          python tests/test_content.py
+          git diff --check
+      - name: Commit only the public activity snapshot and generated links
+        if: github.event_name == 'schedule' || inputs.publish
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git add -- data/github-activity.json index.html
+          if git diff --cached --quiet; then
+            echo 'No local changes.'
+          else
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh public GitHub activity snapshot'
+            git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
+          fi
+      - name: Request the branch-based Pages build and check the public snapshot
+        if: github.event_name == 'schedule' || inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if python scripts/check_public_activity.py; then
+            echo 'Public snapshot already matches.'
+            exit 0
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status
+          for attempt in {1..30}; do
+            sleep 12
+            if python scripts/check_public_activity.py; then exit 0; fi
+          done
+          echo 'Pages did not serve the expected snapshot before the verification deadline.' >&2
+          exit 1

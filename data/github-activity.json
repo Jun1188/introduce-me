@@ -3,8 +3,8 @@
   "username": "Jun1188",
   "source": "GitHub public profile contribution calendar (unauthenticated)",
   "profile_url": "https://github.com/Jun1188",
-  "as_of": "2026-11-12",
-  "retrieved_at": "2026-11-12T13:23:25.849020+00:00",
+  "as_of": "2026-12-04",
+  "retrieved_at": "2026-12-04T08:15:52.006813+00:00",
   "metric": "profile_contributions",
   "scope_note_ko": "GitHub 공개 프로필에 표시된 기여 수입니다. 커밋만의 수치가 아니며, 프로필 설정에 따라 익명화된 비공개 기여가 포함될 수 있습니다. 비공개 저장소명이나 내용은 수집하지 않습니다.",
   "display_note_ko": "기여가 0인 월은 생략하고 활동이 많은 월을 먼저 보여줍니다. 월별 비교이며 시간 연속 그래프가 아닙니다.",
@@ -3884,13 +3884,13 @@
     },
     {
       "year": 2026,
-      "count": 527,
-      "active_days": 95,
+      "count": 706,
+      "active_days": 109,
       "observed_from": "2026-01-01",
-      "observed_through": "2026-11-12",
+      "observed_through": "2026-12-04",
       "daily_data_complete": true,
-      "observed_days": 316,
-      "github_reported_total": 527,
+      "observed_days": 338,
+      "github_reported_total": 706,
       "months": [
         {
           "month": "2026-01",
@@ -5115,7 +5115,7 @@
             },
             {
               "date": "2026-08-21",
-              "level": 2,
+              "level": 1,
               "count": 14
             },
             {
@@ -5494,8 +5494,8 @@
         },
         {
           "month": "2026-11",
-          "count": 244,
-          "active_days": 11,
+          "count": 340,
+          "active_days": 22,
           "days": [
             {
               "date": "2026-11-01",
@@ -5509,7 +5509,7 @@
             },
             {
               "date": "2026-11-03",
-              "level": 4,
+              "level": 3,
               "count": 42
             },
             {
@@ -5555,7 +5555,125 @@
             {
               "date": "2026-11-12",
               "level": 1,
-              "count": 8
+              "count": 13
+            },
+            {
+              "date": "2026-11-13",
+              "level": 0,
+              "count": 0
+            },
+            {
+              "date": "2026-11-14",
+              "level": 1,
+              "count": 12
+            },
+            {
+              "date": "2026-11-15",
+              "level": 1,
+              "count": 5
+            },
+            {
+              "date": "2026-11-16",
+              "level": 1,
+              "count": 5
+            },
+            {
+              "date": "2026-11-17",
+              "level": 1,
+              "count": 1
+            },
+            {
+              "date": "2026-11-18",
+              "level": 0,
+              "count": 0
+            },
+            {
+              "date": "2026-11-19",
+              "level": 0,
+              "count": 0
+            },
+            {
+              "date": "2026-11-20",
+              "level": 0,
+              "count": 0
+            },
+            {
+              "date": "2026-11-21",
+              "level": 0,
+              "count": 0
+            },
+            {
+              "date": "2026-11-22",
+              "level": 0,
+              "count": 0
+            },
+            {
+              "date": "2026-11-23",
+              "level": 1,
+              "count": 13
+            },
+            {
+              "date": "2026-11-24",
+              "level": 1,
+              "count": 10
+            },
+            {
+              "date": "2026-11-25",
+              "level": 1,
+              "count": 9
+            },
+            {
+              "date": "2026-11-26",
+              "level": 0,
+              "count": 0
+            },
+            {
+              "date": "2026-11-27",
+              "level": 1,
+              "count": 3
+            },
+            {
+              "date": "2026-11-28",
+              "level": 1,
+              "count": 5
+            },
+            {
+              "date": "2026-11-29",
+              "level": 2,
+              "count": 16
+            },
+            {
+              "date": "2026-11-30",
+              "level": 1,
+              "count": 12
+            }
+          ],
+          "complete_month": true
+        },
+        {
+          "month": "2026-12",
+          "count": 83,
+          "active_days": 3,
+          "days": [
+            {
+              "date": "2026-12-01",
+              "level": 4,
+              "count": 57
+            },
+            {
+              "date": "2026-12-02",
+              "level": 1,
+              "count": 9
+            },
+            {
+              "date": "2026-12-03",
+              "level": 2,
+              "count": 17
+            },
+            {
+              "date": "2026-12-04",
+              "level": 0,
+              "count": 0
             }
           ],
           "complete_month": false
@@ -5567,13 +5685,18 @@
   "active_months_ranked": [
     {
       "month": "2026-11",
-      "count": 244,
-      "active_days": 11
+      "count": 340,
+      "active_days": 22
     },
     {
       "month": "2026-10",
       "count": 92,
       "active_days": 16
+    },
+    {
+      "month": "2026-12",
+      "count": 83,
+      "active_days": 3
     },
     {
       "month": "2026-08",
