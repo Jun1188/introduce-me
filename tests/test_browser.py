@@ -5,7 +5,7 @@ OUT=Path('test-results');OUT.mkdir(exist_ok=True)
 URL=os.environ.get('BASE_URL','http://127.0.0.1:8000')
 results=[]
 with sync_playwright() as p:
- browser=p.chromium.launch()
+ browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE'))
  for width in [1440,768,390,320]:
   context=browser.new_context(viewport={'width':width,'height':900},device_scale_factor=1,has_touch=width<500)
   page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -24,7 +24,7 @@ with sync_playwright() as p:
   assert [' '.join(t.split()) for t in page.locator('.creator-grid h3').all_inner_texts()]==expected_titles
   page.locator('#creating').scroll_into_view_if_needed()
   page.screenshot(path=str(OUT/f'creating-{width}.png'))
-  for category,count in [('game',2),('tool',4),('all',6)]:
+  for category,count in [('game',4),('tool',4),('all',8)]:
    page.locator(f'[data-filter="{category}"]').click()
    expect(page.locator('[data-kind]:visible')).to_have_count(count)
    expect(page.locator(f'[data-filter="{category}"]')).to_have_attribute('aria-pressed','true')
@@ -59,7 +59,7 @@ with sync_playwright() as p:
  context=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844})
  page=context.new_page();page.goto(URL)
  page.locator('#work-details > summary').click()
- expect(page.locator('[data-kind]:visible')).to_have_count(6)
+ expect(page.locator('[data-kind]:visible')).to_have_count(8)
  expect(page.locator('#knowledge h2')).to_be_visible()
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
  context.close()

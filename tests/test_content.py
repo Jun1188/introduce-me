@@ -43,6 +43,16 @@ class Content(unittest.TestCase):
   self.assertNotIn('2024',activity)
   for target in ['work','knowledge','creating','community','record','activity','contact']:
    self.assertIn('href="#'+target+'"',self.text.split('<section class="work')[0])
+ def test_recent_public_examples_and_rendering(self):
+  import json
+  activity=self.text.split('<section id="activity"')[1].split('</section>')[0]
+  snapshot=json.loads((ROOT/'data/github-activity.json').read_text())
+  self.assertIn('GitHub 기여 기록',activity)
+  self.assertIn('집계 기준: '+snapshot['as_of'],activity)
+  self.assertIn('chaos-tank-arena',self.doc.ids)
+  self.assertIn('yutochess',self.doc.ids)
+  self.assertIn('https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/pull/3',self.doc.links)
+  self.assertIn('https://github.com/Jun1188/2DGP26_TermProj-Yutochess',self.doc.links)
  def test_images(self):
   for i in self.doc.images:self.assertTrue(i.get('alt'));self.assertTrue(i.get('width'));self.assertTrue(i.get('height'))
 if __name__=='__main__':unittest.main()
