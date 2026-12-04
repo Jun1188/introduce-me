@@ -4,7 +4,7 @@
   "source": "GitHub public profile contribution calendar (unauthenticated)",
   "profile_url": "https://github.com/Jun1188",
   "as_of": "2026-12-04",
-  "retrieved_at": "2026-12-04T08:15:52.006813+00:00",
+  "retrieved_at": "2026-12-04T08:37:24.763658+00:00",
   "metric": "profile_contributions",
   "scope_note_ko": "GitHub 공개 프로필에 표시된 기여 수입니다. 커밋만의 수치가 아니며, 프로필 설정에 따라 익명화된 비공개 기여가 포함될 수 있습니다. 비공개 저장소명이나 내용은 수집하지 않습니다.",
   "display_note_ko": "기여가 0인 월은 생략하고 활동이 많은 월을 먼저 보여줍니다. 월별 비교이며 시간 연속 그래프가 아닙니다.",
@@ -3884,13 +3884,13 @@
     },
     {
       "year": 2026,
-      "count": 706,
-      "active_days": 109,
+      "count": 712,
+      "active_days": 110,
       "observed_from": "2026-01-01",
       "observed_through": "2026-12-04",
       "daily_data_complete": true,
       "observed_days": 338,
-      "github_reported_total": 706,
+      "github_reported_total": 712,
       "months": [
         {
           "month": "2026-01",
@@ -5652,8 +5652,8 @@
         },
         {
           "month": "2026-12",
-          "count": 83,
-          "active_days": 3,
+          "count": 89,
+          "active_days": 4,
           "days": [
             {
               "date": "2026-12-01",
@@ -5672,8 +5672,8 @@
             },
             {
               "date": "2026-12-04",
-              "level": 0,
-              "count": 0
+              "level": 1,
+              "count": 6
             }
           ],
           "complete_month": false
@@ -5695,8 +5695,8 @@
     },
     {
       "month": "2026-12",
-      "count": 83,
-      "active_days": 3
+      "count": 89,
+      "active_days": 4
     },
     {
       "month": "2026-08",
