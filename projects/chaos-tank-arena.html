@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chaos Tank Arena — 코드베이스 · 그래픽스 파이프라인 · 구현 기술 · 트러블슈팅</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0e12;
+  --bg-elev: #131720;
+  --bg-card: #181d28;
+  --bg-card-hover: #1e2433;
+  --bg-code: #0b0d11;
+  --border: rgba(216, 184, 138, 0.14);
+  --border-strong: rgba(245, 158, 11, 0.38);
+  --text: #e8eaef;
+  --text-muted: #9aa3b2;
+  --text-dim: #6f7887;
+  --amber: #f59e0b;
+  --amber-hot: #ff7a1a;
+  --sand: #d8b88a;
+  --cyan: #22d3ee;
+  --emerald: #34d399;
+  --crimson: #f43f5e;
+  --violet: #a78bfa;
+  --grid-line: rgba(216, 184, 138, 0.035);
+  --shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+  --font-display: 'Chakra Petch', 'Noto Sans KR', sans-serif;
+  --font-body: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+}
+
+[data-theme="light"] {
+  --bg: #f4f1ea;
+  --bg-elev: #fbf9f4;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f9f5ec;
+  --bg-code: #f0ece3;
+  --border: rgba(58, 49, 36, 0.14);
+  --border-strong: rgba(194, 96, 10, 0.45);
+  --text: #1c1f26;
+  --text-muted: #4b5362;
+  --text-dim: #747d8c;
+  --amber: #c26508;
+  --amber-hot: #d9530f;
+  --sand: #8c6a3a;
+  --cyan: #0891b2;
+  --emerald: #059669;
+  --crimson: #e11d48;
+  --violet: #6d28d9;
+  --grid-line: rgba(120, 96, 60, 0.055);
+  --shadow: 0 12px 30px rgba(38, 30, 18, 0.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 36px 36px;
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.72;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+
+.scroll-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--amber), var(--amber-hot), var(--cyan));
+  z-index: 1000;
+  transition: width 0.08s linear;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.7rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: var(--text);
+}
+.brand-badge {
+  width: 34px; height: 34px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--amber-hot), var(--amber));
+  color: #0b0d11;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: grid;
+  place-items: center;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 18px rgba(255, 122, 26, 0.35);
+}
+.brand-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  letter-spacing: 0.03em;
+}
+.brand-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.topbar-nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  transition: all 0.16s ease;
+}
+.topbar-nav a:hover, .topbar-nav a.active {
+  color: var(--amber);
+  background: rgba(245, 158, 11, 0.09);
+  border-color: rgba(245, 158, 11, 0.28);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.back-link {
+  text-decoration: none;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  color: var(--emerald);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.38rem 0.75rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  transition: background 0.16s ease;
+}
+.back-link:hover { background: rgba(52, 211, 153, 0.22); }
+
+.theme-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, transform 0.12s ease;
+}
+.theme-btn:hover {
+  border-color: var(--amber);
+  transform: translateY(-1px);
+}
+
+.layout {
+  max-width: 1460px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  gap: 2rem;
+  padding: 1.8rem 1.5rem 5rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 76px;
+  align-self: start;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  padding-right: 0.4rem;
+}
+.toc-box {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+}
+.toc-heading {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--sand);
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.toc-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+.toc-list a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  border-left: 2px solid transparent;
+  transition: all 0.15s ease;
+}
+.toc-list a.sub {
+  padding-left: 1.25rem;
+  font-size: 0.77rem;
+  color: var(--text-dim);
+}
+.toc-list a:hover {
+  color: var(--text);
+  background: rgba(245, 158, 11, 0.06);
+}
+.toc-list a.active {
+  color: var(--amber);
+  border-left-color: var(--amber);
+  background: rgba(245, 158, 11, 0.1);
+  font-weight: 600;
+}
+.toc-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--sand);
+  opacity: 0.85;
+}
+
+.source-box {
+  margin-top: 1rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.source-box ul {
+  margin: 0.45rem 0 0;
+  padding-left: 1rem;
+}
+.source-box li { margin-bottom: 0.25rem; }
+.source-box code { font-size: 0.7rem; }
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(680px 300px at 90% 10%, rgba(255, 122, 26, 0.16), transparent 70%),
+    radial-gradient(500px 260px at 15% 95%, rgba(34, 211, 238, 0.10), transparent 70%),
+    var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 2.2rem 2.4rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 2.2rem;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--amber-hot), var(--sand), var(--cyan));
+}
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--amber);
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  margin-bottom: 0.9rem;
+}
+.hero h1 {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+.hero h1 span { color: var(--amber); }
+.hero-desc {
+  margin: 0 0 1.35rem;
+  max-width: 80ch;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+}
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.5rem;
+}
+.meta-chip {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 0.3rem 0.68rem;
+  border-radius: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.meta-chip strong { color: var(--text); }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.8rem;
+}
+.kpi {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  position: relative;
+  overflow: hidden;
+}
+.kpi::after {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent, var(--amber));
+}
+.kpi-val {
+  font-family: var(--font-display);
+  font-size: 1.52rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+}
+.kpi-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+.kpi-sub {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--text-dim);
+  margin-top: 0.15rem;
+}
+
+section.doc-section {
+  margin-bottom: 3rem;
+  scroll-margin-top: 84px;
+}
+.sec-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.35rem;
+  border-bottom: 1px solid var(--border);
+}
+.sec-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.sec-index {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--amber);
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+}
+.sec-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  letter-spacing: 0.01em;
+}
+.sec-tag {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+
+h3.subsec {
+  font-family: var(--font-display);
+  font-size: 1.14rem;
+  margin: 1.85rem 0 0.85rem;
+  color: var(--sand);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  scroll-margin-top: 84px;
+}
+h3.subsec::before {
+  content: "";
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  background: var(--amber);
+  display: inline-block;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.2rem 1.3rem;
+  transition: border-color 0.16s ease;
+}
+.card:hover { border-color: rgba(245, 158, 11, 0.32); }
+.card-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  padding: 0.08rem 0.36rem;
+  border-radius: 4px;
+  color: var(--sand);
+}
+pre {
+  margin: 0.75rem 0;
+  padding: 0.95rem 1.1rem;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+pre code { background: none; border: none; padding: 0; color: inherit; }
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-card);
+  margin: 0.8rem 0 1.2rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+th, td {
+  padding: 0.72rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th {
+  background: var(--bg-elev);
+  color: var(--sand);
+  font-family: var(--font-mono);
+  font-size: 0.77rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(245, 158, 11, 0.035); }
+td.num { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+
+.badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.b-jun { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+.b-park { background: rgba(34, 211, 238, 0.13); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.35); }
+.b-both { background: rgba(167, 139, 250, 0.15); color: var(--violet); border: 1px solid rgba(167, 139, 250, 0.35); }
+.b-ok { background: rgba(52, 211, 153, 0.14); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.35); }
+.b-warn { background: rgba(244, 63, 94, 0.14); color: var(--crimson); border: 1px solid rgba(244, 63, 94, 0.35); }
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 155px 1fr 56px;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.55rem;
+  font-size: 0.82rem;
+}
+.bar-label {
+  font-family: var(--font-mono);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar-track {
+  height: 11px;
+  background: var(--bg-code);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--amber-hot), var(--amber));
+}
+.bar-fill.cyan { background: linear-gradient(90deg, #0284c7, var(--cyan)); }
+.bar-fill.emerald { background: linear-gradient(90deg, #059669, var(--emerald)); }
+.bar-val {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--sand);
+  text-align: right;
+}
+
+.figure-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.figure-stage {
+  position: relative;
+  background: #ffffff;
+  padding: 0.6rem;
+  cursor: zoom-in;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+}
+.figure-stage img {
+  max-width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.2s ease;
+}
+.figure-stage:hover img { transform: scale(1.015); }
+.figure-zoom-hint {
+  position: absolute;
+  right: 10px; bottom: 10px;
+  background: rgba(12, 14, 18, 0.78);
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+}
+.figure-cap {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.figure-cap strong { color: var(--text); }
+
+.pipeline-rail {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+.pass-btn {
+  text-align: left;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.8rem 0.75rem;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.pass-btn:hover { border-color: var(--amber); transform: translateY(-2px); }
+.pass-btn.active {
+  background: linear-gradient(160deg, rgba(245, 158, 11, 0.16), var(--bg-card));
+  border-color: var(--amber);
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+}
+.pass-num {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--amber);
+  margin-bottom: 0.25rem;
+}
+.pass-name { font-weight: 700; font-size: 0.86rem; line-height: 1.3; }
+.pass-sub { font-family: var(--font-mono); font-size: 0.69rem; color: var(--text-dim); margin-top: 0.3rem; }
+
+.pass-detail {
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 1.3rem 1.45rem;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1.3rem;
+}
+.pass-detail h4 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--amber);
+}
+.pass-meta-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.83rem;
+}
+.pass-meta-list li {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+}
+.pass-meta-list span.lbl {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 0.15rem;
+}
+
+.touch-highlight {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+  margin-top: 0.75rem;
+  font-size: 0.83rem;
+}
+.touch-highlight strong { color: var(--amber); }
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+}
+.filter-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.pill-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.pill-btn:hover { color: var(--text); border-color: var(--sand); }
+.pill-btn.active {
+  background: var(--amber);
+  color: #0b0d11;
+  border-color: var(--amber);
+  font-weight: 700;
+}
+.search-input {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 8px;
+  min-width: 240px;
+  outline: none;
+}
+.search-input:focus { border-color: var(--amber); }
+
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 1rem;
+}
+.tech-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.tech-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+.tech-card.hidden { display: none; }
+.tech-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.tech-head h4 { margin: 0; font-size: 0.99rem; line-height: 1.35; }
+.tech-summary { margin: 0; font-size: 0.85rem; color: var(--text-muted); }
+.tech-formula {
+  font-family: var(--font-mono);
+  font-size: 0.77rem;
+  background: var(--bg-code);
+  border-left: 3px solid var(--amber);
+  padding: 0.5rem 0.7rem;
+  border-radius: 0 6px 6px 0;
+  color: var(--sand);
+  overflow-x: auto;
+}
+.tech-details {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.83rem;
+  color: var(--text);
+}
+.tech-details li { margin-bottom: 0.25rem; }
+.tech-foot {
+  margin-top: auto;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.73rem;
+}
+
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+  gap: 1rem;
+}
+.case-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.case-card.hidden { display: none; }
+.case-top {
+  background: var(--bg-elev);
+  padding: 0.9rem 1.15rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.case-top h4 { margin: 0; font-size: 0.96rem; }
+.case-body {
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-size: 0.85rem;
+}
+.case-row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 0.65rem;
+  align-items: start;
+}
+.case-tag {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 0.16rem 0.3rem;
+  border-radius: 4px;
+}
+.ct-sym { background: rgba(244, 63, 94, 0.15); color: var(--crimson); }
+.ct-why { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+.ct-fix { background: rgba(52, 211, 153, 0.15); color: var(--emerald); }
+.ct-ev  { background: rgba(34, 211, 238, 0.13); color: var(--cyan); }
+
+.chart-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 1.2rem;
+}
+.chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+.chart-canvas-wrap { position: relative; width: 100%; overflow-x: auto; }
+#perfChartSvg { width: 100%; min-width: 680px; height: 290px; display: block; }
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(12, 14, 18, 0.94);
+  color: #f1f5f9;
+  border: 1px solid var(--amber);
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  line-height: 1.5;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  display: none;
+  z-index: 50;
+  white-space: nowrap;
+}
+
+.callout {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-left: 4px solid var(--amber);
+  border-radius: 8px;
+  padding: 0.9rem 1.1rem;
+  font-size: 0.87rem;
+  margin: 1rem 0;
+}
+.callout.cyan {
+  background: rgba(34, 211, 238, 0.07);
+  border-color: rgba(34, 211, 238, 0.28);
+  border-left-color: var(--cyan);
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 9, 13, 0.88);
+  backdrop-filter: blur(8px);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+.lightbox.open { display: flex; }
+.lightbox-inner {
+  max-width: 94vw;
+  max-height: 92vh;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.lightbox-inner img {
+  max-width: 88vw;
+  max-height: 78vh;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 6px;
+}
+.lightbox-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+.lightbox-close {
+  background: var(--crimson);
+  color: #fff;
+  border: none;
+  padding: 0.35rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+footer {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+@media (max-width: 1080px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .pipeline-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pass-detail { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .pipeline-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tech-grid, .case-grid { grid-template-columns: 1fr; }
+  .hero { padding: 1.4rem; }
+  .topbar-nav { display: none; }
+}
+@media print {
+  .topbar, .sidebar, .filter-bar, .theme-btn { display: none !important; }
+  .layout { display: block; padding: 0; }
+  body { background: #fff; color: #111; }
+  .card, .tech-card, .case-card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<header class="topbar">
+  <a class="brand" href="#top">
+    <div class="brand-badge">CTA</div>
+    <div>
+      <div class="brand-title">CHAOS TANK ARENA — 기술 아키텍처 정리</div>
+      <div class="brand-sub">C++23 · OpenGL · GLSL · Git 91 Commits · Graphify 2,772 Nodes</div>
+    </div>
+  </a>
+  <nav class="topbar-nav" aria-label="주요 섹션">
+    <a href="#sec-codebase">1. 코드베이스</a>
+    <a href="#sec-pipeline">2. 그래픽스 파이프라인</a>
+    <a href="#sec-features">3. 기능 구현 기술</a>
+    <a href="#sec-challenges">4. 난관과 해결</a>
+    <a href="#sec-tools">5. 도구·협업·이력</a>
+  </nav>
+  <div class="topbar-actions"><a class="back-link" href="../index.html#chaos-tank-arena">← 포트폴리오</a><button class="theme-btn" id="themeToggle" type="button" title="다크/라이트 테마 전환">THEME: DARK</button></div>
+</header>
+
+<div class="layout" id="top">
+  <aside class="sidebar">
+    <div class="toc-box">
+      <div class="toc-heading">Technical Dossier TOC</div>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#sec-codebase"><span class="toc-num">01</span> 코드베이스 아키텍처</a></li>
+        <li><a class="sub" href="#sub-modules">모듈 경계와 규모</a></li>
+        <li><a class="sub" href="#sub-graphify">Graphify 지식 그래프</a></li>
+        <li><a class="sub" href="#sub-figures-arch">아키텍처·커밋·LOC 도표</a></li>
+
+        <li><a href="#sec-pipeline"><span class="toc-num">02</span> 그래픽스 파이프라인</a></li>
+        <li><a class="sub" href="#sub-loop">120Hz 고정 틱 &amp; 보간</a></li>
+        <li><a class="sub" href="#sub-gpu-passes">6단계 GPU 렌더 패스</a></li>
+        <li><a class="sub" href="#sub-my-render">변준영 직접 구현 렌더 영역</a></li>
+        <li><a class="sub" href="#sub-shaders">셰이더 &amp; 버퍼 인벤토리</a></li>
+
+        <li><a href="#sec-features"><span class="toc-num">03</span> 기능별 구현 기술</a></li>
+        <li><a class="sub" href="#sub-tech-matrix">22대 구현 기술 카탈로그</a></li>
+        <li><a class="sub" href="#sub-curves">모션 블러 · 보간 곡선</a></li>
+
+        <li><a href="#sec-challenges"><span class="toc-num">04</span> 어려웠던 점과 해결</a></li>
+        <li><a class="sub" href="#sub-perf-log">성능 경고 로그 실측 분석</a></li>
+        <li><a class="sub" href="#sub-casebook">12대 트러블슈팅 사례집</a></li>
+
+        <li><a href="#sec-tools"><span class="toc-num">05</span> 도구 · 협업 · 커밋 이력</a></li>
+        <li><a class="sub" href="#sub-live-editor">라이브 에디터 &amp; 맵 도구</a></li>
+        <li><a class="sub" href="#sub-contrib">Git 기준 역할 · 감사 · 일정</a></li>
+      </ul>
+    </div>
+    <div class="source-box">
+      <strong>검증 및 참고 자료</strong>
+      <ul>
+        <li>Git HEAD 커밋 이력 (91커밋 전수 대조)</li>
+        <li><code>graphify-out/GRAPH_REPORT.md</code> &amp; <code>graph.json</code></li>
+        <li><code>docs/CODEBASE_OVERVIEW.md</code></li>
+        <li><code>docs/junDevLog-2026-11-26 ~ 12-05.md</code> (변준영 작성)</li>
+        <li><code>log/perf-warnings-2026-12-05.log</code> (변준영 수집)</li>
+        <li><code>assets/props/README.md</code> · 최종보고서 v1.2</li>
+      </ul>
+    </div>
+  </aside>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-kicker">2026-2 COMPUTER GRAPHICS TERM PROJECT · TEAM IDIOTs (변준영 · 박재성)</div>
+      <h1>Chaos Tank Arena <span>기술 종합 정리</span></h1>
+      <p class="hero-desc">
+        과장된 강체 물리(TABS식 코믹 반동)와 공중 트릭샷 슬로우·메가탄을 결합한 OpenGL 3D 탱크 액션 게임입니다.
+        Git 커밋 이력과 정적 지식 그래프(<code>graphify</code>), 직접 기록한 개발·성능 로그를 교차 대조해
+        <strong>코드베이스 아키텍처</strong>, <strong>120Hz 시뮬레이션과 6패스 GPU 파이프라인(직접 손댄 렌더 단계 포함)</strong>,
+        <strong>22개 구현 기술</strong>, 그리고 <strong>12건의 핵심 트러블슈팅</strong>을 정리했습니다.
+      </p>
+      <div class="meta-strip">
+        <span class="meta-chip"><strong>팀원</strong> 변준영(게임 로직·물리·AI·도구·에셋·실씬 렌더/최적화) · 박재성(렌더 라이브러리 코어)</span>
+        <span class="meta-chip"><strong>스택</strong> C++23 · OpenGL · GLSL · GLFW · GLEW · Assimp · GLM · XAudio2 · ImGui</span>
+        <span class="meta-chip"><strong>저장소</strong> <a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL" style="color:var(--amber);text-decoration:none;">Jun1188/Chaos_Tank_Arena_OpenGL ↗</a></span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi" style="--accent: var(--amber)">
+          <div class="kpi-val">22,941</div>
+          <div class="kpi-label">총 코드 라인(LOC)</div>
+          <div class="kpi-sub">91커밋 (변준영 77 · 박재성 14)</div>
+        </div>
+        <div class="kpi" style="--accent: var(--cyan)">
+          <div class="kpi-val">2,772</div>
+          <div class="kpi-label">Graphify 노드</div>
+          <div class="kpi-sub">5,261 엣지 · 165 커뮤니티</div>
+        </div>
+        <div class="kpi" style="--accent: var(--emerald)">
+          <div class="kpi-val">0건</div>
+          <div class="kpi-label">모듈 순환 의존</div>
+          <div class="kpi-sub">game ↔ render 직접 include 0</div>
+        </div>
+        <div class="kpi" style="--accent: var(--amber-hot)">
+          <div class="kpi-val">120 Hz</div>
+          <div class="kpi-label">고정 물리 틱</div>
+          <div class="kpi-sub">최대 6틱/프레임 · α 보간</div>
+        </div>
+        <div class="kpi" style="--accent: var(--violet)">
+          <div class="kpi-val">6 Pass</div>
+          <div class="kpi-label">GPU 렌더 파이프라인</div>
+          <div class="kpi-sub">전 패스 연동·바닥 POM·HUD</div>
+        </div>
+        <div class="kpi" style="--accent: var(--crimson)">
+          <div class="kpi-val">240×300m</div>
+          <div class="kpi-label">절차 생성 던전</div>
+          <div class="kpi-sub">12방 · 적 18 · 경사로 12 · 통 22</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 1: CODEBASE ARCHITECTURE                             -->
+    <!-- ============================================================ -->
+    <section class="doc-section" id="sec-codebase">
+      <div class="sec-header">
+        <div class="sec-title-wrap">
+          <span class="sec-index">01</span>
+          <h2>코드베이스 아키텍처 &amp; Graphify 분석</h2>
+        </div>
+        <span class="sec-tag">86 Source Files · AST 88% Extracted · 0 Import Cycles</span>
+      </div>
+
+      <h3 class="subsec" id="sub-modules">1.1 모듈 구조와 의존 방향</h3>
+      <p>
+        게임 로직(<code>src/game</code>, 변준영)과 렌더 라이브러리(<code>src/render</code>, 박재성)는 서로의 내부 헤더를 직접 포함하지 않습니다.
+        양쪽 모듈은 <code>src/shared/RenderBridge.h</code>의 순수 값 타입(<code>RenderFrameSnapshot</code>, <code>FXEvent</code>, <code>PresentedView</code>, <code>OBB</code>)으로만
+        데이터를 주고받습니다. <code>src/main.cpp</code>가 프레임 루프와 렌더 효과 연동을 조립하고, <code>src/tmpBoxing/</code>이
+        스냅샷을 받아 실제 Meshy 모델·바닥 POM·2패스 반투명·배치 드로우로 출력합니다.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>영역</th>
+              <th>경로 / 네임스페이스</th>
+              <th style="text-align:right">파일 수</th>
+              <th style="text-align:right">코드 줄 수</th>
+              <th>담당 (Git 기준)</th>
+              <th>핵심 책임 및 구성 요소</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>게임 로직</strong></td>
+              <td><code>src/game/</code> · <code>namespace game</code></td>
+              <td class="num">31</td>
+              <td class="num">9,457</td>
+              <td><span class="badge b-jun">변준영</span></td>
+              <td><code>TimeManager</code>(120Hz 고정 틱), <code>ArenaScene</code>, <code>TankEntity</code>, <code>Physics</code>(OBB·SAT·슬랩), <code>Enemy</code>/<code>EnemyBt</code>, <code>TrickshotController</code>, <code>GameHud</code>, <code>SoundBank</code>, <code>MapData</code>/<code>MiniJson</code>, <code>LiveLink</code></td>
+            </tr>
+            <tr>
+              <td><strong>실제 씬 렌더 어댑터</strong></td>
+              <td><code>src/tmpBoxing/</code> · <code>namespace tmpBoxing</code></td>
+              <td class="num">6</td>
+              <td class="num">2,587</td>
+              <td><span class="badge b-jun">변준영</span></td>
+              <td><code>PreviewRenderer</code>(바닥 POM·Meshy 맵 소품/VFX 렌더링·2패스 반투명·모션 블러 곡선·프러스텀 컬링·배치 드로우), <code>SandTankModel</code>(파츠 필터·휘도 리컬러), <code>AssetPath</code></td>
+            </tr>
+            <tr>
+              <td><strong>렌더 라이브러리</strong></td>
+              <td><code>src/render/</code> · <code>namespace render</code></td>
+              <td class="num">31</td>
+              <td class="num">3,902</td>
+              <td><span class="badge b-park">박재성</span></td>
+              <td><code>Bloom</code>, <code>ShadowMap</code>, <code>Skybox</code>, <code>ParticleSystem</code>/<code>ParticleFx</code>/<code>ParticleTextures</code>, <code>DynamicLightPool</code>, <code>ScorchDecals</code>, <code>ScreenVignette</code>, <code>TexturedModel</code>, <code>PropModels</code>/<code>PropDebris</code>(피격 파편), <code>CameraController</code>, <code>Easing.h</code></td>
+            </tr>
+            <tr>
+              <td><strong>진입점</strong></td>
+              <td><code>src/main.cpp</code></td>
+              <td class="num">1</td>
+              <td class="num">1,134</td>
+              <td><span class="badge b-both">공동(주:변준영)</span></td>
+              <td>GLFW 루프 조립, <code>FXEvent</code> → 파티클·광원·사운드 소비, <code>presentArenaCamera</code>(스플라인·프레이밍·렌즈 이징), <code>emitSmogTrails</code>/<code>emitDeathSmog</code>, <code>serviceLiveEditor</code></td>
+            </tr>
+            <tr>
+              <td><strong>공용 계약</strong></td>
+              <td><code>src/shared/RenderBridge.h</code></td>
+              <td class="num">1</td>
+              <td class="num">207</td>
+              <td><span class="badge b-both">공동</span></td>
+              <td><code>RenderFrameSnapshot</code>, <code>FXEvent</code>, <code>PresentedView</code>, <code>CameraRequest</code>, <code>TankPose</code>, <code>OBB</code>, <code>BoxModelKind</code> 순수 값 타입</td>
+            </tr>
+            <tr>
+              <td><strong>라이브 에디터</strong></td>
+              <td><code>tools/editor/src/</code></td>
+              <td class="num">15</td>
+              <td class="num">4,847</td>
+              <td><span class="badge b-jun">변준영</span></td>
+              <td>별도 프로세스 <code>ChaosLiveEditor.exe</code>(ImGui): 성능·경고 로그, 렌더 디버그, 24개 수치 슬라이더, 보간 곡선/스플라인, 개체·BT·맵 편집, 원클릭 MSBuild 재컴파일</td>
+            </tr>
+            <tr>
+              <td><strong>맵·에셋 파이프라인</strong></td>
+              <td><code>tools/*.ps1</code>, <code>tools/map-editor.html</code>, <code>assets/</code></td>
+              <td class="num">3+</td>
+              <td class="num">807</td>
+              <td><span class="badge b-jun">변준영</span></td>
+              <td>시드 4817 던전 절차 생성, JSON→C++ 헤더 베이크, 웹 Canvas 2D 맵 에디터, Meshy GLB 모델 15종+(전차·적·소품 8종·VFX 2종) 반입·저폴리 정규화</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-bottom:1.2rem;">
+        <div class="card-title">
+          <span>모듈 의존 경계 도식 (정적 <code>#include</code> 검증 결과)</span>
+          <span class="badge b-ok">game ↔ render 직접 참조 0건</span>
+        </div>
+        <svg viewBox="0 0 920 288" style="width:100%;height:auto;display:block;" role="img" aria-label="모듈 의존 경계 도식">
+          <defs>
+            <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,1 L9,5 L0,9 z" fill="#f59e0b"/>
+            </marker>
+            <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,1 L9,5 L0,9 z" fill="#22d3ee"/>
+            </marker>
+            <marker id="arr-sand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,1 L9,5 L0,9 z" fill="#d8b88a"/>
+            </marker>
+          </defs>
+          <rect x="305" y="10" width="310" height="52" rx="8" fill="#1e2433" stroke="#a78bfa" stroke-width="1.6"/>
+          <text x="460" y="32" text-anchor="middle" fill="#e8eaef" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700">src/main.cpp (RuntimeState)</text>
+          <text x="460" y="50" text-anchor="middle" fill="#9aa3b2" font-size="11">GLFW 루프 · FX 소비 · 카메라/스모그/블룸 연동</text>
+
+          <rect x="18" y="102" width="275" height="110" rx="8" fill="#181d28" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="32" y="124" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">src/game/ (변준영 · 9,457 LOC)</text>
+          <text x="32" y="144" fill="#e8eaef" font-size="11.5">ArenaScene · TankEntity · Physics</text>
+          <text x="32" y="162" fill="#e8eaef" font-size="11.5">TrickshotController · Enemy / EnemyBt</text>
+          <text x="32" y="180" fill="#9aa3b2" font-size="11">TimeManager · GameHud · SoundBank</text>
+          <text x="32" y="198" fill="#9aa3b2" font-size="11">MapData · MiniJson · LiveLink</text>
+
+          <rect x="335" y="102" width="250" height="62" rx="8" fill="#141a24" stroke="#d8b88a" stroke-width="1.6"/>
+          <text x="460" y="125" text-anchor="middle" fill="#d8b88a" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">src/shared/RenderBridge.h</text>
+          <text x="460" y="144" text-anchor="middle" fill="#e8eaef" font-size="11">RenderFrameSnapshot · FXEvent</text>
+          <text x="460" y="158" text-anchor="middle" fill="#9aa3b2" font-size="10.5">PresentedView · TankPose · OBB (값 타입)</text>
+
+          <rect x="335" y="184" width="250" height="72" rx="8" fill="#181d28" stroke="#f59e0b" stroke-dasharray="5 3" stroke-width="1.4"/>
+          <text x="460" y="205" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="700">src/tmpBoxing/ (변준영 · 2,587 LOC)</text>
+          <text x="460" y="223" text-anchor="middle" fill="#e8eaef" font-size="11">PreviewRenderer · SandTankModel</text>
+          <text x="460" y="239" text-anchor="middle" fill="#9aa3b2" font-size="10.2">바닥 POM · Meshy 씬 · 2패스 · 배치 · 컬링</text>
+
+          <rect x="627" y="102" width="275" height="110" rx="8" fill="#181d28" stroke="#22d3ee" stroke-width="1.5"/>
+          <text x="641" y="124" fill="#22d3ee" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">src/render/ (박재성 · 3,902 LOC)</text>
+          <text x="641" y="144" fill="#e8eaef" font-size="11.5">Bloom · ShadowMap · Skybox</text>
+          <text x="641" y="162" fill="#e8eaef" font-size="11.5">ParticleSystem · ParticleFx · Textures</text>
+          <text x="641" y="180" fill="#9aa3b2" font-size="11">DynamicLightPool · ScorchDecals · Vignette</text>
+          <text x="641" y="198" fill="#9aa3b2" font-size="11">TexturedModel · PropDebris(피격 파편)</text>
+
+          <rect x="18" y="234" width="275" height="44" rx="8" fill="#131720" stroke="#34d399" stroke-width="1.3"/>
+          <text x="155" y="253" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="700">tools/editor (변준영 · 4,847 LOC)</text>
+          <text x="155" y="269" text-anchor="middle" fill="#9aa3b2" font-size="10.5">ImGui 별도 프로세스 · live/*.json 0.25s 교환</text>
+
+          <path d="M355,62 L220,102" stroke="#f59e0b" stroke-width="1.5" fill="none" marker-end="url(#arr-amber)"/>
+          <path d="M460,62 L460,102" stroke="#d8b88a" stroke-width="1.5" fill="none" marker-end="url(#arr-sand)"/>
+          <path d="M565,62 L700,102" stroke="#22d3ee" stroke-width="1.5" fill="none" marker-end="url(#arr-cyan)"/>
+          <path d="M293,134 L335,134" stroke="#d8b88a" stroke-width="1.5" fill="none" marker-end="url(#arr-sand)"/>
+          <path d="M627,134 L585,134" stroke="#22d3ee" stroke-width="1.5" fill="none" marker-end="url(#arr-cyan)"/>
+          <path d="M460,164 L460,184" stroke="#f59e0b" stroke-width="1.5" fill="none" marker-end="url(#arr-amber)"/>
+          <path d="M585,214 L627,190" stroke="#22d3ee" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arr-cyan)"/>
+          <path d="M155,212 L155,234" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arr-sand)" marker-start="url(#arr-sand)"/>
+        </svg>
+      </div>
+
+      <h3 class="subsec" id="sub-graphify">1.2 Graphify 정적 지식 그래프 분석</h3>
+      <p>
+        <code>src/</code>와 <code>tools/editor/src/</code> 86개 소스를 <code>graphify</code>로 분석한 결과
+        <strong>2,772개 노드 · 5,261개 엣지 · 165개 커뮤니티</strong>(실효 147개)가 도출되었고, 순환 임포트는 <strong>0건</strong>입니다.
+        엣지의 88%(4,621건)는 AST 정적 추출(<code>EXTRACTED</code>), 12%(640건)는 추정(<code>INFERRED</code>, 평균 신뢰도 0.85)입니다.
+        게임 상태가 <code>ArenaScene</code>에 모이고, 화면 출력이 <code>RenderFrameSnapshot</code>을 거쳐 <code>PreviewRenderer</code>로 전달되는
+        단방향 파이프라인이 상위 허브(God Nodes) 차수에 그대로 나타납니다.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>핵심 허브 노드 (God Nodes Top 10)</span>
+            <span class="badge b-jun">연결 엣지 수 기준</span>
+          </div>
+          <div id="godNodesBars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>디렉터리별 노드 분포 &amp; 관계(Edge) 유형</span>
+            <span class="badge b-park">2,772 Nodes · 5,261 Edges</span>
+          </div>
+          <div id="dirNodesBars"></div>
+          <div style="margin-top:0.9rem;padding-top:0.75rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:0.4rem;">
+            <span class="meta-chip">references <strong>1,146</strong></span>
+            <span class="meta-chip">defines <strong>1,144</strong></span>
+            <span class="meta-chip">calls <strong>975</strong></span>
+            <span class="meta-chip">contains <strong>756</strong></span>
+            <span class="meta-chip">imports <strong>555</strong></span>
+            <span class="meta-chip">method <strong>533</strong></span>
+            <span class="meta-chip">case_of <strong>148</strong></span>
+            <span class="meta-chip">inherits <strong>4</strong></span>
+          </div>
+          <div class="callout cyan" style="margin-top:0.85rem;margin-bottom:0;font-size:0.81rem;">
+            <strong>코드베이스 교차 재사용 지점 (Graphify 추출):</strong><br>
+            • <code>CurvesPanel.cpp</code> → <code>src/game/LiveTuning.h</code>(<code>EaseSpline</code> 공유로 게임·에디터 곡선 결과 100% 일치)<br>
+            • <code>BtPanel.cpp</code> / <code>MapPanel.cpp</code> → <code>src/game/MiniJson.h</code>(자체 JSON 파서 <code>Value</code> 공유)
+          </div>
+        </div>
+      </div>
+
+      <h3 class="subsec" id="sub-figures-arch">1.3 아키텍처 · 커밋 · 코드 규모 시각화</h3>
+      <div class="grid-3">
+        <figure class="figure-card" style="margin:0;">
+          <div class="figure-stage" onclick="openLightbox('chaos-tank-arena-assets/fig1_architecture.png', '그림 1. 모듈 구조와 의존 방향 (graphify 분석 + 소스 확인)')">
+            <img src="chaos-tank-arena-assets/fig1_architecture.png" alt="모듈 구조와 의존 방향" loading="lazy">
+            <span class="figure-zoom-hint">클릭 확대</span>
+          </div>
+          <figcaption class="figure-cap"><strong>그림 1. 모듈 구조와 의존 방향</strong> — <code>src/game</code>, <code>src/shared</code>, <code>src/render</code>, <code>src/tmpBoxing</code> 및 라이브 에디터 연결</figcaption>
+        </figure>
+        <figure class="figure-card" style="margin:0;">
+          <div class="figure-stage" onclick="openLightbox('chaos-tank-arena-assets/fig4_commits.png', '그림 4. 일자별 커밋 추이 (git log 기준)')">
+            <img src="chaos-tank-arena-assets/fig4_commits.png" alt="일자별 커밋 수" loading="lazy">
+            <span class="figure-zoom-hint">클릭 확대</span>
+          </div>
+          <figcaption class="figure-cap"><strong>그림 4. 일자별 커밋 추이</strong> — 11/29~30 통합(24), 12/03 라이브 에디터·코믹 물리(22), 12/04 POM·렌더 병합(22)</figcaption>
+        </figure>
+        <figure class="figure-card" style="margin:0;">
+          <div class="figure-stage" onclick="openLightbox('chaos-tank-arena-assets/fig5_loc.png', '그림 5. 영역별 코드 규모 (총 22,941줄)')">
+            <img src="chaos-tank-arena-assets/fig5_loc.png" alt="영역별 코드 규모" loading="lazy">
+            <span class="figure-zoom-hint">클릭 확대</span>
+          </div>
+          <figcaption class="figure-cap"><strong>그림 5. 영역별 코드 규모</strong> — 게임 9.5k · 에디터 4.8k · 렌더 3.9k · tmpBoxing 2.6k · main 1.1k</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 2: GRAPHICS PIPELINE                                 -->
+    <!-- ============================================================ -->
+    <section class="doc-section" id="sec-pipeline">
+      <div class="sec-header">
+        <div class="sec-title-wrap">
+          <span class="sec-index">02</span>
+          <h2>프레임 루프 &amp; 그래픽스 파이프라인</h2>
+        </div>
+        <span class="sec-tag">120Hz Fixed-Timestep · 6 GPU Passes · Direct Pipeline Engineering</span>
+      </div>
+
+      <h3 class="subsec" id="sub-loop">2.1 120Hz 고정 틱 시뮬레이션과 실시간 보간·감속</h3>
+      <div class="grid-2" style="margin-bottom:1.2rem;">
+        <div class="card">
+          <div class="card-title">
+            <span>시뮬레이션 시간과 렌더링 시간의 완전 분리</span>
+            <span class="badge b-jun">변준영 · TimeManager / ArenaScene</span>
+          </div>
+          <ul style="margin:0.4rem 0 0;padding-left:1.15rem;font-size:0.87rem;">
+            <li><strong>고정 틱(<code>kFixedDt = 1/120 s</code>)</strong>: <code>TimeManager::beginFrame</code>이 실제 경과 시간에 <code>timeScale</code>을 곱해 누적하고, <code>consumeStep()</code>으로 물리·AI·충돌을 일정 간격으로만 갱신합니다.</li>
+            <li><strong>Spiral of Death 방지</strong>: 프레임당 최대 <strong>6틱(게임 시간 50ms)</strong> 상한을 두어(기존 30틱에서 축소) 교전 히치 시 물리 적체로 프레임이 연쇄 붕괴하는 현상을 막았습니다.</li>
+            <li><strong>보간 스냅샷(<code>buildFrame(alpha)</code>)</strong>: 잔여 누적 시간 비율 <code>α ∈ [0, 1)</code>로 직전 틱과 현재 틱 자세를 <code>glm::mix</code>·<code>glm::slerp</code> 보간해 화면 끊김을 제거했습니다.</li>
+            <li><strong>슬로우 모션과 실시간 카메라 분리</strong>: 트릭샷 슬로우(<code>0.32 → 0.18x</code>)와 Shift 대시 적 감속(최대 <code>0.30x</code>) 중에도 카메라·커서·UI는 실제 시간(<code>rawDt</code>)으로 반응하고, 사운드 음높이만 80% 비율로 연동 감속합니다.</li>
+          </ul>
+          <pre><code>// 1프레임 실행 흐름 (src/main.cpp)
+InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
+  └─ loop (최대 6회): ArenaScene::fixedUpdate(1/120s, TickCommand, PresentedView)
+       ├─ 역투영 조준 레이 · 15축 SAT/OBB 접촉 · 적 BT · 탄도/폭발 · 트릭샷
+  └─ ArenaScene::buildFrame(alpha) ─▶ RenderFrameSnapshot + FXEvent[]
+       ├─ FXEvent 소비: ParticleFx · DynamicLightPool · SoundBank · CameraShake
+       ├─ presentArenaCamera (스프링 스플라인 · keepSubjectInFrame · FOV 이징)
+       └─ GPU 6단계 렌더 패스 실행 ─▶ SwapBuffers</code></pre>
+        </div>
+
+        <figure class="figure-card" style="margin:0;">
+          <div class="figure-stage" onclick="openLightbox('chaos-tank-arena-assets/fig2_pipeline.png', '그림 2. 프레임 루프와 6단계 GPU 렌더링 파이프라인')">
+            <img src="chaos-tank-arena-assets/fig2_pipeline.png" alt="프레임 루프와 렌더링 파이프라인" loading="lazy">
+            <span class="figure-zoom-hint">클릭 확대</span>
+          </div>
+          <figcaption class="figure-cap">
+            <strong>그림 2. 프레임 루프 및 렌더링 파이프라인</strong> — <code>RenderFrameSnapshot</code> 생성부터 그림자·HDR·파티클·블룸·비네팅·HUD까지의 데이터 흐름
+          </figcaption>
+        </figure>
+      </div>
+
+      <h3 class="subsec" id="sub-gpu-passes">2.2 인터랙티브 6단계 GPU 렌더 패스 인스펙터</h3>
+      <p style="margin-top:0;color:var(--text-muted);font-size:0.88rem;">
+        각 패스를 선택하면 <strong>렌더 라이브러리 코어(박재성)</strong>와 <strong>실제 씬 렌더링·셰이더·연출·최적화(변준영)</strong>의 경계와 OpenGL 상태를 확인할 수 있습니다.
+      </p>
+
+      <div class="pipeline-rail" id="pipelineRail" role="tablist" aria-label="GPU 렌더 패스">
+        <button class="pass-btn active" data-pass="0" type="button">
+          <div class="pass-num">PASS 01</div>
+          <div class="pass-name">방향광 그림자 맵</div>
+          <div class="pass-sub">2048² Depth · 72m 추종</div>
+        </button>
+        <button class="pass-btn" data-pass="1" type="button">
+          <div class="pass-num">PASS 02</div>
+          <div class="pass-name">HDR FBO 메인 씬</div>
+          <div class="pass-sub">POM · Meshy · 2-Pass</div>
+        </button>
+        <button class="pass-btn" data-pass="2" type="button">
+          <div class="pass-num">PASS 03</div>
+          <div class="pass-name">데칼 &amp; 빌보드 파티클</div>
+          <div class="pass-sub">4096 Inst · 스모그/먼지</div>
+        </button>
+        <button class="pass-btn" data-pass="3" type="button">
+          <div class="pass-num">PASS 04</div>
+          <div class="pass-name">HDR 블룸 &amp; 톤맵</div>
+          <div class="pass-sub">1/4 Res · 비행 글로우</div>
+        </button>
+        <button class="pass-btn" data-pass="4" type="button">
+          <div class="pass-num">PASS 05</div>
+          <div class="pass-name">비네팅 &amp; 렌즈 연출</div>
+          <div class="pass-sub">Vignette · FOV · Sinc</div>
+        </button>
+        <button class="pass-btn" data-pass="5" type="button">
+          <div class="pass-num">PASS 06</div>
+          <div class="pass-name">직교 투영 2D HUD</div>
+          <div class="pass-sub">Ortho · 5×7 Bitmap Glyph</div>
+        </button>
+      </div>
+
+      <div class="pass-detail" id="passDetail"></div>
+
+      <h3 class="subsec" id="sub-my-render">2.3 렌더링 파이프라인 내 변준영 직접 구현·개선 영역</h3>
+      <p style="margin-top:0;color:var(--text-muted);font-size:0.88rem;">
+        역할 분담상 게임 로직을 맡았지만, 실제 화면을 완성하고 교전 프레임을 방어하는 과정에서 <strong>6개 GPU 패스 전 구간</strong>에 걸쳐
+        아래 렌더링·셰이더·최적화 작업을 직접 구현하고 커밋으로 검증했습니다.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:120px">파이프라인 단계</th>
+              <th>변준영 직접 구현·개선 내용</th>
+              <th style="width:210px">Git 커밋 · 코드 위치</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>PASS 01<br>그림자 맵</strong></td>
+              <td>대형 던전(240×300m) 대응 플레이어 중심 <strong>72m 반경 · 2m 스냅 추종</strong>으로 그림자 경계 떨림 제거. 바닥·차선·파편·VFX·발사체를 깊이 패스에서 제외하고, <code>tank.fs</code>·<code>floor.fs</code> 확산광 방향을 <code>u_ShadowLightDir</code>로 통일해 밝은 면과 그림자를 일치시킴.</td>
+              <td><code>1c3694f</code> · <code>6d74c95</code> · <code>3824d86</code><br><code>PreviewRenderer.cpp</code>, <code>tank.fs</code></td>
+            </tr>
+            <tr>
+              <td><strong>PASS 02-A<br>바닥 POM 셰이더</strong></td>
+              <td>204개 GLB 타일(408 드로우콜)을 <strong>단일 평면(2삼각형, 1 드로우콜)</strong>과 전용 <code>floor.vs·fs</code>로 전면 교체. 6m 반복 알베도·높이맵(이방성 필터 8×), 시야각 가변 8~32 레이어 POM, 중앙차분 노멀 교란, LOD 4 저주파 변조, POM 깊이 보정 그림자 조회, +0.12m 기준면 보정, 이중 BOM 컴파일 오류 수정.</td>
+              <td><code>e59dbf8</code> · <code>1c3694f</code> · <code>7b45b17</code> · <code>901c849</code><br><code>assets/tmpBoxing/floor.vs·fs</code></td>
+            </tr>
+            <tr>
+              <td><strong>PASS 02-B<br>Meshy 모델·씬<br>배치 &amp; 컬링</strong></td>
+              <td>전차·적·드럼·<strong>맵·잔해 소품 8종</strong>·폭발 VFX 2종을 Meshy로 제작·저폴리 정규화 후 <code>PreviewRenderer</code>·<code>SandTankModel</code> 경로에 직접 연결. 벽 모듈 타일링, 6평면 프러스텀 구 컬링, 동종 프롭 배치 드로우(<code>beginBatch/drawStaticInBatch/endBatch</code>), 전 셰이더 유니폼 캐싱, 3D 선 색별 묶음 드로우, 적 휘도 그레이스케일 리컬러, 포탑 +0.05m 관통 보정, <code>shock-ring.glb</code> X축 -90° 눕힘·원형 보정.</td>
+              <td><code>9912e47</code> · <code>3ee7894</code> · <code>21cc45d</code> · <code>9563cc8</code> · <code>6f9d720</code> · <code>c8501f5</code> · <code>f66ccbc</code> · <code>b8346de</code></td>
+            </tr>
+            <tr>
+              <td><strong>PASS 02-C<br>2패스 반투명 &amp;<br>모션 블러 잔상</strong></td>
+              <td>줌 시 <code>TankRenderFilter</code>로 포신만 불투명 분리하고 카메라-표적 사이 차폐물만 2패스 <code>α=0.14</code>(<code>glDepthMask(GL_FALSE)</code>) 처리. 뷰 공간 깊이 기반 가림 컬링으로 점프대 오숨김 해결. 가속 비례 Catmull-Rom Hermite 곡선(<code>motionBlurCurve</code>), HDR 주황 <code>(2.6, 1.75, 0.85)</code> 코믹 비행 잔상, 메가탄 6장 잔상, 조준 슬로우 시 잔상 자동 해제, 잔상 포탑 현재 조준 고정.</td>
+              <td><code>064d991</code> · <code>8a0b9a5</code> · <code>901c849</code> · <code>f66ccbc</code> · <code>8fd17de</code> · <code>de9f6ac</code> · <code>2054986</code></td>
+            </tr>
+            <tr>
+              <td><strong>PASS 02~05<br>렌더 모듈 통합<br>&amp; 연출 조합</strong></td>
+              <td>박재성 렌더 라이브러리 API를 <code>main.cpp</code>에서 게임플레이 이벤트와 연동: 줌 시 <code>Skybox::setIntensity(0.72)</code>, 코믹 비행 추적 영구 점광원(<code>DynamicLightPool</code>), 비행 중 <code>BloomSettings::strength</code> +0.55 동적 상승, <code>CameraController</code> FOV <code>easeOutExpo</code>·<code>Sinc</code> 렌즈 킥, 탄종별 띠 연기(<code>emitSmogTrails</code>)·적 사망 2.4초 스모그(<code>emitDeathSmog</code>)·월드 시간 연동 부유 먼지 320개(<code>AmbientDust</code>).</td>
+              <td><code>dcd5e4e</code> · <code>ccda0f6</code> · <code>6d74c95</code> · <code>c9ccfe8</code> · <code>7e05957</code> · <code>2054986</code><br><code>src/main.cpp</code>, <code>AmbientDust.h</code></td>
+            </tr>
+            <tr>
+              <td><strong>PASS 06<br>직교 2D HUD</strong></td>
+              <td><code>Bloom::EndFrame()</code> 뒤 최상단에서 렌더링되는 OpenGL 2D <code>GameHud</code> 단독 구현. 블룸 번짐 방지, 외부 폰트 의존 없는 5×7 비트맵 글리프 직접 정의, DPI·리사이즈 좌표 보정, 동적 조준원·게이지·깃발 거리·승패 배너.</td>
+              <td><code>3ee7894</code> · <code>c9ccfe8</code> · <code>2054986</code><br><code>src/game/GameHud.cpp</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="subsec" id="sub-shaders">2.4 셰이더 &amp; GPU 리소스 바인딩 맵</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>셰이더 경로</th>
+              <th>담당 / 소비자</th>
+              <th>핵심 기능 및 유니폼 / 바인딩</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>assets/tmpBoxing/floor.vs·fs</code></td>
+              <td><span class="badge b-jun">변준영</span> <code>PreviewRenderer</code></td>
+              <td>단일 평면(2삼각형) 모래 바닥. 시야각 가변 8~32 레이어 POM(<code>scale=0.04</code>), 중앙차분 노멀, LOD 4 저주파 변조, POM 깊이 보정 그림자 조회(<code>u_ShadowLightDir</code>, <code>[render:shadow]</code>, <code>[render:dynamiclight]</code>)</td>
+            </tr>
+            <tr>
+              <td><code>assets/tanks/tank.vs·fs</code></td>
+              <td><span class="badge b-both">공용</span> <code>SandTankModel</code></td>
+              <td>전차·맵 소품·드럼·VFX GLB 공용 셰이더. <code>objectAlpha</code>(2패스 반투명), <code>redOverlayAlpha</code>(피격/선택), 확산광 <code>u_ShadowLightDir</code> 통일, 그림자 맵 + 동적 점광원 UBO(binding 3) 수신</td>
+            </tr>
+            <tr>
+              <td><code>assets/shaders/props/prop.vs·fs</code></td>
+              <td><span class="badge b-park">박재성</span> <code>PropModels</code></td>
+              <td>FX 기반 날아가는 3D 메시 파편(<code>PropDebris</code>: 탱크 피격 금속·지형 착탄 콘크리트) 전용 셰이더(그림자·동적광 통합)</td>
+            </tr>
+            <tr>
+              <td><code>assets/shaders/texturedModel.vs·fs</code></td>
+              <td><span class="badge b-park">박재성</span> <code>TexturedModel</code></td>
+              <td>Diffuse(유닛 0) · Specular(유닛 1) · Normal(유닛 2) 다중 텍스처, <code>dFdx</code>/<code>dFdy</code> <code>CotangentFrame</code> 접선 좌표계 노멀맵</td>
+            </tr>
+            <tr>
+              <td><code>assets/shaders/skybox.vs·fs</code></td>
+              <td><span class="badge b-park">박재성</span> <code>Skybox</code></td>
+              <td>큐브맵 하늘 배경, 뷰 행렬 회전 성분만 적용, <code>setIntensity</code>로 줌 중 72%로 어둡게 연출</td>
+            </tr>
+            <tr>
+              <td><code>assets/shaders/decal/scorch.vs·fs</code></td>
+              <td><span class="badge b-park">박재성</span> <code>ScorchDecals</code></td>
+              <td>충돌 표면 법선 정렬 기저(normal/bitangent) 데칼, 절차적 그을음 + 잔불 글로우</td>
+            </tr>
+            <tr>
+              <td><code>assets/shaders/particle.vs·fs</code></td>
+              <td><span class="badge b-park">박재성</span> <code>ParticleSystem</code></td>
+              <td>4,096 인스턴싱 빌보드, <code>GL_TEXTURE_2D_ARRAY</code>(128² 절차 스프라이트 6종), Alpha → Additive 2회 드로우</td>
+            </tr>
+            <tr>
+              <td><code>assets/shaders/bloom/bloom*.vs·fs</code></td>
+              <td><span class="badge b-park">박재성</span> <code>Bloom</code></td>
+              <td><code>bloomBright</code>(임계 추출) → 1/4 해상도 <code>bloomBlur</code>(핑퐁 가우시안) → <code>bloomComposite</code>(노출·톤맵·감마 합성)</td>
+            </tr>
+            <tr>
+              <td><code>assets/shaders/post/fullscreen.vs</code> · <code>vignette.fs</code></td>
+              <td><span class="badge b-park">박재성</span> <code>ScreenVignette</code></td>
+              <td>빈 VAO 풀스크린 쿼드, 줌·차징 상태에 따라 외곽 반경(<code>radiusIdle</code>→<code>radiusZoom</code>)과 틴트 보간</td>
+            </tr>
+            <tr>
+              <td><code>assets/shaders/basics/*</code> · <code>shadowReceiverBox.*</code></td>
+              <td><span class="badge b-both">공용</span> 폴백/디버그</td>
+              <td>외부 PC(로컬 프레임워크 부재) 실행용 기본 셰이더 3종 폴백(변준영, BOM 제거 저장) 및 그림자 수신 기본 박스(박재성)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 3: FEATURE IMPLEMENTATION DETAILS                    -->
+    <!-- ============================================================ -->
+    <section class="doc-section" id="sec-features">
+      <div class="sec-header">
+        <div class="sec-title-wrap">
+          <span class="sec-index">03</span>
+          <h2>각 기능 구현 기술 세부사항</h2>
+        </div>
+        <span class="sec-tag">22 Core Techniques · Git-Verified Attribution</span>
+      </div>
+
+      <h3 class="subsec" id="sub-tech-matrix">3.1 22대 구현 기술 카탈로그 (분야 필터 &amp; 키워드 검색)</h3>
+
+      <div class="filter-bar">
+        <div class="filter-pills" id="techFilters">
+          <button class="pill-btn active" data-cat="all" type="button">전체 (22)</button>
+          <button class="pill-btn" data-cat="gfx" type="button">그래픽스·셰이더·에셋 (10)</button>
+          <button class="pill-btn" data-cat="phys" type="button">물리·충돌·조작 (4)</button>
+          <button class="pill-btn" data-cat="cam" type="button">카메라·트릭샷 (3)</button>
+          <button class="pill-btn" data-cat="ai" type="button">AI·사운드 (2)</button>
+          <button class="pill-btn" data-cat="tool" type="button">도구·최적화 (3)</button>
+        </div>
+        <input class="search-input" id="techSearch" type="search" placeholder="기술, 파일명, 함수명 검색 (예: POM, Meshy, SAT, BT)..." aria-label="기술 검색">
+      </div>
+
+      <div class="tech-grid" id="techGrid"></div>
+
+      <h3 class="subsec" id="sub-curves">3.2 가속 비례 모션 블러 &amp; <code>EaseSpline</code> 곡선 시각화</h3>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>모션 블러 Catmull-Rom 접선 Hermite 곡선</span>
+            <span class="badge b-jun">변준영 · PreviewRenderer::motionBlurCurve</span>
+          </div>
+          <p style="margin:0 0 0.7rem;font-size:0.84rem;color:var(--text-muted);">
+            정규화 입력 <code>x ∈ [0, 1]</code>은 차체 가속도·코믹 비행·대시 충전·폭발 대시 중 최댓값을 사용합니다.
+            평상시 잔상은 12%로 억제해 시인성을 지키고, 급가속·폭발 대시 구간(0.65→1.0)에서 0.95→1.70으로 가파르게 증폭합니다. 조준 슬로우 진입 시에는 0으로 꺼집니다.
+          </p>
+          <svg id="blurCurveSvg" viewBox="0 0 460 205" style="width:100%;height:auto;display:block;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;"></svg>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>최종 조작 체계 &amp; 게임 루프</span>
+            <span class="badge b-jun">변준영 · Title → Playing → Victory/Defeat</span>
+          </div>
+          <div class="table-wrap" style="margin:0;">
+            <table>
+              <thead>
+                <tr><th>입력</th><th>구현 동작 및 핵심 수치</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>W A S D</code> · 마우스</td><td>조준 기준 차체 주행 · 역투영 포탑/포신 조준</td></tr>
+                <tr><td><code>LMB</code></td><td>주포 사격 (지상 사격은 포신 슬라이드 반동만 적용)</td></tr>
+                <tr><td><code>RMB</code> 홀드 + <code>LMB</code></td><td>적 자동 고정(12°·120m) + 0.18x 슬로우·FOV 22° / <code>LMB</code>로 <strong>메가탄</strong>(피해 70, 반경 11m, 공중 60% 꺾임 + 3.2 rad/s 유도)</td></tr>
+                <tr><td><code>Space</code> / <code>Shift+Space</code></td><td>폭발 도약 / <strong>폭발 대시 회전 점프</strong>(수평 26, 상승 10.5 m/s, 2회전, 착지 시 대시 충전 1)</td></tr>
+                <tr><td><code>Shift</code> / <code>Shift+LMB</code></td><td>2.2s 충전 가속(최대 ~51 m/s, 14 m/s+ 충돌 시 폭발 넉백) / 유도 미사일 최대 6기(32 m/s, 선회 4 rad/s)</td></tr>
+                <tr><td><code>r</code> · <code>Shift+R</code> · <code>P</code> · <code>T</code></td><td>차체 정렬 · 재시작 · 일시정지 · 디버그 박스+라이브 에디터 실행</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 4: CHALLENGES, PERF LOG & SOLUTIONS                  -->
+    <!-- ============================================================ -->
+    <section class="doc-section" id="sec-challenges">
+      <div class="sec-header">
+        <div class="sec-title-wrap">
+          <span class="sec-index">04</span>
+          <h2>구현 중 어려웠던 점과 해결 방법</h2>
+        </div>
+        <span class="sec-tag">변준영 실측 로그(perf-warnings) + 12대 트러블슈팅 사례집</span>
+      </div>
+
+      <h3 class="subsec" id="sub-perf-log">4.1 교전 프레임 드랍 실측 분석 (<code>log/perf-warnings-2026-12-05.log</code>)</h3>
+      <p>
+        변준영이 직접 제작한 라이브 에디터 성능 경고 모니터(<code>PerfWarnings.cpp</code>)로
+        2026-12-05 18:19:40~18:20:28(48초, 개체 42개) 교전 구간을 계측해 자동 기록한 72줄(<code>ENTER</code> 38건 · <code>END</code> 34건)의 실측 데이터입니다.
+        경고 기준은 <code>FPS &lt; 45</code>(1초 지속), <code>p95_ms &gt; 25ms</code>, <code>max_ms &gt; 50ms</code>, <code>physics_ticks &gt; 4</code>입니다.
+      </p>
+
+      <div class="kpi-grid" style="margin-bottom:1rem;">
+        <div class="kpi" style="--accent: var(--crimson)">
+          <div class="kpi-val">31회</div>
+          <div class="kpi-label"><code>physics_ticks &gt; 4</code> 경고</div>
+          <div class="kpi-sub">상한 6.00 반복 도달</div>
+        </div>
+        <div class="kpi" style="--accent: var(--amber-hot)">
+          <div class="kpi-val">19.84 ~ 58.32</div>
+          <div class="kpi-label">실측 FPS 범위</div>
+          <div class="kpi-sub">45 미만 구간 5회 ENTER</div>
+        </div>
+        <div class="kpi" style="--accent: var(--amber)">
+          <div class="kpi-val">36.28 ~ 100.13ms</div>
+          <div class="kpi-label">p95 프레임 시간</div>
+          <div class="kpi-sub">전 구간 25ms 임계 초과</div>
+        </div>
+        <div class="kpi" style="--accent: var(--violet)">
+          <div class="kpi-val">4,017.23 ms</div>
+          <div class="kpi-label">초기 최대 스파이크</div>
+          <div class="kpi-sub">교전 중에도 110~1,002ms</div>
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-controls">
+          <div>
+            <strong>48초 교전 텔레메트리 타임라인 (<code>seq 10 ~ 182</code>, 69개 샘플)</strong>
+            <div style="font-size:0.78rem;color:var(--text-muted);">차트 포인트에 마우스를 올리면 해당 시점의 FPS · avg · p95 · max · physics_ticks · 경고 이벤트를 확인합니다.</div>
+          </div>
+          <div class="filter-pills" id="chartModePills">
+            <button class="pill-btn active" data-mode="fps" type="button">FPS &amp; Physics Ticks</button>
+            <button class="pill-btn" data-mode="p95" type="button">p95_ms &amp; avg_ms</button>
+            <button class="pill-btn" data-mode="max" type="button">max_ms 스파이크</button>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <svg id="perfChartSvg" viewBox="0 0 900 290"></svg>
+          <div class="chart-tooltip" id="chartTooltip"></div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>실측 로그로 도출한 병목과 단계별 해결:</strong><br>
+        ① 시작 직후 <code>max_ms = 4,017.23ms</code>는 초기 워밍업 스톨이며, 교전 구간(<code>seq 69~89</code>, <code>128~182</code>)에서 <code>p95_ms</code>가 70~100ms로 상승하며 <code>physics_ticks = 6</code> 상한에 반복 도달.<br>
+        ② <strong>1~4단계 최적화 적용(변준영, 커밋 <code>b8346de</code>)</strong>: 교전 콘솔 로그 11곳 <code>GAME_COMBAT_LOG</code> 매크로 제거 · 3D 디버그 선 색별 일괄 업로드/드로우 · <code>TimeManager</code> 틱 상한 30→6 · 창 제목 <code>glfwSetWindowTitle</code> 초당 4회 제한.<br>
+        ③ <strong>후속 5~9단계 후보</strong>: 그림자 유니폼 위치 캐싱 · 파티클 예산 제어 · 틱당 충돌체 1회 수집 및 BT 사전 변환 · 텔레메트리 작업 스레드 분리 · GPU 인스턴싱.
+      </div>
+
+      <h3 class="subsec" id="sub-casebook">4.2 개발 과정 12대 트러블슈팅 사례집 (증상 → 원인 → 해결 → 근거)</h3>
+      <div class="filter-bar">
+        <div class="filter-pills" id="caseFilters">
+          <button class="pill-btn active" data-cat="all" type="button">전체 (12)</button>
+          <button class="pill-btn" data-cat="perf" type="button">성능·최적화 (2)</button>
+          <button class="pill-btn" data-cat="render" type="button">렌더·셰이더·메시 (5)</button>
+          <button class="pill-btn" data-cat="camphys" type="button">카메라·물리 (2)</button>
+          <button class="pill-btn" data-cat="infra" type="button">인코딩·빌드·협업 (3)</button>
+        </div>
+        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-dim);">전부 변준영 작성 개발 로그(11/26~12/05) · 성능 로그 · Git 커밋 기반</span>
+      </div>
+
+      <div class="case-grid" id="caseGrid"></div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SECTION 5: TOOLS, COLLABORATION & HISTORY                    -->
+    <!-- ============================================================ -->
+    <section class="doc-section" id="sec-tools">
+      <div class="sec-header">
+        <div class="sec-title-wrap">
+          <span class="sec-index">05</span>
+          <h2>개발 도구 · Git 기준 역할 · 개발 타임라인</h2>
+        </div>
+        <span class="sec-tag">Live Editor v1 · Procedural Dungeon · 91 Commits</span>
+      </div>
+
+      <h3 class="subsec" id="sub-live-editor">5.1 별도 프로세스 라이브 에디터 &amp; 맵 파이프라인</h3>
+      <div class="grid-2" style="margin-bottom:1.2rem;">
+        <div class="card">
+          <div class="card-title">
+            <span><code>ChaosLiveEditor.exe</code> 프로토콜 v1 (4,847 LOC)</span>
+            <span class="badge b-jun">변준영 · live/*.json · 0.25s</span>
+          </div>
+          <p style="margin:0 0 0.65rem;font-size:0.86rem;color:var(--text-muted);">
+            게임 창에 ImGui를 넣지 않고 별도 프로세스로 분리해 게임 프레임과 입력을 보호했습니다.
+            소켓 대신 <code>live/telemetry.json</code> · <code>tuning.json</code> · <code>commands.json</code>만
+            원자적 임시 파일 교체(<code>MoveFileExW</code>)와 단조 증가 <code>seq</code>로 주고받습니다.
+          </p>
+          <ul style="margin:0;padding-left:1.15rem;font-size:0.84rem;">
+            <li><strong>성능 &amp; 경고 로그</strong>: FPS·avg·p95·max·물리 틱 모니터링, 임계 초과 시 <code>log/perf-warnings-YYYY-MM-DD.log</code> 자동 기록</li>
+            <li><strong>수치(24종) &amp; 곡선</strong>: 게임이 <code>param_defs</code>를 공개해 슬라이더 자동 생성. 최대 16점 Catmull-Rom / Monotone 스플라인(<code>EaseSpline</code>) 실시간 반영</li>
+            <li><strong>개체 · BT · 맵</strong>: 개체 이동/생성/제거, <code>enemy_bt.json</code> 편집·활성 노드 녹색 강조(<code>reload_bt</code>), <code>arena.json</code> 평면도·순찰 스플라인 편집(<code>reload_map</code>)</li>
+            <li><strong>원클릭 아레나 재컴파일</strong>: 맵·BT 저장 → <code>quit_game</code> → <code>vswhere</code> MSBuild 실행 → 성공 시 게임 자동 재실행</li>
+          </ul>
+        </div>
+
+        <figure class="figure-card" style="margin:0;">
+          <div class="figure-stage" onclick="openLightbox('chaos-tank-arena-assets/fig3_live_editor.png', '그림 3. 별도 프로세스 라이브 에디터와 게임의 JSON 통신 구조')">
+            <img src="chaos-tank-arena-assets/fig3_live_editor.png" alt="라이브 에디터 통신 구조" loading="lazy">
+            <span class="figure-zoom-hint">클릭 확대</span>
+          </div>
+          <figcaption class="figure-cap">
+            <strong>그림 3. 라이브 에디터 통신 구조</strong> — <code>LiveLink.cpp</code> ↔ <code>live/*.json</code> ↔ 8개 ImGui 패널 + 맵/BT 핫 리로드
+          </figcaption>
+        </figure>
+      </div>
+
+      <h3 class="subsec" id="sub-contrib">5.2 Git 커밋 대조 역할 분담 · 정적 감사 · 개발 타임라인</h3>
+      <div class="grid-2" style="margin-bottom:1.1rem;">
+        <div class="card">
+          <div class="card-title">
+            <span>Git HEAD 기준 개인별 기여 (총 91커밋 · 22,941 LOC)</span>
+            <span class="badge b-both">git shortlog -sn HEAD 대조</span>
+          </div>
+          <div style="font-size:0.85rem;">
+            <p style="margin:0 0 0.65rem;"><span class="badge b-jun">변준영</span> <strong>77커밋(84.6%) · 약 19,000줄</strong><br>
+            • <strong>게임 로직·물리·AI·사운드</strong>: 120Hz 고정 틱/보간, 타이틀~승패/일시정지 루프, 계층 탱크, 15축 SAT·OBB·코믹 회전·벽타기, 트릭샷·메가탄·유도 미사일, 스프링 스플라인 카메라·<code>keepSubjectInFrame</code>, JSON 행동 트리(<code>EnemyBt</code>)·적 3종·순찰 스플라인, XAudio2 사운드.<br>
+            • <strong>에셋·실씬 렌더링·최적화</strong>: Meshy 전차·적·맵/잔해 소품 8종·VFX 2종 반입/정규화/실제 씬 적용, 바닥 단일 평면 POM(<code>floor.vs·fs</code>, 408→1 드로우콜), 2패스 반투명·깊이 가림 컬링, 배치 드로우·프러스텀 컬링·유니폼 캐싱, 모션 블러 곡선·HDR 잔상, 그림자 72m 추종·확산광 통일, 스모그·먼지 연출, 직교 2D <code>GameHud</code>.<br>
+            • <strong>도구·로그·통합</strong>: ImGui 라이브 에디터(4.8k줄), 웹 맵 에디터, 시드 4817 던전 생성기, 전체 개발 로그(<code>junDevLog</code>) 및 성능 경고 로그 수집·분석.</p>
+            <p style="margin:0;"><span class="badge b-park">박재성</span> <strong>14커밋(15.4%) · 약 3,900줄</strong><br>
+            • 최초 프레임워크 제작 및 <code>src/render/</code> 렌더 라이브러리 구축: <code>Skybox</code>, <code>ShadowMap</code>(2048² PCF·바이어스), <code>Bloom</code>(1/4 핑퐁 블러·톤맵), <code>ParticleSystem</code>/<code>ParticleFx</code>(4096 인스턴싱)·<code>ParticleTextures</code>(128² 절차 스프라이트), <code>DynamicLightPool</code>(free-list·세대 핸들·UBO), <code>TexturedModel</code>(다중 텍스처·접선 노멀맵), <code>ScorchDecals</code>, <code>ScreenVignette</code>, <code>CameraController</code>·<code>Easing.h</code>, FX 피격 금속/콘크리트 메시 파편용 <code>PropModels</code>·<code>PropDebris</code>, 초기 연결 및 렌더 브랜치 병합(<code>94fceef</code>).</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>정적 감사 및 구조적 주의점</span>
+            <span class="badge b-warn">아키텍처 회고</span>
+          </div>
+          <ul style="margin:0;padding-left:1.15rem;font-size:0.84rem;">
+            <li><strong><code>src/tmpBoxing</code>의 실제 역할</strong>: 초기 임시 프리뷰로 시작했으나, 바닥 POM·Meshy 맵 소품·2패스 반투명·배치 드로우 등 본편 렌더 경로의 핵심을 담당하게 됨. 향후 <code>src/render</code> 통합 여부는 팀 협의 사항.</li>
+            <li><strong><code>PropModels</code> 중복 경로 정리(<code>94fceef</code>)</strong>: 병합 시 맵 소품(벽·바리케이드·차선·바닥)과 나무통 파편은 변준영의 <code>PreviewRenderer</code>/<code>SandTankModel</code>·<code>ArenaScene</code> 경로를 유지하고, <code>render::PropModels</code>는 <code>PropDebris</code> 피격 파편 전용으로 역할을 분리해 이중 그리기를 방지.</li>
+            <li><strong>역의존 해소</strong>: 12/03 감사에서 발견된 <code>ParticleFx</code> → <code>game/ArenaScene.h</code> 역의존은 12/04 커밋(<code>ce4516e</code>)에서 <code>shared</code> 값 타입 의존으로 정리 완료.</li>
+            <li><strong><code>/utf-8</code> 공용 빌드 옵션</strong>: 현재 <code>LiveLink.cpp</code>의 <code>#pragma</code>와 <code>ensureUtf8</code>/<code>repairStrings</code>로 우회 중이며, <code>vcxproj</code>의 <code>/utf-8</code> 일괄 적용은 팀 공용 설정 합의 과제.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:115px">기간</th>
+              <th style="width:75px;text-align:right">커밋</th>
+              <th>주요 마일스톤 및 구현 내용</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>11/07 ~ 11/25</strong></td><td class="num">9</td><td>저장소 생성, 제안서, 프레임워크 배치 규칙, 프로젝트/솔루션 초기 설정 (PR #1)</td></tr>
+            <tr><td><strong>11/27 ~ 11/28</strong></td><td class="num">6</td><td>CP01 지상 사격·계층 모델·<code>utf8.manifest</code> · CP02 공중 트릭샷·2패스 반투명·조작 개편·코믹 반동</td></tr>
+            <tr><td><strong>11/29 ~ 11/30</strong></td><td class="num">24</td><td>CP03 공용 프레임 연결(PR #2) · CP04 15축 SAT 접촉 물리 · CP05 적 BT · CP06 호버 적·직교 HUD · 타이틀~승패 루프 · <strong>박재성 렌더 라이브러리 8커밋</strong></td></tr>
+            <tr><td><strong>12/03</strong></td><td class="num">22</td><td>별도 프로세스 라이브 에디터, 런타임 JSON 맵·BT 해석기, 카메라 화면 이탈 해결(<code>keepSubjectInFrame</code>), 과장 코믹 넉백·벽타기, <strong>변준영 Meshy 소품 8종·호버 적·드럼 파편 반입 및 씬 적용</strong> (PR #3)</td></tr>
+            <tr><td><strong>12/04</strong></td><td class="num">22</td><td>바닥 전용 평면 POM(408→1 드로우콜), 프러스텀 컬링·배치 드로우, 공용 파일 원복 및 적 상속 분리, 확산광·그림자 광원 통일, <strong>박재성 이펙트 5커밋 병합</strong>(스프라이트·데칼·비네팅·피격 파편), 에디터 스플라인·순찰 스플라인·재컴파일</td></tr>
+            <tr><td><strong>12/05</strong></td><td class="num">8</td><td>240×300m 절차 생성 던전(시드 4817, 12방·경사로 12·적 18), 깃발 승리 루프, 메가탄·유도 미사일·폭발 대시 회전 점프, XAudio2 사운드·슬로우 감속, 일시정지, 교전 프레임 드랍 1~4단계 최적화, 성능 경고 로그</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer>
+        <span>Chaos Tank Arena (OpenGL 2026-2) · Team IDIOTs (변준영 · 박재성)</span>
+        <span>Git HEAD 91커밋 · Graphify · 개발/성능 로그(변준영) · 최종보고서 v1.2 교차 검증</span>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<!-- Lightbox Modal -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <div class="lightbox-inner">
+    <img id="lightboxImg" src="" alt="">
+    <div class="lightbox-bar">
+      <span id="lightboxCap"></span>
+      <button class="lightbox-close" type="button" onclick="closeLightbox(true)">ESC / 닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// === 1. Graphify Bars ===
+const godNodes = [
+  { name: 'ArenaScene', edges: 125, cls: '' },
+  { name: 'TankEntity', edges: 112, cls: '' },
+  { name: 'PreviewRenderer', edges: 100, cls: '' },
+  { name: 'RuntimeState (main)', edges: 96, cls: '' },
+  { name: 'Value (MiniJson)', edges: 70, cls: 'emerald' },
+  { name: 'TrickshotController', edges: 58, cls: '' },
+  { name: 'InputBuffer', edges: 47, cls: '' },
+  { name: 'RenderFrameSnapshot', edges: 47, cls: 'cyan' },
+  { name: 'Bloom', edges: 44, cls: 'cyan' },
+  { name: 'SandTankModel', edges: 44, cls: '' }
+];
+document.getElementById('godNodesBars').innerHTML = godNodes.map(n => `
+  <div class="bar-row">
+    <span class="bar-label" title="${n.name}">${n.name}</span>
+    <div class="bar-track"><div class="bar-fill ${n.cls}" style="width:${(n.edges/125*100).toFixed(1)}%"></div></div>
+    <span class="bar-val">${n.edges}</span>
+  </div>
+`).join('');
+
+const dirNodes = [
+  { name: 'src/game', count: 1078, cls: '' },
+  { name: 'src/render', count: 533, cls: 'cyan' },
+  { name: 'tools/editor', count: 310, cls: 'emerald' },
+  { name: 'src/tmpBoxing', count: 226, cls: '' },
+  { name: 'src/shared', count: 152, cls: 'cyan' },
+  { name: 'src/main.cpp', count: 104, cls: '' }
+];
+document.getElementById('dirNodesBars').innerHTML = dirNodes.map(d => `
+  <div class="bar-row">
+    <span class="bar-label">${d.name}</span>
+    <div class="bar-track"><div class="bar-fill ${d.cls}" style="width:${(d.count/1078*100).toFixed(1)}%"></div></div>
+    <span class="bar-val">${d.count}</span>
+  </div>
+`).join('');
+
+// === 2. Interactive 6-Pass GPU Pipeline ===
+const passes = [
+  {
+    title: 'PASS 01 · 방향광 그림자 깊이 패스 (ShadowMap::RenderDepthPass)',
+    owner: '코어: 박재성(ShadowMap) · 대형 맵 추종/최적화/광원 통일: 변준영',
+    desc: '2048×2048 깊이 전용 FBO에 광원 시점의 깊이를 기록합니다. 240×300m 대형 던전 전체를 한 장에 담으면 텍셀 밀도가 무너져 그림자가 뭉개지므로, 투영 영역을 플레이어 중심 반경 72m(2m 스냅)로 추종시켜 이동 중 경계 떨림을 제거했습니다.',
+    bullets: [
+      '[박재성] 2048² Depth FBO, PCF 주변 텍셀 평균화, 표면 법선·광원 내적 기반 깊이 바이어스로 자기 그림자 오류 완화',
+      '[변준영] 플레이어 중심 72m(2m 스냅) 추종 영역 적용, 바닥·차선·파편·VFX·발사체 제외 및 6평면 프러스텀 컬링으로 깊이 패스 비용 축소',
+      '[변준영] tank.fs·floor.fs의 확산광 방향을 u_ShadowLightDir 유니폼으로 통일(3824d86)해 밝은 면과 그림자 방향 일치'
+    ],
+    myTouch: '변준영 직접 구현: 72m/2m 스냅 추종, 비필수 객체 깊이 패스 제외, 프러스텀 컬링, u_ShadowLightDir 확산광 통일',
+    shaders: 'ShadowMap 깊이 셰이더 · u_LightSpaceMatrix · u_ShadowLightDir',
+    glState: '2048² Depth FBO · glDepthMask(GL_TRUE) · 프러스텀 컬링 ON',
+    files: 'src/render/ShadowMap.cpp · src/tmpBoxing/PreviewRenderer.cpp · assets/tanks/tank.fs'
+  },
+  {
+    title: 'PASS 02 · HDR FBO 메인 씬 (Skybox → 바닥 POM → Meshy 배치 → 2패스 반투명)',
+    owner: '실제 씬 렌더링/POM/배치/2패스/에셋: 변준영 · Skybox/UBO 광원/피격 파편: 박재성',
+    desc: 'Bloom::BeginFrame()이 바인딩한 부동소수점 HDR FBO에 하늘, 단일 평면 POM 바닥, Meshy 탱크·맵 소품·VFX, 줌 차폐 반투명 객체를 차례로 그립니다. 동적 점광원 16개는 std140 UBO(binding 3)로 씬 셰이더 전체에 공유됩니다.',
+    bullets: [
+      '[박재성] 큐브맵 Skybox, DynamicLightPool(16개 free-list/세대 핸들/UBO binding 3), FX 피격 금속/콘크리트 파편(PropModels·PropDebris)',
+      '[변준영] 단일 평면 바닥 POM(floor.vs·fs, 408→1 드로우콜, 8~32 레이어, 중앙차분 노멀, LOD 4 변조, POM 그림자 좌표 보정, +0.12m 기준면)',
+      '[변준영] Meshy 전차·적·맵 소품 8종·VFX 2종 실제 씬 출력, 동종 프롭 배치 드로우, 6평면 프러스텀 컬링, 적 휘도 리컬러, 포탑 +0.05m 보정',
+      '[변준영] 2패스 알파 블렌딩(차폐 파츠 α=0.14, glDepthMask OFF) + 깊이 기반 가림 컬링 + 가속 비례 모션 블러 HDR 주황 잔상'
+    ],
+    myTouch: '변준영 직접 구현: 바닥 POM 셰이더 전체, Meshy 씬 배치/컬링, 2패스 반투명, HDR 잔상 블러, Skybox 줌 72%·영구 점광원 연동',
+    shaders: 'floor.vs/fs · tank.vs/fs · skybox.vs/fs · prop.vs/fs · DynamicLights.glsl(UBO #3)',
+    glState: 'HDR Float FBO · 1패스 DepthWrite ON → 2패스 DepthWrite OFF + GL_BLEND · 모션 블러 HDR(2.6, 1.75, 0.85)',
+    files: 'src/tmpBoxing/PreviewRenderer.cpp · SandTankModel.cpp · assets/tmpBoxing/floor.fs · src/main.cpp'
+  },
+  {
+    title: 'PASS 03 · 그을음 데칼 & 4096 인스턴싱 빌보드 파티클',
+    owner: '코어(데칼/파티클/스프라이트): 박재성 · 스모그 띠/사망 연기/부유 먼지 연출: 변준영',
+    desc: '불투명 씬의 깊이가 확정된 뒤 지면·벽면 그을음 데칼과 최대 4,096개 인스턴스 빌보드 파티클을 그립니다. 깊이 테스트는 유지하고 깊이 쓰기를 꺼 투명 입자가 뒤쪽 배경을 가리지 않게 합니다.',
+    bullets: [
+      '[박재성] ScorchDecals(표면 법선 정렬 데칼), ParticleTextures(128² 절차 스프라이트 6종 텍스처 배열), ParticleSystem(Alpha→Additive 2회 인스턴싱 드로우)',
+      '[변준영] emitSmogTrails(플레이어/적/미사일/메가탄 탄종별 연기 띠), emitDeathSmog(적 파괴 2.4초 스모그), AmbientDust(320개 월드 시간 연동 부유 먼지)',
+      '[변준영] 메가탄 폭발 시 코어 + 상단 폭발 + 8방향 보조 폭발 + 바깥 흙먼지 고리 조합'
+    ],
+    myTouch: '변준영 직접 구현: 탄종별 스모그 띠, 적 사망 2.4초 스모그, 월드 시간 감속 연동 부유 먼지 320개, 메가탄 다중 폭발 연출',
+    shaders: 'assets/shaders/decal/scorch.vs·fs · assets/shaders/particle.vs·fs (GL_TEXTURE_2D_ARRAY)',
+    glState: 'GL_DEPTH_TEST ON · glDepthMask(GL_FALSE) · Alpha → Additive 2회 드로우',
+    files: 'src/render/ScorchDecals.cpp · ParticleSystem.cpp · ParticleTextures.cpp · src/main.cpp · src/game/AmbientDust.h'
+  },
+  {
+    title: 'PASS 04 · 1/4 해상도 HDR 블룸 & 톤맵 합성 (Bloom::EndFrame)',
+    owner: '코어(Bloom FBO/블러/톤맵): 박재성 · 코믹 비행 동적 강도/HDR 잔상 연동: 변준영',
+    desc: 'HDR FBO에서 밝기 임계값을 넘는 픽셀을 추출해 1/4 해상도 핑퐁 버퍼에서 수평·수직 가우시안 블러를 수행한 뒤 원본과 합성·톤맵·감마 보정합니다.',
+    bullets: [
+      '[박재성] 1/4 크기 핑퐁 FBO 분리 가우시안 블러, softKnee 밝기 추출, 노출·톤맵·감마 보정 파이프라인 구현',
+      '[변준영] 코믹 비행 잔상 색을 임계값 초과 HDR 주황(2.6, 1.75, 0.85)으로 설계하고, 비행 중 BloomSettings::strength를 +0.55까지 동적 상승(10/s) 후 복귀(3/s) 연동'
+    ],
+    myTouch: '변준영 직접 구현: HDR 초과 잔상 색 설계 및 main.cpp 코믹 비행 중 블룸 강도 동적 램프(ccda0f6)',
+    shaders: 'bloomQuad.vs + bloomBright.fs → bloomBlur.fs(Ping-Pong) → bloomComposite.fs',
+    glState: 'HDR FBO 해제 → 1/4 FBO A/B 교대 → Default Framebuffer 출력 · Depth Test OFF',
+    files: 'src/render/Bloom.cpp · src/main.cpp'
+  },
+  {
+    title: 'PASS 05 · 스크린 비네팅 & 카메라 렌즈 연출',
+    owner: '코어(ScreenVignette/CameraController/Easing): 박재성 · 줌/렌즈 킥/프레이밍 통합: 변준영',
+    desc: '톤맵 직후 빈 VAO 풀스크린 패스로 화면 외곽을 어둡게 비네팅해 트릭샷 집중감을 높이고, 카메라의 FOV 이징·발사 렌즈 킥·화면 이탈 방지를 통합 운용합니다.',
+    bullets: [
+      '[박재성] ScreenVignette(빈 VAO 풀스크린 쿼드, radiusIdle→radiusZoom·lockTint), CameraController(easeOutExpo FOV), Easing.h(Sinc)',
+      '[변준영] 트릭샷/차징 상태 비네팅 연동, CameraController를 0~1 줌 렌즈 블렌드로 통합, 발사 시 Easing::Evaluate<Sinc>(freq 6, decay 5) 렌즈 킥 적용',
+      '[변준영] 스프링 스플라인 추적(stepFollowSpline) + keepSubjectInFrame으로 폭발 비행 중 화면 이탈 방지'
+    ],
+    myTouch: '변준영 직접 구현: CameraController FOV 블렌드·Sinc 렌즈 킥 연동(6d74c95), 스프링 스플라인 추적·화면 이탈 방지',
+    shaders: 'assets/shaders/post/fullscreen.vs · assets/shaders/post/vignette.fs',
+    glState: 'Default Framebuffer · GL_DEPTH_TEST OFF · GL_BLEND ON',
+    files: 'src/render/ScreenVignette.cpp · src/render/CameraController.cpp · src/main.cpp · src/game/CameraMotion.h'
+  },
+  {
+    title: 'PASS 06 · 직교 투영 2D HUD (GameHud::draw)',
+    owner: '단독 구현: 변준영',
+    desc: '블룸·비네팅 이후 최상단에 2D 직교 투영으로 HUD를 그립니다. 블룸 번짐 없이 선명한 텍스트·게이지·조준원을 출력하며, 5×7 비트맵 글리프를 코드에 직접 정의해 외부 폰트 의존을 제거했습니다.',
+    bullets: [
+      '[변준영] HP·DASH/SPEED 게이지, 잔여 적 수, 북쪽 깃발 거리, 명중 가능 시 주황 조준원, 타이틀/PAUSED/승패 배너(FLAG CAPTURED · ALL ENEMIES DEFEATED · TANK DESTROYED)',
+      '[변준영] PresentedView의 창·프레임버퍼 비율을 반영해 DPI 스케일링과 창 리사이즈에서도 조준 좌표가 3D 역투영 지점과 정확히 일치',
+      '[변준영] 동적 VBO 재사용(vboCapacity_) 및 초기화 시 orthoLoc_ 유니폼 위치 캐싱'
+    ],
+    myTouch: '변준영 단독 구현: 2D 직교 셰이더, 5×7 비트맵 폰트, DPI 좌표 보정, VBO 재사용',
+    shaders: 'GameHud 내부 2D Ortho 정점/프래그먼트 셰이더 (compileHudStage)',
+    glState: 'Default Framebuffer · GL_DEPTH_TEST OFF · GL_BLEND ON · Vertex2D 배치 드로우',
+    files: 'src/game/GameHud.cpp · src/game/GameHud.h'
+  }
+];
+
+const passDetailEl = document.getElementById('passDetail');
+function renderPass(idx) {
+  const p = passes[idx];
+  passDetailEl.innerHTML = `
+    <div>
+      <h4>${p.title}</h4>
+      <p style="margin:0 0 0.7rem;font-size:0.87rem;color:var(--text-muted);">${p.desc}</p>
+      <ul style="margin:0;padding-left:1.15rem;font-size:0.84rem;">
+        ${p.bullets.map(b => `<li style="margin-bottom:0.32rem;">${b}</li>`).join('')}
+      </ul>
+      <div class="touch-highlight"><strong>▶ ${p.myTouch}</strong></div>
+    </div>
+    <ul class="pass-meta-list">
+      <li><span class="lbl">담당 및 역할 경계</span>${p.owner}</li>
+      <li><span class="lbl">사용 셰이더 / 바인딩</span><code>${p.shaders}</code></li>
+      <li><span class="lbl">OpenGL 상태</span>${p.glState}</li>
+      <li><span class="lbl">관련 소스 파일</span><code>${p.files}</code></li>
+    </ul>
+  `;
+  document.querySelectorAll('.pass-btn').forEach((btn, i) => btn.classList.toggle('active', i === idx));
+}
+document.getElementById('pipelineRail').addEventListener('click', e => {
+  const btn = e.target.closest('.pass-btn');
+  if (btn) renderPass(Number(btn.dataset.pass));
+});
+renderPass(0);
+
+// === 3. 22 Technical Features Catalog (Git-Verified) ===
+const features = [
+  {
+    cat: 'gfx', owner: 'jun', ownerLabel: '변준영',
+    title: '1. 계층 모델링 변환 & 그리기 스케일 분리',
+    summary: '차체 → 포탑 → 포신 → 포구 체인에는 강체 변환만 두고, 메시 크기 보정 스케일은 그리기 행렬에만 분리 적용했습니다.',
+    formula: 'M_body = T(p)·R(q)  →  M_turret = M_body·R_y(θ_yaw)  →  M_barrel = M_turret·T(hinge)·R_x(θ_pitch)',
+    details: [
+      '스케일이 부모 체인에 섞이면 자식 피벗과 피격 OBB가 왜곡되는 문제를 구조적으로 차단',
+      '포신 주퇴복좌 슬라이드와 포구 발사 위치·방향이 항상 시각 메시와 일치'
+    ],
+    files: ['TankEntity::evaluatePose', 'src/game/TankEntity.cpp']
+  },
+  {
+    cat: 'gfx', owner: 'jun', ownerLabel: '변준영',
+    title: '2. 바닥 패럴랙스 오클루전 매핑 (POM)',
+    summary: '204개 GLB 타일 대신 단일 평면(2삼각형) + 전용 POM 셰이더로 시야각에 반응하는 입체 모래 요철과 보정 그림자를 구현했습니다.',
+    formula: "uv' = uv - (V.xy / V.z) · h(uv) · 0.04  (8~32 시야각 가변 레이어 + 선형 보간)",
+    details: [
+      '고정 탄젠트 공간(T=+X, B=+Z, N=+Y)에서 중앙차분 높이 기울기 노멀(strength=2.0) 산출',
+      'POM 루프 밖 회전·저주파 밉맵(LOD 4) 변조로 1024² 반복 패턴 완화, +0.12m 기준면 상승으로 탱크 부유감 제거',
+      'POM 이동 깊이만큼 월드 좌표를 보정해 u_LightSpaceMatrix 그림자를 조회, 요철과 그림자 정렬'
+    ],
+    files: ['assets/tmpBoxing/floor.vs·fs', 'PreviewRenderer::initFloorResources']
+  },
+  {
+    cat: 'gfx', owner: 'jun', ownerLabel: '변준영',
+    title: '3. 2패스 알파 블렌딩 시야 차폐 & 깊이 컬링',
+    summary: '줌인 중 카메라와 표적 사이를 가리는 차체·벽·소품만 선택적으로 α=0.14 반투명 처리하고 표적·포신은 선명하게 남겼습니다.',
+    formula: 'Pass 1: 불투명 + DepthWrite ON  |  Pass 2: nearestDepth < targetDepth - 0.35 → α=0.14, DepthWrite OFF',
+    details: [
+      'TankRenderFilter(All / BarrelOnly / NonBarrelOnly / HullOnly / UpperOnly)로 포신만 불투명 분리',
+      '물체 전체가 플레이어보다 0.35m 이상 카메라 쪽이고 화면에서 플레이어를 덮을 때만 숨겨 점프대 오숨김 방지'
+    ],
+    files: ['PreviewRenderer.cpp', 'SandTankModel.cpp', 'assets/tanks/tank.fs']
+  },
+  {
+    cat: 'gfx', owner: 'both', ownerLabel: '박재성(코어) · 변준영(연동)',
+    title: '4. HDR 블룸 & 코믹 비행 글로우',
+    summary: '부동소수점 HDR FBO에서 밝은 픽셀을 1/4 해상도 버퍼로 추출·핑퐁 가우시안 블러 후 톤맵 합성하고, 코믹 비행에 동적 연동했습니다.',
+    formula: 'HDR 잔상 = vec3(2.6, 1.75, 0.85) > threshold  |  비행 중 strength += 0.55 (10/s↑, 3/s↓)',
+    details: [
+      '박재성: 1/4 크기 핑퐁 FBO 수평/수직 가우시안 블러, softKnee 추출, 노출·톤맵·감마 보정 구현(2ba40e4)',
+      '변준영: 임계값 초과 HDR 주황 잔상 설계 및 main.cpp에서 코믹 비행 중 블룸 강도 동적 상승 연동(8fd17de, ccda0f6)'
+    ],
+    files: ['src/render/Bloom.cpp', 'assets/shaders/bloom/*', 'src/main.cpp']
+  },
+  {
+    cat: 'gfx', owner: 'both', ownerLabel: '박재성(코어) · 변준영(적용/통일)',
+    title: '5. 방향광 그림자 맵 (2048² PCF · 72m 추종)',
+    summary: '2048² PCF·깊이 바이어스 그림자 맵에, 대형 던전용 72m 추종 영역(2m 스냅)과 확산광 방향 통일을 적용했습니다.',
+    formula: 'coverageCenter = floor(playerPos.xz / 2.0) * 2.0,  coverageRadius = 72m',
+    details: [
+      '박재성: 2048² 깊이맵, PCF 필터, 표면 법선·광원 각도 기반 바이어스 및 탱크·박스 그림자 수신 구현(453645c, 853318f)',
+      '변준영: 플레이어 중심 72m·2m 스냅 추종으로 경계 떨림 방지, 바닥·파편·VFX·탄환 제외, u_ShadowLightDir 확산광 통일(3824d86)'
+    ],
+    files: ['src/render/ShadowMap.cpp', 'PreviewRenderer.cpp', 'tank.fs', 'floor.fs']
+  },
+  {
+    cat: 'gfx', owner: 'both', ownerLabel: '박재성(코어) · 변준영(연동)',
+    title: '6. 동적 점광원 풀 (DynamicLightPool · std140 UBO)',
+    summary: '최대 16개 점광원을 free-list와 세대 핸들로 관리해 UBO(binding 3)로 공유하고, 폭발·코믹 비행 광원을 연동했습니다.',
+    formula: 'Handle = (slot, generation)  |  std140 UBO binding=3 (TTL 감쇠 + 영구광 Allocate/Free)',
+    details: [
+      '박재성: O(1) free-list 할당·회수, 만료 핸들 재사용 방지 세대 번호, TTL 감쇠 및 나무통 폭발 전용 광원(80ca58d, ce4516e)',
+      '변준영: 코믹 비행 중 플레이어를 추적하는 영구 주황 점광원(ttl=0, 반경 7.5m)을 Allocate/Get/Free로 연동(6d74c95)'
+    ],
+    files: ['src/render/DynamicLightPool.cpp', 'src/render/shaders/DynamicLights.glsl', 'src/main.cpp']
+  },
+  {
+    cat: 'gfx', owner: 'both', ownerLabel: '박재성(코어) · 변준영(연출)',
+    title: '7. 4096 인스턴싱 빌보드 파티클 & 스모그/먼지 연출',
+    summary: '128² 절차 생성 스프라이트 배열 + 4,096 인스턴싱 드로우(Alpha→Additive) 위에 탄종별 연기 띠와 월드 시간 부유 먼지를 조합했습니다.',
+    formula: 'GL_TEXTURE_2D_ARRAY(128×128×6) · 2 DrawCalls(Alpha, Additive) + AmbientDust(320)',
+    details: [
+      '박재성: 해시·FBM 노이즈로 6종 스프라이트 코드 생성(2e86d2e), 4096 인스턴싱(50ab09f), 나무통·파편 프리셋(ce4516e, dd001a6)',
+      '변준영: emitSmogTrails(탄종별 띠 연기), emitDeathSmog(적 사망 2.4초 스모그), AmbientDust(320개 시간 감속 연동 부유 먼지)'
+    ],
+    files: ['ParticleSystem.cpp', 'ParticleTextures.cpp', 'AmbientDust.h', 'src/main.cpp']
+  },
+  {
+    cat: 'gfx', owner: 'jun', ownerLabel: '변준영',
+    title: '8. Meshy 3D 에셋 15종 반입 · 저폴리 정규화 · 씬 적용',
+    summary: '전차·적 3종, 나무통·탄환, 맵·잔해 소품 8종, 폭발 VFX 2종을 직접 제작·저폴리 리메시·원점 정규화해 본편 씬에 연결했습니다.',
+    formula: 'Meshy Smart-Topology → 원점/단위 정규화 → PreviewRenderer / SandTankModel(벽 타일링·파편·VFX)',
+    details: [
+      '맵·잔해 소품 8종(wall-fort/cover, barricade, ramp, lane-marker, debris-wood/concrete/metal)과 중형 호버 적 반입·정규화(21cc45d) 및 씬 연결(9563cc8, 6f9d720)',
+      '나무통 137프리미티브·28재질 → 1메시·1재질 저폴리 교체(221bba9), 드럼 파편 3종 시뮬레이션(최대 48개 풀)',
+      '폭발 VFX(explosion-fireball, shock-ring) 반입·단일 주황 재착색 및 shock-ring X축 -90° 눕힘·1:1 원형 보정(c8501f5)'
+    ],
+    files: ['assets/props/README.md', 'PreviewRenderer.cpp', 'SandTankModel.cpp', 'ArenaScene.cpp']
+  },
+  {
+    cat: 'gfx', owner: 'park', ownerLabel: '박재성',
+    title: '9. 다중 텍스처 모델 · FX 피격 파편 · 데칼 · 스카이박스 · 비네팅',
+    summary: 'Diffuse/Specular/Normal 다중 텍스처(접선 좌표계 노멀맵), FX 기반 3D 금속/콘크리트 파편, 법선 정렬 데칼, 스카이박스, 비네팅을 구현했습니다.',
+    formula: 'TexturedModel(CotangentFrame) · PropDebris(피격 파편) · ScorchDecals · Skybox · Vignette',
+    details: [
+      'TexturedModel: 3슬롯 텍스처 바인딩, 누락 맵 기본 텍스처 대체, dFdx/dFdy 접선 좌표계 노멀맵 및 데모(c2e88f4)',
+      'PropModels·PropDebris: 94fceef 병합 이후 맵 소품 중복 경로는 제외하고, 탱크 피격(금속)·지형 착탄(콘크리트) 날아가는 파편 드로우 담당',
+      'ScorchDecals(표면 법선 기저 정렬·순환 교체), Skybox(큐브맵), ScreenVignette(빈 VAO 풀스크린 비네팅)'
+    ],
+    files: ['TexturedModel.cpp', 'PropModels.cpp', 'PropDebris.cpp', 'ScorchDecals.cpp', 'Skybox.cpp', 'ScreenVignette.cpp']
+  },
+  {
+    cat: 'gfx', owner: 'jun', ownerLabel: '변준영',
+    title: '10. 직교 투영 2D HUD & 내장 5×7 비트맵 폰트',
+    summary: '블룸·비네팅 이후 2D 직교 투영으로 렌더링되는 무의존 HUD로, DPI/리사이즈 좌표 보정과 동적 조준 피드백을 제공합니다.',
+    formula: 'Ortho(0, fbW, fbH, 0) after Bloom::EndFrame() & ScreenVignette::Draw()',
+    details: [
+      '5×7 글리프 비트맵을 코드에 직접 내장해 외부 폰트 누락이나 한글 경로 문제 원천 차단',
+      'HP·DASH·SPEED 게이지, 적 잔여 수, 깃발 거리, 명중 가능 시 주황 조준원, 타이틀/PAUSED/승패 배너 표시'
+    ],
+    files: ['src/game/GameHud.cpp', 'src/game/GameHud.h']
+  },
+  {
+    cat: 'phys', owner: 'jun', ownerLabel: '변준영',
+    title: '11. OBB 충돌 기하: 15축 SAT & 선분-OBB 슬랩',
+    summary: '두 회전 상자의 15축 분리축 검사(면 6 + 모서리 외적 9)와 접점 레버암 충격량, 고속 탄환용 선분-OBB 슬랩 판정을 구현했습니다.',
+    formula: '15-axis SAT(min penetration) + J = -(1+e)(v_rel·n) / (m⁻¹ + (r×n)ᵀ I⁻¹ (r×n))',
+    details: [
+      'AABB 사전 필터로 원거리 쌍을 즉시 배제해 적 18대·드럼통 22개·다수 벽 환경에서 접촉 연산 절감',
+      '탄환·미사일·메가탄은 prev→curr 이동 선분 슬랩 판정으로 얇은 벽·탱크 터널링 방지',
+      'F2 내장 단위 검사(QA-02·03·06·09·15·17·19)로 핵심 불변량 자동 검증'
+    ],
+    files: ['src/game/Physics.cpp', 'Physics::contactOBB', 'applyImpulseAt', 'traceSegment']
+  },
+  {
+    cat: 'phys', owner: 'jun', ownerLabel: '변준영',
+    title: '12. 코믹 물리 · 정수 바퀴 회전 · 벽타기 · 착지 Slerp',
+    summary: '피격·폭발·폭발 대시 시 과장된 포물선과 고정 로컬축 정수 바퀴 회전 후, 출발 자세에 가깝게 착지 정렬하도록 설계했습니다.',
+    formula: 'ComicImpact { Hit, Fire, Blast, BlastDash } · 회전 완료 = 0.75 × t_flight (정수 바퀴)',
+    details: [
+      '비행 시간의 75% 안에 2~7바퀴를 정확히 완주해 착지 직전 limitedSlerp 정렬이 짧고 자연스러움',
+      '벽타기(updateWallRide): 넉백 비행 중 입력 방향으로 벽 접촉 시 최대 1.4초·14 m/s+ 벽면 주행(1/4 중력) 후 도약',
+      'Shift 충전 가속(2.2s → 최대 51 m/s): 14 m/s+ 충돌 시 상대 폭발 넉백(피해 18~60), 벽 정면만 0.35s 감속'
+    ],
+    files: ['src/game/TankEntity.cpp', 'applyComicLaunch', 'updateWallRide', 'minBodyYAboveSurface']
+  },
+  {
+    cat: 'phys', owner: 'jun', ownerLabel: '변준영',
+    title: '13. 고정 틱(120Hz) · 보간 · 부분 시간 감속',
+    summary: '1/120초 고정 시뮬레이션과 α 보간을 분리하고, 트릭샷 전체 슬로우와 대시 시 적 전용 감속을 계층 적용했습니다.',
+    formula: 'p_render = mix(p_prev, p_curr, α)  |  q_render = slerp(q_prev, q_curr, α)  |  maxTicks = 6',
+    details: [
+      '조준 슬로우(0.32 → 0.18x)는 timeScale로 틱 누적 속도만 늦춰 물리 정확도와 60fps+ 카메라 보간을 동시에 확보',
+      'Shift 대시 중에는 플레이어는 정상 속도를 유지하고 적(이동·BT·쿨다운·적 탄)만 최대 0.30배까지 감속'
+    ],
+    files: ['src/game/TimeManager.cpp', 'src/game/ArenaScene.cpp']
+  },
+  {
+    cat: 'phys', owner: 'jun', ownerLabel: '변준영',
+    title: '14. 연쇄 폭발 드럼통 & 파괴 상태 분리',
+    summary: '드럼통 1회 폭발 보장, 반경 5m 내 0.13초 지연 연쇄 기폭, 온전/파손 모델 교체와 파편 3종 물리 시뮬레이션을 구현했습니다.',
+    formula: '폭발 반경 8.5m · 최대 피해 45 · 연쇄 반경 5.0m · 지연 0.13s · Blast 0.36s → Debris',
+    details: [
+      '폭발 반경 내 모든 전차(적 포함, 발사자 제외)에 applyComicLaunch(Blast) 적용',
+      '폭발 후 barrel-intact → barrel-damaged 교체 및 충돌체 해제, 통당 광원 1개로 16광원 풀 포화 방지'
+    ],
+    files: ['src/game/ArenaScene.cpp', 'src/game/DrumFx.h', 'docs/proposals/drum-explosion-fx.md']
+  },
+  {
+    cat: 'cam', owner: 'both', ownerLabel: '변준영(추적/프레이밍) · 박재성(FOV/이징)',
+    title: '15. 스프링 스플라인 카메라 · 화면 이탈 방지 · Sinc 킥',
+    summary: '폭발 반동으로 날아가도 플레이어가 화면에 남도록 추적 지평 축소, 시선 최소 회전 프레이밍, FOV 이징·Sinc 흔들림을 결합했습니다.',
+    formula: 'keepSubjectInFrame(|Δyaw|≤0.40, |Δpitch|≤0.24 rad) · FOV easeOutExpo · Kick Sinc(f=6, d=5)',
+    details: [
+      '변준영: stepFollowSpline(평상시 0.30s/2.2m, 반동 비행 중 0.20s/1.1m), keepSubjectInFrame 렌더·조준 동시 적용, 카메라 물리 비충돌 전환',
+      '박재성 CameraController(easeOutExpo FOV)와 Easing.h(Sinc)를 변준영이 main.cpp 렌즈 블렌드·발사 킥에 통합(6d74c95)'
+    ],
+    files: ['src/main.cpp', 'src/game/CameraMotion.h', 'src/render/CameraController.cpp', 'src/render/Easing.h']
+  },
+  {
+    cat: 'cam', owner: 'jun', ownerLabel: '변준영',
+    title: '16. 화면 좌표 역투영(unProject) & 벽 차폐 자동 고정',
+    summary: '창/프레임버퍼 DPI 비율과 Y축을 보정해 PresentedView로 역투영하고, OBB 최근접 교차점과 12°·120m 자동 고정을 계산합니다.',
+    formula: 'ray = glm::unProject(winPos, z=0..1, View, Proj, Viewport) → traceAimRay(400m) + autoLockPick',
+    details: [
+      '화면 출력에 사용한 카메라 행렬(PresentedView)을 물리 틱에 그대로 전달해 조준점과 탄도 오차 제거',
+      '우클릭 시 레이가 적을 직접 빗나가도 12° 원뿔·120m 안에서 벽에 가리지 않은 적을 자동 고정'
+    ],
+    files: ['ArenaScene::computeMouseAimPoint', 'traceAimRay', 'autoLockPick', 'TrickshotController.cpp']
+  },
+  {
+    cat: 'cam', owner: 'jun', ownerLabel: '변준영',
+    title: '17. 유도 미사일(6기) & 공중 트릭샷 메가탄 보정',
+    summary: '현재 방향과 목표 방향의 내적으로 각도 차이를 구해 틱 시간 비례 선회 보간을 적용하고, 공중 메가탄은 즉시 60% 꺾임 후 유도합니다.',
+    formula: 'cos θ = dot(dir, toTarget)  |  미사일: 4 rad/s, max 32 m/s  |  공중 메가탄: 60% 꺾임 + 3.2 rad/s',
+    details: [
+      'Shift+LMB: 80m 내 생존 적 최대 6대 거리순 지정, 상방 분산 후 목표 중심 곡선 선회(피해 30, 반경 5.5m)',
+      'RMB 줌+LMB 메가탄: 피해 70·반경 11m·모델 2.6배·6장 모션 블러 잔상·2차 폭발 8개 + 흙먼지 고리'
+    ],
+    files: ['ArenaScene::fireMissileSalvo', 'stepProjectiles', 'src/game/ArenaScene.cpp']
+  },
+  {
+    cat: 'ai', owner: 'jun', ownerLabel: '변준영',
+    title: '18. JSON 행동 트리(BT) AI · 적 3종 · 카디널 순찰 스플라인',
+    summary: 'Selector/Sequence/Condition/Action/Inverter 5종 노드를 매 틱 재평가하며, 에디터에서 실시간 편집·핫 리로드할 수 있습니다.',
+    formula: 'Recovery(복구) > HazardShot(드럼통 유폭) > RangedCombat(90°·30m) > Chase(7.5s 기억) > Patrol',
+    details: [
+      'Enemy 상속 계층: RedTankEnemy(7대) · HeavyTankEnemy(6대, 1.35배·HP 110) · HoverEnemy(5대, 부양·hover-enemy-v4.glb)',
+      '시야각 90°·30m·벽 차폐·근접 3.5m 감지(피격 시 경계 200°·거리×1.35 확장), 카디널 스플라인 순찰(tension 0~1)',
+      '잘못된 JSON 로드 시 기존 트리 유지, 최초 로드 실패 시 내장 기본 트리로 안전 폴백'
+    ],
+    files: ['src/game/EnemyBt.cpp', 'src/game/Enemy.cpp', 'assets/ai/enemy_bt.json', 'MapData::samplePatrolSpline']
+  },
+  {
+    cat: 'ai', owner: 'jun', ownerLabel: '변준영',
+    title: '19. XAudio2 3D 감쇠 사운드뱅크 & 슬로우 음높이 연동',
+    summary: 'Windows 내장 XAudio2 기반 동시 24음 재생. 속도 비례 엔진 루프, 96초 BGM, 트릭샷 슬로우 음높이 실시간 감속을 지원합니다.',
+    formula: 'pitchScale = lerp(1.0, timeScale, 0.8)  (0.18x 슬로우 → 약 0.34x 음높이, BGM 최대 -18%)',
+    details: [
+      'CC0 음원(freesound·OpenGameArt) 12종 WAV: 발사·메가탄·피격·충돌·폭발·대시·급가속·엔진·배경음',
+      '장면은 순수 데이터 SoundCue만 큐잉하고 main.cpp가 소비해 오디오 API를 게임 로직에서 분리'
+    ],
+    files: ['src/game/SoundBank.cpp', 'src/game/SoundBank.h', 'assets/audio/CREDITS.md']
+  },
+  {
+    cat: 'tool', owner: 'jun', ownerLabel: '변준영',
+    title: '20. 프러스텀 컬링 · 동종 프롭 배치 · 유니폼 캐싱',
+    summary: '대형 던전의 드로우콜과 드라이버 상태 전환을 줄이기 위해 6평면 구 컬링, 모델별 배치 드로우, 유니폼 사전 캐싱을 구현했습니다.',
+    formula: '바닥 408 → 1 DrawCall · 선 색별 묶음 드로우 · glGetUniformLocation 초기화 1회 캐싱',
+    details: [
+      '뷰·투영 행렬에서 6 프러스텀 평면 추출(벽 세그먼트 단위 컬링 포함), 메인·그림자 패스 공통 적용',
+      '동일 SandTankModel* 프롭을 정렬해 beginBatch/drawStaticInBatch/endBatch로 VAO·텍스처·공통 행렬 재바인딩 최소화',
+      'ArenaScene::buildFrame 및 PreviewRenderer 프레임 큐 사전 reserve로 매 프레임 힙 재할당 감소'
+    ],
+    files: ['src/tmpBoxing/PreviewRenderer.cpp', 'src/tmpBoxing/SandTankModel.cpp', 'src/game/GameHud.cpp']
+  },
+  {
+    cat: 'tool', owner: 'jun', ownerLabel: '변준영',
+    title: '21. 별도 프로세스 ImGui 라이브 에디터 & 핫 리로드',
+    summary: '게임과 독립된 ImGui 창에서 live/*.json 원자적 파일 교환으로 24개 수치·스플라인·개체·BT·맵·빌드를 실시간 제어합니다.',
+    formula: 'write(.tmp) → MoveFileExW(REPLACE) · seq 단조 증가 · param_defs 자기 기술 UI',
+    details: [
+      'EaseSpline(최대 16점 Catmull-Rom/Monotone)을 게임과 에디터가 헤더 공유해 곡선 평가 결과 100% 동일',
+      'BuildPanel: 맵/BT 저장 → quit_game → vswhere MSBuild 백그라운드 빌드 → 성공 시 ChaosTankArena.exe 자동 재실행'
+    ],
+    files: ['src/game/LiveLink.cpp', 'src/game/LiveTuning.h', 'tools/editor/src/*', 'docs/editor/LIVE_PROTOCOL.md']
+  },
+  {
+    cat: 'tool', owner: 'jun', ownerLabel: '변준영',
+    title: '22. 시드 기반 절차 던전 생성 & C++ 헤더 베이크',
+    summary: 'PowerShell 생성기(시드 4817)로 4행 3열 12개 방·12m 복도·접합부 겹침 벽·경사로·드럼통·적을 겹침 검사 후 생성합니다.',
+    formula: 'Generate-DungeonMap.ps1(seed 4817) → arena.json → Generate-ArenaMap.ps1 → ArenaMap.generated.h',
+    details: [
+      '240×300m 던전, 벽 접합부 96곳 2.5m 겹침으로 모서리 틈 제거, 내부 벽 10m/외곽 13m(경사로 점프 10.6m 이상)',
+      '북향 경사로 12개를 각 방 남쪽 입구 동선에 맞춰 배치하고, 스크립트가 모든 오브젝트 무겹침을 자동 검증'
+    ],
+    files: ['tools/Generate-DungeonMap.ps1', 'tools/Generate-ArenaMap.ps1', 'src/game/MapData.cpp', 'tools/map-editor.html']
+  }
+];
+
+const techGrid = document.getElementById('techGrid');
+function renderFeatures() {
+  const activeCat = document.querySelector('#techFilters .pill-btn.active').dataset.cat;
+  const q = document.getElementById('techSearch').value.trim().toLowerCase();
+  techGrid.innerHTML = features.map(f => {
+    const hay = (f.title + ' ' + f.summary + ' ' + f.formula + ' ' + f.details.join(' ') + ' ' + f.files.join(' ') + ' ' + f.ownerLabel).toLowerCase();
+    const matchCat = activeCat === 'all' || f.cat === activeCat;
+    const matchQ = !q || hay.includes(q);
+    const badgeCls = f.owner === 'jun' ? 'b-jun' : f.owner === 'park' ? 'b-park' : 'b-both';
+    return `
+      <article class="tech-card ${matchCat && matchQ ? '' : 'hidden'}">
+        <div class="tech-head">
+          <h4>${f.title}</h4>
+          <span class="badge ${badgeCls}">${f.ownerLabel}</span>
+        </div>
+        <p class="tech-summary">${f.summary}</p>
+        <div class="tech-formula">${f.formula}</div>
+        <ul class="tech-details">
+          ${f.details.map(d => `<li>${d}</li>`).join('')}
+        </ul>
+        <div class="tech-foot">
+          ${f.files.map(fn => `<code>${fn}</code>`).join('')}
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+document.getElementById('techFilters').addEventListener('click', e => {
+  const btn = e.target.closest('.pill-btn');
+  if (!btn) return;
+  document.querySelectorAll('#techFilters .pill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFeatures();
+});
+document.getElementById('techSearch').addEventListener('input', renderFeatures);
+renderFeatures();
+
+// === 4. Motion Blur Hermite Curve SVG ===
+(function drawBlurCurve() {
+  const svg = document.getElementById('blurCurveSvg');
+  const keys = [[0.0, 0.12], [0.3, 0.30], [0.65, 0.95], [1.0, 1.70]];
+  const m = [
+    (keys[1][1] - keys[0][1]) / (keys[1][0] - keys[0][0]),
+    (keys[2][1] - keys[0][1]) / (keys[2][0] - keys[0][0]),
+    (keys[3][1] - keys[1][1]) / (keys[3][0] - keys[1][0]),
+    (keys[3][1] - keys[2][1]) / (keys[3][0] - keys[2][0])
+  ];
+  function evalHermite(x) {
+    let i = 0;
+    while (i < keys.length - 2 && x > keys[i + 1][0]) i++;
+    const x0 = keys[i][0], x1 = keys[i+1][0], h = x1 - x0;
+    const t = Math.max(0, Math.min(1, (x - x0) / h));
+    const t2 = t * t, t3 = t2 * t;
+    const h00 = 2*t3 - 3*t2 + 1, h10 = t3 - 2*t2 + t, h01 = -2*t3 + 3*t2, h11 = t3 - t2;
+    return h00 * keys[i][1] + h10 * h * m[i] + h01 * keys[i+1][1] + h11 * h * m[i+1];
+  }
+  const padL = 46, padR = 20, padT = 18, padB = 34, W = 460, H = 205;
+  const cw = W - padL - padR, ch = H - padT - padB;
+  const sx = x => padL + x * cw;
+  const sy = y => padT + ch - (y / 1.9) * ch;
+
+  let grid = '';
+  [0, 0.5, 1.0, 1.5].forEach(yv => {
+    const y = sy(yv);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(216,184,138,0.14)" stroke-dasharray="3 3"/>`;
+    grid += `<text x="${padL-8}" y="${y+4}" text-anchor="end" fill="#9aa3b2" font-family="JetBrains Mono,monospace" font-size="10">${yv.toFixed(1)}</text>`;
+  });
+  [0, 0.3, 0.65, 1.0].forEach(xv => {
+    const x = sx(xv);
+    grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="rgba(216,184,138,0.12)" stroke-dasharray="3 3"/>`;
+    grid += `<text x="${x}" y="${H-12}" text-anchor="middle" fill="#9aa3b2" font-family="JetBrains Mono,monospace" font-size="10">${xv}</text>`;
+  });
+
+  let pts = [];
+  for (let s = 0; s <= 100; s++) {
+    const x = s / 100;
+    pts.push(`${sx(x).toFixed(1)},${sy(evalHermite(x)).toFixed(1)}`);
+  }
+  const area = `${sx(0).toFixed(1)},${sy(0).toFixed(1)} ` + pts.join(' ') + ` ${sx(1).toFixed(1)},${sy(0).toFixed(1)}`;
+  const dots = keys.map(([kx, ky]) => `
+    <circle cx="${sx(kx)}" cy="${sy(ky)}" r="5" fill="#ff7a1a" stroke="#0c0e12" stroke-width="2"/>
+    <text x="${kx > 0.9 ? sx(kx)-6 : sx(kx)+8}" y="${sy(ky)-8}" text-anchor="${kx > 0.9 ? 'end' : 'start'}" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600">(${kx}, ${ky.toFixed(2)})</text>
+  `).join('');
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="blurGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ff7a1a" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#ff7a1a" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+    ${grid}
+    <polygon points="${area}" fill="url(#blurGrad)"/>
+    <polyline points="${pts.join(' ')}" fill="none" stroke="#f59e0b" stroke-width="2.6"/>
+    ${dots}
+    <text x="${W/2}" y="${H-1}" text-anchor="middle" fill="#6f7887" font-size="10">정규화 가속/비행 입력 (0 = 평상시 주행 → 1 = 코믹 비행/폭발 대시)</text>
+  `;
+})();
+
+// === 5. Interactive Perf Warnings Telemetry Chart ===
+const perfData = [{"seq": 10, "t": "18:19:40", "sec": 0, "fps": 19.84, "avg": 50.39, "p95": 42.81, "max": 4017.23, "ticks": 1.0, "ev": "ENTER:max_ms"}, {"seq": 11, "t": "18:19:41", "sec": 1, "fps": 20.05, "avg": 49.86, "p95": 49.14, "max": 4017.23, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 14, "t": "18:19:41", "sec": 1, "fps": 20.11, "avg": 49.72, "p95": 84.82, "max": 4017.23, "ticks": 6.0, "ev": "ENTER:fps"}, {"seq": 15, "t": "18:19:42", "sec": 2, "fps": 21.23, "avg": 47.1, "p95": 77.38, "max": 4017.23, "ticks": 4.0, "ev": "END:physics_ticks"}, {"seq": 17, "t": "18:19:42", "sec": 2, "fps": 21.87, "avg": 45.72, "p95": 77.38, "max": 4017.23, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 18, "t": "18:19:42", "sec": 2, "fps": 22.27, "avg": 44.9, "p95": 84.82, "max": 4017.23, "ticks": 1.0, "ev": "END:physics_ticks"}, {"seq": 20, "t": "18:19:43", "sec": 3, "fps": 22.47, "avg": 44.5, "p95": 85.27, "max": 4017.23, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 21, "t": "18:19:43", "sec": 3, "fps": 23.08, "avg": 43.33, "p95": 85.27, "max": 4017.23, "ticks": 4.0, "ev": "END:physics_ticks"}, {"seq": 23, "t": "18:19:44", "sec": 4, "fps": 23.57, "avg": 42.42, "p95": 85.27, "max": 4017.23, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 29, "t": "18:19:46", "sec": 6, "fps": 34.15, "avg": 29.28, "p95": 97.75, "max": 289.2, "ticks": 1.0, "ev": "END:physics_ticks"}, {"seq": 38, "t": "18:19:48", "sec": 8, "fps": 36.69, "avg": 27.26, "p95": 88.23, "max": 218.31, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 39, "t": "18:19:48", "sec": 8, "fps": 36.54, "avg": 27.36, "p95": 88.54, "max": 218.31, "ticks": 1.0, "ev": "END:physics_ticks"}, {"seq": 44, "t": "18:19:50", "sec": 10, "fps": 47.52, "avg": 21.04, "p95": 45.29, "max": 218.31, "ticks": 1.0, "ev": "END:fps"}, {"seq": 49, "t": "18:19:51", "sec": 11, "fps": 58.06, "avg": 17.23, "p95": 36.28, "max": 111.97, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 50, "t": "18:19:51", "sec": 11, "fps": 56.53, "avg": 17.69, "p95": 37.96, "max": 111.97, "ticks": 2.0, "ev": "END:physics_ticks"}, {"seq": 51, "t": "18:19:51", "sec": 11, "fps": 54.95, "avg": 18.2, "p95": 42.27, "max": 111.97, "ticks": 5.0, "ev": "ENTER:physics_ticks"}, {"seq": 52, "t": "18:19:52", "sec": 12, "fps": 54.04, "avg": 18.51, "p95": 43.68, "max": 111.97, "ticks": 2.0, "ev": "END:physics_ticks"}, {"seq": 57, "t": "18:19:53", "sec": 13, "fps": 53.4, "avg": 18.73, "p95": 39.97, "max": 112.38, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 58, "t": "18:19:53", "sec": 13, "fps": 53.74, "avg": 18.61, "p95": 41.8, "max": 112.38, "ticks": 3.0, "ev": "END:physics_ticks"}, {"seq": 61, "t": "18:19:54", "sec": 14, "fps": 49.14, "avg": 20.35, "p95": 51.5, "max": 183.38, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 65, "t": "18:19:55", "sec": 15, "fps": 42.47, "avg": 23.55, "p95": 65.39, "max": 210.38, "ticks": 2.0, "ev": "END:physics_ticks"}, {"seq": 67, "t": "18:19:56", "sec": 16, "fps": 41.18, "avg": 24.29, "p95": 65.9, "max": 210.38, "ticks": 3.0, "ev": "ENTER:fps"}, {"seq": 69, "t": "18:19:57", "sec": 17, "fps": 38.32, "avg": 26.1, "p95": 69.94, "max": 314.49, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 73, "t": "18:19:58", "sec": 18, "fps": 34.95, "avg": 28.61, "p95": 76.18, "max": 314.49, "ticks": 4.0, "ev": "END:physics_ticks"}, {"seq": 76, "t": "18:19:59", "sec": 19, "fps": 35.9, "avg": 27.85, "p95": 72.46, "max": 314.49, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 79, "t": "18:19:59", "sec": 19, "fps": 33.13, "avg": 30.19, "p95": 100.13, "max": 314.49, "ticks": 3.0, "ev": "END:physics_ticks"}, {"seq": 80, "t": "18:20:00", "sec": 20, "fps": 32.6, "avg": 30.67, "p95": 100.13, "max": 314.49, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 81, "t": "18:20:00", "sec": 20, "fps": 33.19, "avg": 30.13, "p95": 100.13, "max": 314.49, "ticks": 2.0, "ev": "END:physics_ticks"}, {"seq": 87, "t": "18:20:02", "sec": 22, "fps": 38.79, "avg": 25.78, "p95": 72.34, "max": 314.49, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 89, "t": "18:20:02", "sec": 22, "fps": 36.65, "avg": 27.28, "p95": 80.26, "max": 314.49, "ticks": 4.0, "ev": "END:physics_ticks"}, {"seq": 94, "t": "18:20:04", "sec": 24, "fps": 44.25, "avg": 22.6, "p95": 64.23, "max": 152.37, "ticks": 5.0, "ev": "ENTER:physics_ticks"}, {"seq": 96, "t": "18:20:04", "sec": 24, "fps": 42.95, "avg": 23.28, "p95": 67.74, "max": 152.37, "ticks": 2.0, "ev": "END:physics_ticks"}, {"seq": 97, "t": "18:20:04", "sec": 24, "fps": 43.32, "avg": 23.08, "p95": 76.3, "max": 152.37, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 98, "t": "18:20:05", "sec": 25, "fps": 45.76, "avg": 21.85, "p95": 63.7, "max": 152.37, "ticks": 3.0, "ev": "END:physics_ticks"}, {"seq": 101, "t": "18:20:06", "sec": 26, "fps": 42.25, "avg": 23.67, "p95": 76.3, "max": 264.67, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 102, "t": "18:20:06", "sec": 26, "fps": 40.97, "avg": 24.41, "p95": 81.31, "max": 264.67, "ticks": 2.0, "ev": "END:physics_ticks"}, {"seq": 103, "t": "18:20:06", "sec": 26, "fps": 39.45, "avg": 25.35, "p95": 83.9, "max": 264.67, "ticks": 2.0, "ev": "ENTER:fps"}, {"seq": 118, "t": "18:20:11", "sec": 31, "fps": 46.54, "avg": 21.49, "p95": 42.33, "max": 1002.03, "ticks": 4.0, "ev": "END:fps"}, {"seq": 124, "t": "18:20:12", "sec": 32, "fps": 58.32, "avg": 17.15, "p95": 41.39, "max": 109.59, "ticks": 5.0, "ev": "ENTER:physics_ticks"}, {"seq": 125, "t": "18:20:13", "sec": 33, "fps": 56.12, "avg": 17.82, "p95": 42.33, "max": 109.59, "ticks": 1.0, "ev": "END:physics_ticks"}, {"seq": 128, "t": "18:20:14", "sec": 34, "fps": 48.0, "avg": 20.83, "p95": 62.29, "max": 254.89, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 129, "t": "18:20:14", "sec": 34, "fps": 46.72, "avg": 21.41, "p95": 68.03, "max": 254.89, "ticks": 4.0, "ev": "END:physics_ticks"}, {"seq": 130, "t": "18:20:14", "sec": 34, "fps": 45.3, "avg": 22.08, "p95": 68.03, "max": 254.89, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 131, "t": "18:20:14", "sec": 34, "fps": 44.67, "avg": 22.39, "p95": 68.03, "max": 254.89, "ticks": 2.0, "ev": "END:physics_ticks"}, {"seq": 134, "t": "18:20:15", "sec": 35, "fps": 44.28, "avg": 22.59, "p95": 68.03, "max": 254.89, "ticks": 5.0, "ev": "ENTER:physics_ticks"}, {"seq": 135, "t": "18:20:15", "sec": 35, "fps": 43.66, "avg": 22.91, "p95": 68.03, "max": 254.89, "ticks": 2.0, "ev": "END:physics_ticks"}, {"seq": 137, "t": "18:20:16", "sec": 36, "fps": 42.7, "avg": 23.42, "p95": 68.18, "max": 254.89, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 139, "t": "18:20:16", "sec": 36, "fps": 40.51, "avg": 24.68, "p95": 76.58, "max": 254.89, "ticks": 2.0, "ev": "END:physics_ticks"}, {"seq": 142, "t": "18:20:17", "sec": 37, "fps": 41.16, "avg": 24.29, "p95": 71.97, "max": 254.89, "ticks": 5.0, "ev": "ENTER:physics_ticks"}, {"seq": 143, "t": "18:20:18", "sec": 38, "fps": 41.39, "avg": 24.16, "p95": 71.97, "max": 254.89, "ticks": 1.0, "ev": "END:physics_ticks"}, {"seq": 147, "t": "18:20:19", "sec": 39, "fps": 41.15, "avg": 24.3, "p95": 71.97, "max": 254.89, "ticks": 5.0, "ev": "ENTER:physics_ticks"}, {"seq": 148, "t": "18:20:19", "sec": 39, "fps": 43.55, "avg": 22.96, "p95": 46.99, "max": 254.89, "ticks": 2.0, "ev": "END:physics_ticks"}, {"seq": 149, "t": "18:20:19", "sec": 39, "fps": 45.69, "avg": 21.89, "p95": 44.82, "max": 235.5, "ticks": 2.0, "ev": "END:fps"}, {"seq": 150, "t": "18:20:19", "sec": 39, "fps": 46.33, "avg": 21.58, "p95": 44.82, "max": 235.5, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 151, "t": "18:20:20", "sec": 40, "fps": 46.16, "avg": 21.66, "p95": 44.82, "max": 235.5, "ticks": 1.0, "ev": "END:physics_ticks"}, {"seq": 155, "t": "18:20:21", "sec": 41, "fps": 45.58, "avg": 21.94, "p95": 44.73, "max": 235.5, "ticks": 5.0, "ev": "ENTER:physics_ticks"}, {"seq": 156, "t": "18:20:21", "sec": 41, "fps": 47.09, "avg": 21.23, "p95": 41.8, "max": 235.5, "ticks": 1.0, "ev": "END:physics_ticks"}, {"seq": 162, "t": "18:20:23", "sec": 43, "fps": 44.47, "avg": 22.48, "p95": 54.31, "max": 208.6, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 164, "t": "18:20:23", "sec": 43, "fps": 42.29, "avg": 23.65, "p95": 55.08, "max": 208.6, "ticks": 3.0, "ev": "END:physics_ticks"}, {"seq": 165, "t": "18:20:23", "sec": 43, "fps": 41.38, "avg": 24.16, "p95": 55.81, "max": 208.6, "ticks": 5.0, "ev": "ENTER:physics_ticks"}, {"seq": 166, "t": "18:20:24", "sec": 44, "fps": 40.81, "avg": 24.51, "p95": 59.17, "max": 208.6, "ticks": 6.0, "ev": "ENTER:fps"}, {"seq": 167, "t": "18:20:24", "sec": 44, "fps": 40.18, "avg": 24.89, "p95": 64.34, "max": 208.6, "ticks": 4.0, "ev": "END:physics_ticks"}, {"seq": 170, "t": "18:20:25", "sec": 45, "fps": 38.69, "avg": 25.85, "p95": 67.34, "max": 208.6, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 171, "t": "18:20:25", "sec": 45, "fps": 38.92, "avg": 25.69, "p95": 67.34, "max": 208.6, "ticks": 2.0, "ev": "END:physics_ticks"}, {"seq": 173, "t": "18:20:25", "sec": 45, "fps": 38.04, "avg": 26.29, "p95": 73.87, "max": 208.6, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 174, "t": "18:20:26", "sec": 46, "fps": 37.31, "avg": 26.8, "p95": 75.14, "max": 208.6, "ticks": 4.0, "ev": "END:physics_ticks"}, {"seq": 175, "t": "18:20:26", "sec": 46, "fps": 36.84, "avg": 27.14, "p95": 75.14, "max": 208.6, "ticks": 6.0, "ev": "ENTER:physics_ticks"}, {"seq": 176, "t": "18:20:26", "sec": 46, "fps": 36.23, "avg": 27.6, "p95": 83.16, "max": 208.6, "ticks": 3.0, "ev": "END:physics_ticks"}, {"seq": 182, "t": "18:20:28", "sec": 48, "fps": 35.12, "avg": 28.47, "p95": 92.24, "max": 208.6, "ticks": 6.0, "ev": "ENTER:physics_ticks"}];
+let chartMode = 'fps';
+
+function renderPerfChart() {
+  const svg = document.getElementById('perfChartSvg');
+  const W = 900, H = 290, padL = 54, padR = 52, padT = 22, padB = 36;
+  const cw = W - padL - padR, ch = H - padT - padB;
+  const maxSec = 48;
+  const sx = s => padL + (s / maxSec) * cw;
+
+  let content = '';
+  for (let s = 0; s <= 48; s += 6) {
+    const x = sx(s);
+    content += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="rgba(216,184,138,0.1)"/>`;
+    content += `<text x="${x}" y="${H-14}" text-anchor="middle" fill="#9aa3b2" font-family="JetBrains Mono,monospace" font-size="10">+${s}s</text>`;
+  }
+
+  if (chartMode === 'fps') {
+    const syFps = v => padT + ch - (Math.min(65, v) / 65) * ch;
+    const syTick = v => padT + ch - (Math.min(7, v) / 7) * ch;
+    const y45 = syFps(45);
+    content += `<rect x="${padL}" y="${y45}" width="${cw}" height="${H-padB-y45}" fill="rgba(244,63,94,0.08)"/>`;
+    content += `<line x1="${padL}" y1="${y45}" x2="${W-padR}" y2="${y45}" stroke="#f43f5e" stroke-dasharray="5 4" stroke-width="1.2"/>`;
+    content += `<text x="${W-padR-4}" y="${y45-5}" text-anchor="end" fill="#f43f5e" font-family="JetBrains Mono,monospace" font-size="10">경고 기준 FPS &lt; 45</text>`;
+
+    [0, 15, 30, 45, 60].forEach(v => {
+      const y = syFps(v);
+      content += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(216,184,138,0.1)"/>`;
+      content += `<text x="${padL-8}" y="${y+4}" text-anchor="end" fill="#22d3ee" font-family="JetBrains Mono,monospace" font-size="10">${v}</text>`;
+    });
+    [0, 2, 4, 6].forEach(v => {
+      const y = syTick(v);
+      content += `<text x="${W-padR+8}" y="${y+4}" text-anchor="start" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="10">${v}t</text>`;
+    });
+
+    perfData.forEach(d => {
+      const x = sx(d.sec);
+      const y = syTick(d.ticks);
+      const h = (H - padB) - y;
+      const col = d.ticks > 4 ? 'rgba(245,158,11,0.45)' : 'rgba(148,163,184,0.22)';
+      content += `<rect x="${(x-3).toFixed(1)}" y="${y.toFixed(1)}" width="6" height="${h.toFixed(1)}" fill="${col}" rx="1"/>`;
+    });
+    const pts = perfData.map(d => `${sx(d.sec).toFixed(1)},${syFps(d.fps).toFixed(1)}`).join(' ');
+    content += `<polyline points="${pts}" fill="none" stroke="#22d3ee" stroke-width="2.4"/>`;
+    perfData.forEach((d, idx) => {
+      const col = d.fps < 45 ? '#f43f5e' : '#22d3ee';
+      content += `<circle class="pt-hit" data-i="${idx}" cx="${sx(d.sec).toFixed(1)}" cy="${syFps(d.fps).toFixed(1)}" r="3.6" fill="${col}" stroke="#0c0e12" stroke-width="1"/>`;
+    });
+    content += `<text x="${padL}" y="13" fill="#22d3ee" font-family="JetBrains Mono,monospace" font-size="10.5">■ FPS (좌축)</text>`;
+    content += `<text x="${padL+105}" y="13" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="10.5">▮ physics_ticks (우축, 주황=5~6 상한 경고)</text>`;
+  } else if (chartMode === 'p95') {
+    const sy = v => padT + ch - (Math.min(110, v) / 110) * ch;
+    const y25 = sy(25);
+    content += `<rect x="${padL}" y="${padT}" width="${cw}" height="${y25-padT}" fill="rgba(244,63,94,0.07)"/>`;
+    content += `<line x1="${padL}" y1="${y25}" x2="${W-padR}" y2="${y25}" stroke="#f43f5e" stroke-dasharray="5 4" stroke-width="1.2"/>`;
+    content += `<text x="${W-padR-4}" y="${y25-5}" text-anchor="end" fill="#f43f5e" font-family="JetBrains Mono,monospace" font-size="10">경고 기준 p95 &gt; 25ms</text>`;
+    [0, 25, 50, 75, 100].forEach(v => {
+      const y = sy(v);
+      content += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(216,184,138,0.1)"/>`;
+      content += `<text x="${padL-8}" y="${y+4}" text-anchor="end" fill="#9aa3b2" font-family="JetBrains Mono,monospace" font-size="10">${v}ms</text>`;
+    });
+    const ptsAvg = perfData.map(d => `${sx(d.sec).toFixed(1)},${sy(d.avg).toFixed(1)}`).join(' ');
+    const ptsP95 = perfData.map(d => `${sx(d.sec).toFixed(1)},${sy(d.p95).toFixed(1)}`).join(' ');
+    content += `<polyline points="${ptsAvg}" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="4 2"/>`;
+    content += `<polyline points="${ptsP95}" fill="none" stroke="#f59e0b" stroke-width="2.5"/>`;
+    perfData.forEach((d, idx) => {
+      content += `<circle class="pt-hit" data-i="${idx}" cx="${sx(d.sec).toFixed(1)}" cy="${sy(d.p95).toFixed(1)}" r="3.6" fill="#f59e0b" stroke="#0c0e12" stroke-width="1"/>`;
+    });
+    content += `<text x="${padL}" y="13" fill="#f59e0b" font-family="JetBrains Mono,monospace" font-size="10.5">■ p95_ms (최고 100.13ms)</text>`;
+    content += `<text x="${padL+175}" y="13" fill="#34d399" font-family="JetBrains Mono,monospace" font-size="10.5">--- avg_ms (17.15~50.39ms)</text>`;
+  } else {
+    const logMin = Math.log10(40), logMax = Math.log10(5000);
+    const sy = v => padT + ch - ((Math.log10(Math.max(40, v)) - logMin) / (logMax - logMin)) * ch;
+    const y50 = sy(50);
+    content += `<line x1="${padL}" y1="${y50}" x2="${W-padR}" y2="${y50}" stroke="#f43f5e" stroke-dasharray="5 4" stroke-width="1.2"/>`;
+    [50, 100, 250, 500, 1000, 4000].forEach(v => {
+      const y = sy(v);
+      content += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(216,184,138,0.1)"/>`;
+      content += `<text x="${padL-8}" y="${y+4}" text-anchor="end" fill="#9aa3b2" font-family="JetBrains Mono,monospace" font-size="10">${v}ms</text>`;
+    });
+    const pts = perfData.map(d => `${sx(d.sec).toFixed(1)},${sy(d.max).toFixed(1)}`).join(' ');
+    content += `<polyline points="${pts}" fill="none" stroke="#a78bfa" stroke-width="2.4"/>`;
+    perfData.forEach((d, idx) => {
+      content += `<circle class="pt-hit" data-i="${idx}" cx="${sx(d.sec).toFixed(1)}" cy="${sy(d.max).toFixed(1)}" r="3.8" fill="${d.max > 900 ? '#f43f5e' : '#a78bfa'}" stroke="#0c0e12" stroke-width="1"/>`;
+    });
+    content += `<text x="${padL}" y="13" fill="#a78bfa" font-family="JetBrains Mono,monospace" font-size="10.5">■ 최근 240프레임 max_ms (로그 스케일 · 초기 4,017ms / 교전 중 1,002ms)</text>`;
+  }
+
+  svg.innerHTML = content;
+}
+
+document.getElementById('chartModePills').addEventListener('click', e => {
+  const btn = e.target.closest('.pill-btn');
+  if (!btn) return;
+  document.querySelectorAll('#chartModePills .pill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  chartMode = btn.dataset.mode;
+  renderPerfChart();
+});
+
+const perfSvg = document.getElementById('perfChartSvg');
+const tooltip = document.getElementById('chartTooltip');
+perfSvg.addEventListener('mousemove', e => {
+  const hit = e.target.closest('.pt-hit');
+  if (!hit) { tooltip.style.display = 'none'; return; }
+  const d = perfData[Number(hit.dataset.i)];
+  tooltip.innerHTML = `
+    <div style="color:#f59e0b;font-weight:700;">${d.t} (+${d.sec}s) · seq=${d.seq}</div>
+    <div>FPS: <strong>${d.fps.toFixed(2)}</strong> · avg: ${d.avg.toFixed(2)}ms</div>
+    <div>p95: <strong style="color:#f59e0b;">${d.p95.toFixed(2)}ms</strong> · max: ${d.max.toFixed(2)}ms</div>
+    <div>physics_ticks: <strong style="color:${d.ticks > 4 ? '#f43f5e' : '#34d399'};">${d.ticks.toFixed(0)}</strong> · ${d.ev}</div>
+  `;
+  const wrapRect = perfSvg.parentElement.getBoundingClientRect();
+  let left = e.clientX - wrapRect.left + 14;
+  if (left + 230 > wrapRect.width) left = e.clientX - wrapRect.left - 235;
+  tooltip.style.left = Math.max(8, left) + 'px';
+  tooltip.style.top = Math.max(8, e.clientY - wrapRect.top - 78) + 'px';
+  tooltip.style.display = 'block';
+});
+perfSvg.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+renderPerfChart();
+
+// === 6. 12 Troubleshooting Cases ===
+const cases = [
+  {
+    cat: 'perf', tag: '성능·최적화',
+    title: '① 교전 프레임 드랍과 물리 틱 적체 (Spiral of Death)',
+    sym: '적 18대·폭발·연기 궤적이 겹치는 교전에서 FPS가 19.8~35까지 떨어지고 p95가 70~100ms로 급등, physics_ticks가 6틱 상한에 31회 도달.',
+    why: '전투 중 11곳의 동기 콘솔 출력, 3D 디버그 선마다 개별 VBO 업로드+드로우, 프레임당 틱 상한 30회 적체, 매 프레임 창 제목 갱신.',
+    fix: '1~4단계 최적화 적용: 전투 로그 GAME_COMBAT_LOG 매크로화(기본 OFF), 선 일괄 업로드·색별 묶음 드로우, 틱 상한 30→6(50ms), 창 제목 초당 4회 제한.',
+    ev: '커밋 b8346de · log/perf-warnings-2026-12-05.log (변준영 계측·수정)'
+  },
+  {
+    cat: 'perf', tag: '성능·최적화',
+    title: '② 바닥 GLB 타일링 408 드로우콜 폭발 → 단일 평면 1 드로우콜',
+    sym: 'Meshy 사막 바닥 타일(8m 간격)을 맵 전체에 배치하자 메인·그림자 2패스 합계 408 드로우콜이 발생하며 프레임이 크게 하락.',
+    why: '204개 GLB 타일을 개별 제출하고 그림자 패스에도 포함했으며, 공용 tank.fs 안에 POM 분기까지 섞여 셰이더 비용이 커짐.',
+    fix: '바닥 윗면을 2삼각형 단일 평면과 전용 floor.vs/fs(6m 반복 + 8× 이방성 필터 + 8~32 레이어 POM + LOD 4 변조)로 교체하고 그림자 패스에서 제외.',
+    ev: '커밋 1c3694f · 408 → 1 드로우콜 · 프러스텀 컬링·동종 프롭 배치·유니폼 캐싱 병행'
+  },
+  {
+    cat: 'render', tag: '렌더·셰이더',
+    title: '③ 바닥 POM 셰이더가 출력되지 않고 단색 폴백 박스로 표시됨',
+    sym: '전용 floor.vs/fs를 작성했으나 바닥 텍스처와 POM이 전혀 나타나지 않고 단색 폴백 박스만 그려짐.',
+    why: 'assets/tmpBoxing/floor.vs 파일 선두에 UTF-8 BOM(EF BB BF)이 두 번 중복 들어가 GLSL 정점 셰이더 컴파일이 실패함.',
+    fix: '중복 BOM을 1개로 정리하고, 셰이더 로더가 선두의 연속 BOM을 모두 건너뛰도록 방어 처리. 첫 프레임 진단 로그([tmpBoxing] Floor diag) 추가.',
+    ev: '커밋 7b45b17 · dev-log 2026-12-03 §10 (변준영 진단·수정)'
+  },
+  {
+    cat: 'render', tag: '렌더·셰이더',
+    title: '④ 바닥 POM 요철 때문에 탱크가 지면 위에 떠 보이는 현상',
+    sym: '바닥 POM을 켜자 질감 입체감은 살아났지만 탱크 궤도가 지면 위에 살짝 떠 있는 듯한 이질감이 발생.',
+    why: 'POM이 평면(y=0) 아래 방향으로 파고들며 높이를 탐색해 시각적 평균 지면이 물리 바닥보다 낮아졌기 때문.',
+    fix: '바닥 평면을 POM 요철 깊이 절반(+0.12m)만큼 위로 올려 요철 중간이 y=0에 맞도록 보정. 슬래브 옆면은 0.02m 낮춰 Z-파이팅 방지.',
+    ev: '커밋 901c849 · dev-log 2026-12-03 §9, §11'
+  },
+  {
+    cat: 'render', tag: '렌더·메시',
+    title: '⑤ sand-tank.glb 포탑 모서리 차체 관통 & 대시 잔상 겹침',
+    sym: '특정 포탑 각도나 점프 기울기에서 포탑 모서리가 차체 상판을 뚫고 나오고, 대시 잔상에서는 과거 포탑이 현재 포탑과 겹침.',
+    why: 'GLB 모델을 직접 계측한 결과 포탑 하단(y=0.815)이 차체 돌출판 최고점(y=0.86)보다 낮았고, 잔상도 과거 포탑 각도를 그대로 그림.',
+    fix: '물리·충돌·발사 위치는 유지한 채 포탑·포신 렌더링만 +0.05m(×배율) 오프셋. 대시 잔상은 과거 차체 위치에 현재 포탑 각도를 옮겨 출력.',
+    ev: '커밋 f66ccbc · dev-log 2026-12-03 §12'
+  },
+  {
+    cat: 'render', tag: '렌더·메시',
+    title: '⑥ 줌 시야 가림 처리 중 플레이어가 밟고 선 점프대까지 숨겨짐',
+    sym: '카메라-플레이어 1.2m 캡슐 교차로 가림막을 숨기자 플레이어가 올라선 경사로/점프대까지 함께 사라짐.',
+    why: '단순 선분 교차만으로는 발밑 구조물과 시야 전방 차폐물을 구분할 수 없었음.',
+    fix: '뷰 공간 깊이 기반 판정으로 전환: 물체 전체가 플레이어보다 0.35m 이상 카메라 쪽이고 화면에서 플레이어를 덮을 때만 2패스 α=0.14 처리.',
+    ev: '커밋 901c849 · dev-log 2026-12-03 §10~11'
+  },
+  {
+    cat: 'render', tag: '렌더·메시',
+    title: '⑦ shock-ring.glb 기립 방향 불일치 및 타원 왜곡',
+    sym: '폭발 충격파 링 Meshy 에셋을 바닥에 놓자 수직으로 서 있고, 눕혀도 XZ가 원형이 아니라 타원으로 찌그러짐.',
+    why: '원본 메시가 XY 평면에 기립(1.0 × 0.8072 × 0.45)되어 있어 X축 -90° 회전 뒤에도 Z 비율이 0.8072로 남음.',
+    fix: '로드 시 중심(0, 0.4036, 0) 기준 X축 -90° 회전 후 y=0 평행이동, kShockRingDims={1.0, 0.45, 0.8072} 정규화로 1:1 원형 보정.',
+    ev: '커밋 c8501f5 · docs/reports/vfx-meshy-handoff-2026-12-03.md'
+  },
+  {
+    cat: 'camphys', tag: '카메라·물리',
+    title: '⑧ 폭발·피격 반동 비행 시 플레이어가 화면 밖으로 이탈',
+    sym: '코믹 물리 반동으로 크게 날아가면 카메라가 뒤처져 플레이어가 화면에서 사라지고, 마우스를 끝까지 올리면 외곽만 비춤.',
+    why: '카메라 추적 지연(0.38s / 3.5m)이 빠른 반동 비행을 못 따라갔고, 벽 충돌 밀어내기가 카메라를 불규칙하게 튕김.',
+    fix: '반동 비행 중 추적 지연을 0.20s/1.1m로 줄이고, keepSubjectInFrame(좌우 0.40·상하 0.24 rad 최소 회전)을 렌더와 조준 기준에 동시 적용. 카메라 물리 충돌 제거.',
+    ev: '커밋 9563cc8 · 7b45b17 · dev-log 2026-12-03 §1, §10'
+  },
+  {
+    cat: 'camphys', tag: '카메라·물리',
+    title: '⑨ 공중 회전 후 착지 이질감 & 대형 던전 그림자 떨림/월담',
+    sym: '자유 각속도 회전 후 거꾸로 떨어져 착지 정렬이 어색했고, 240×300m 던전 확대 후 그림자 해상도 붕괴 및 경사로 월담 발생.',
+    why: '무작위 회전은 착지 자세가 예측 불가했고, 156m 전체 맵 그림자 투영은 텍셀이 너무 컸으며, 벽 높이가 경사로 점프(10.6m)보다 낮았음.',
+    fix: '비행 시간 75% 내 정수 바퀴 고정축 회전 + EaseSpline 착지 Slerp. 그림자는 72m·2m 스냅 추종, 벽은 내부 10m·외곽 13m 및 접합부 2.5m 겹침으로 재설계.',
+    ev: '커밋 8fd17de · fa2277d · 7e05957 · dev-log 2026-12-05 §2, §11'
+  },
+  {
+    cat: 'infra', tag: '인코딩·빌드',
+    title: '⑩ 한글 경로 Assimp 로드 실패 & 라이브 에디터 한글 깨짐',
+    sym: '한글 포함 작업 경로에서 배포본 Assimp가 모델을 못 열었고, 라이브 에디터 텔레메트리의 한글 설명·로그가 깨져 출력됨.',
+    why: 'Windows 기본 CP949 코드페이지와 게임 프로젝트의 /utf-8 미적용으로 리터럴이 CP949로 live/telemetry.json에 기록됨.',
+    fix: 'src/utf8.manifest(<activeCodePage>UTF-8</activeCodePage>)로 배포본 수정 없이 한글 경로 해결. 게임 측 #pragma + ensureUtf8(), 에디터 측 repairStrings() + 맑은 고딕 폰트 적용.',
+    ev: '커밋 9912e47 · dev-log 2026-11-26 §2.2 · dev-log 2026-12-03 §15'
+  },
+  {
+    cat: 'infra', tag: '빌드·협업',
+    title: '⑪ 공용 파일 침범 원복 & 맵 소품 이중 그리기/역의존 정리',
+    sym: 'AI 위임 중 공용 tank.fs·RenderBridge.h가 합의 없이 수정됐고, 감사에서는 ParticleFx→game 역의존과 병합 시 맵 소품 이중 그리기 위험이 발견됨.',
+    why: 'AI 위임 시 수정 허용 파일 경계를 명시하지 않았고, 두 브랜치에서 Meshy 소품 경로를 각자 연결함.',
+    fix: '공용 파일 원복 후 적 리컬러는 tmpBoxing 내부 휘도 사본 텍스처로 재설계. ParticleFx는 shared 값 타입 의존으로 정리(ce4516e), 병합 시(94fceef) 맵 소품은 SandTankModel·피격 파편은 PropDebris로 역할 분리.',
+    ev: '커밋 7b45b17 · ce4516e · 94fceef · final-audit-2026-12-03.md'
+  },
+  {
+    cat: 'infra', tag: '빌드·환경',
+    title: '⑫ windows.h max 매크로 충돌(C2589) & 외부 PC 배포 폴백',
+    sym: 'SoundBank.cpp가 구문 검사(cl /Zs)는 통과했으나 MSVC 빌드에서 std::max와 windows.h 매크로 충돌(C2589) 발생. 또한 프레임워크 미설치 PC 실행 대비 필요.',
+    why: 'windows.h 기본 min/max 매크로 정의와 Git 제외 폴더에만 존재하는 배포 기본 셰이더.',
+    fix: 'SoundBank.cpp 최상단에 NOMINMAX 선행 정의(8583c0f). assets/shaders/basics/ 3종 폴백(BOM 제거) 및 GetModuleFileNameW 실행 파일 기준 경로 탐색으로 독립 실행 확보.',
+    ev: '커밋 8583c0f · 0472d06 · dev-log 2026-11-29 §2 · dev-log 2026-12-05 §12'
+  }
+];
+
+const caseGrid = document.getElementById('caseGrid');
+function renderCases(cat = 'all') {
+  caseGrid.innerHTML = cases.map(c => `
+    <article class="case-card ${cat === 'all' || c.cat === cat ? '' : 'hidden'}">
+      <div class="case-top">
+        <h4>${c.title}</h4>
+        <span class="badge b-warn">${c.tag}</span>
+      </div>
+      <div class="case-body">
+        <div class="case-row"><span class="case-tag ct-sym">증상</span><div>${c.sym}</div></div>
+        <div class="case-row"><span class="case-tag ct-why">원인</span><div>${c.why}</div></div>
+        <div class="case-row"><span class="case-tag ct-fix">해결</span><div>${c.fix}</div></div>
+        <div class="case-row"><span class="case-tag ct-ev">근거</span><div style="color:var(--text-muted);font-size:0.8rem;">${c.ev}</div></div>
+      </div>
+    </article>
+  `).join('');
+}
+document.getElementById('caseFilters').addEventListener('click', e => {
+  const btn = e.target.closest('.pill-btn');
+  if (!btn) return;
+  document.querySelectorAll('#caseFilters .pill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCases(btn.dataset.cat);
+});
+renderCases('all');
+
+// === 7. Theme Toggle, Scroll Progress, Scrollspy, Lightbox ===
+const themeBtn = document.getElementById('themeToggle');
+themeBtn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  themeBtn.textContent = 'THEME: ' + next.toUpperCase();
+});
+
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('scrollProgress').style.width = Math.min(100, Math.max(0, pct)) + '%';
+}, { passive: true });
+
+const spyTargets = Array.from(document.querySelectorAll('section.doc-section, h3.subsec'));
+const tocLinks = Array.from(document.querySelectorAll('#tocList a, .topbar-nav a'));
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) {
+      const id = '#' + en.target.id;
+      tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === id));
+    }
+  });
+}, { rootMargin: '-18% 0px -70% 0px' });
+spyTargets.forEach(t => obs.observe(t));
+
+function openLightbox(src, cap) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightboxCap').textContent = cap;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox(force) {
+  if (force === true || force.target.id === 'lightbox') {
+    document.getElementById('lightbox').classList.remove('open');
+  }
+}
+window.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(true); });
+</script>
+</body>
+</html>
