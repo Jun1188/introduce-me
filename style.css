@@ -2,6 +2,8 @@
 :root {
   color-scheme: light;
   --paper: #f5f4ee;
+  --space-paper: #fbfaf6;
+  --space-pad: clamp(18px, 3vw, 46px);
   --white: #fffef9;
   --sage: #e8ede3;
   --sage-soft: #eef3e8;
@@ -19,22 +21,15 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 28px; }
+html { scroll-behavior: smooth; scroll-padding-top: 28px; background: #10162d; }
 body {
   margin: 0;
   isolation: isolate;
-  background: var(--paper);
+  background: transparent;
   color: var(--ink);
   font: 15px/1.8 var(--sans);
   word-break: keep-all;
-  transition: background-color 0.6s ease;
 }
-body[data-scene="work"] { background: #f5f4ee; }
-body[data-scene="knowledge"] { background: #f2f5ee; }
-body[data-scene="creating"] { background: #f4f2ea; }
-body[data-scene="community"] { background: #f2f4ec; }
-body[data-scene="record"] { background: #eff3f2; }
-body[data-scene="activity"] { background: #f4f4ee; }
 
 a { color: inherit; text-underline-offset: 5px; }
 button, input { font: inherit; color: inherit; }
@@ -56,50 +51,93 @@ img { max-width: 100%; height: auto; }
 }
 .skip:focus { top: 10px; }
 
-/* Scroll progress bar + subtle vertical chapter indicator from IDIOTS archive */
+/* Unified IDIOTS space backdrop + velocity/progress alpha blending */
 .scroll-progress {
   position: fixed; top: 0; left: 0; height: 3px; width: 0;
   background: var(--blue); z-index: 30; pointer-events: none;
 }
-.scroll-world {
+#scroll-world.scroll-world {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 18% 20%, #182e58 0, transparent 58%),
+    linear-gradient(156deg, #101a33, #111023 72%);
   --read-progress: 0;
-  --scroll-vel: 0;
-  --bg-mix: 0.08;
-  --bg-vel-alpha: 0;
-  --bg-horizon: 76%;
-  --bg-light-x: 74%;
-  --bg-light-y: 18%;
+  --space-mix: 0.08;
+  --space-iris: 0.10;
+  --space-horizon: 74%;
+  --space-light-x: 72%;
+  --space-light-y: 72%;
 }
-.scroll-world::before,
-.scroll-world::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-}
-.scroll-world::before {
-  opacity: var(--bg-mix);
+#scroll-world.scroll-world::before {
+  display: block; content: ""; position: absolute; inset: 0; pointer-events: none;
+  opacity: var(--space-mix);
   background:
-    radial-gradient(ellipse at var(--bg-horizon) 18%, rgba(33, 75, 192, 0.22) 0%, transparent 62%),
-    radial-gradient(ellipse at 16% 86%, rgba(122, 168, 144, 0.28) 0%, transparent 60%),
-    linear-gradient(155deg, rgba(226, 236, 245, 0.72), rgba(232, 237, 227, 0.85));
+    radial-gradient(ellipse at var(--space-horizon) 22%, #623b81 0, transparent 64%),
+    radial-gradient(ellipse at 18% 94%, #353474 0, transparent 62%),
+    linear-gradient(145deg, #142748, #271636 90%);
 }
-.scroll-world::after {
-  opacity: var(--bg-vel-alpha);
+#scroll-world .world-orbit {
+  display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  opacity: var(--space-iris, 0.14);
   background:
-    radial-gradient(ellipse at var(--bg-light-x) var(--bg-light-y), rgba(228, 134, 71, 0.24) 0%, transparent 56%),
-    radial-gradient(ellipse at 82% 84%, rgba(33, 75, 192, 0.16) 0%, transparent 58%);
+    radial-gradient(ellipse at var(--space-light-x, 72%) var(--space-light-y, 70%), #654b94 0, transparent 67%),
+    radial-gradient(ellipse at 24% 78%, #223f5e 0, transparent 58%);
+}
+#scroll-world .world-pixels {
+  display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20601%20481%22%3E%3Ccircle%20cx=%22523%22%20cy=%2285%22%20r=%220.5%22%20fill=%22%23f5ecff%22%20opacity=%220.46%22/%3E%3Ccircle%20cx=%22458%22%20cy=%22119%22%20r=%221.25%22%20fill=%22%23f5ecff%22%20opacity=%220.60%22/%3E%3Ccircle%20cx=%22448%22%20cy=%22465%22%20r=%221.25%22%20fill=%22%23d7b7fa%22%20opacity=%220.49%22/%3E%3Ccircle%20cx=%2258%22%20cy=%22265%22%20r=%220.65%22%20fill=%22%23d7b7fa%22%20opacity=%220.37%22/%3E%3Ccircle%20cx=%22337%22%20cy=%2246%22%20r=%220.5%22%20fill=%22%23d7b7fa%22%20opacity=%220.70%22/%3E%3Ccircle%20cx=%22159%22%20cy=%2228%22%20r=%220.65%22%20fill=%22%23b6cffb%22%20opacity=%220.39%22/%3E%3Ccircle%20cx=%22221%22%20cy=%22374%22%20r=%220.65%22%20fill=%22%23cee1ff%22%20opacity=%220.34%22/%3E%3Ccircle%20cx=%22174%22%20cy=%2215%22%20r=%221.05%22%20fill=%22%23f5ecff%22%20opacity=%220.43%22/%3E%3Ccircle%20cx=%22277%22%20cy=%22332%22%20r=%220.8%22%20fill=%22%23d7b7fa%22%20opacity=%220.47%22/%3E%3Ccircle%20cx=%22498%22%20cy=%2274%22%20r=%221.05%22%20fill=%22%23f5ecff%22%20opacity=%220.69%22/%3E%3Ccircle%20cx=%2261%22%20cy=%22316%22%20r=%220.5%22%20fill=%22%23f5ecff%22%20opacity=%220.43%22/%3E%3Ccircle%20cx=%2276%22%20cy=%22429%22%20r=%220.65%22%20fill=%22%23d7b7fa%22%20opacity=%220.44%22/%3E%3Ccircle%20cx=%22428%22%20cy=%22293%22%20r=%220.65%22%20fill=%22%23cee1ff%22%20opacity=%220.60%22/%3E%3Ccircle%20cx=%22352%22%20cy=%22185%22%20r=%220.65%22%20fill=%22%23d7b7fa%22%20opacity=%220.54%22/%3E%3Ccircle%20cx=%22514%22%20cy=%22377%22%20r=%221.05%22%20fill=%22%23d7b7fa%22%20opacity=%220.61%22/%3E%3Ccircle%20cx=%22296%22%20cy=%22395%22%20r=%220.5%22%20fill=%22%23cee1ff%22%20opacity=%220.65%22/%3E%3Ccircle%20cx=%22142%22%20cy=%22385%22%20r=%220.65%22%20fill=%22%23b6cffb%22%20opacity=%220.30%22/%3E%3Ccircle%20cx=%22127%22%20cy=%22196%22%20r=%220.8%22%20fill=%22%23b6cffb%22%20opacity=%220.55%22/%3E%3Ccircle%20cx=%2223%22%20cy=%22404%22%20r=%220.65%22%20fill=%22%23b6cffb%22%20opacity=%220.59%22/%3E%3Ccircle%20cx=%22327%22%20cy=%2260%22%20r=%221.05%22%20fill=%22%23cee1ff%22%20opacity=%220.36%22/%3E%3Ccircle%20cx=%22145%22%20cy=%22182%22%20r=%221.05%22%20fill=%22%23b6cffb%22%20opacity=%220.54%22/%3E%3Ccircle%20cx=%22205%22%20cy=%22168%22%20r=%221.25%22%20fill=%22%23b6cffb%22%20opacity=%220.67%22/%3E%3Ccircle%20cx=%22536%22%20cy=%2281%22%20r=%220.8%22%20fill=%22%23b6cffb%22%20opacity=%220.54%22/%3E%3Ccircle%20cx=%22589%22%20cy=%22469%22%20r=%221.05%22%20fill=%22%23f5ecff%22%20opacity=%220.80%22/%3E%3Ccircle%20cx=%22521%22%20cy=%2284%22%20r=%221.05%22%20fill=%22%23b6cffb%22%20opacity=%220.41%22/%3E%3Ccircle%20cx=%22173%22%20cy=%2256%22%20r=%221.25%22%20fill=%22%23f5ecff%22%20opacity=%220.34%22/%3E%3Ccircle%20cx=%22201%22%20cy=%229%22%20r=%220.8%22%20fill=%22%23f5ecff%22%20opacity=%220.35%22/%3E%3Ccircle%20cx=%22144%22%20cy=%22441%22%20r=%220.8%22%20fill=%22%23d7b7fa%22%20opacity=%220.61%22/%3E%3Ccircle%20cx=%22173%22%20cy=%22350%22%20r=%220.8%22%20fill=%22%23f5ecff%22%20opacity=%220.63%22/%3E%3Ccircle%20cx=%22373%22%20cy=%22421%22%20r=%221.25%22%20fill=%22%23d7b7fa%22%20opacity=%220.40%22/%3E%3Ccircle%20cx=%22321%22%20cy=%22227%22%20r=%221.05%22%20fill=%22%23d7b7fa%22%20opacity=%220.77%22/%3E%3Ccircle%20cx=%22522%22%20cy=%2215%22%20r=%220.5%22%20fill=%22%23cee1ff%22%20opacity=%220.37%22/%3E%3Ccircle%20cx=%22448%22%20cy=%22339%22%20r=%220.65%22%20fill=%22%23f5ecff%22%20opacity=%220.63%22/%3E%3Ccircle%20cx=%22283%22%20cy=%22281%22%20r=%220.5%22%20fill=%22%23d7b7fa%22%20opacity=%220.46%22/%3E%3Ccircle%20cx=%22409%22%20cy=%22361%22%20r=%221.05%22%20fill=%22%23cee1ff%22%20opacity=%220.53%22/%3E%3Ccircle%20cx=%22388%22%20cy=%22241%22%20r=%220.65%22%20fill=%22%23cee1ff%22%20opacity=%220.81%22/%3E%3Ccircle%20cx=%22170%22%20cy=%2246%22%20r=%220.65%22%20fill=%22%23b6cffb%22%20opacity=%220.59%22/%3E%3Ccircle%20cx=%22328%22%20cy=%2278%22%20r=%220.65%22%20fill=%22%23cee1ff%22%20opacity=%220.63%22/%3E%3Ccircle%20cx=%22176%22%20cy=%22479%22%20r=%221.25%22%20fill=%22%23cee1ff%22%20opacity=%220.82%22/%3E%3Ccircle%20cx=%22253%22%20cy=%22181%22%20r=%221.05%22%20fill=%22%23f5ecff%22%20opacity=%220.32%22/%3E%3Ccircle%20cx=%22413%22%20cy=%2264%22%20r=%220.8%22%20fill=%22%23cee1ff%22%20opacity=%220.68%22/%3E%3Ccircle%20cx=%22315%22%20cy=%22449%22%20r=%220.5%22%20fill=%22%23f5ecff%22%20opacity=%220.35%22/%3E%3Ccircle%20cx=%22153%22%20cy=%2273%22%20r=%221.25%22%20fill=%22%23b6cffb%22%20opacity=%220.57%22/%3E%3Ccircle%20cx=%22474%22%20cy=%2223%22%20r=%221.25%22%20fill=%22%23b6cffb%22%20opacity=%220.60%22/%3E%3Ccircle%20cx=%22566%22%20cy=%22148%22%20r=%220.8%22%20fill=%22%23b6cffb%22%20opacity=%220.64%22/%3E%3Ccircle%20cx=%22583%22%20cy=%22444%22%20r=%220.8%22%20fill=%22%23cee1ff%22%20opacity=%220.77%22/%3E%3Ccircle%20cx=%22400%22%20cy=%22192%22%20r=%220.5%22%20fill=%22%23f5ecff%22%20opacity=%220.79%22/%3E%3Cpath%20d=%22M42%2088h6m-3%20-3v6%22%20fill=%22none%22%20stroke=%22%23d7e6ff%22%20stroke-width=%22.8%22%20opacity=%22.72%22/%3E%3Cpath%20d=%22M253%2062h6m-3%20-3v6%22%20fill=%22none%22%20stroke=%22%23d7e6ff%22%20stroke-width=%22.8%22%20opacity=%22.72%22/%3E%3Cpath%20d=%22M522%20181h6m-3%20-3v6%22%20fill=%22none%22%20stroke=%22%23d7e6ff%22%20stroke-width=%22.8%22%20opacity=%22.72%22/%3E%3Cpath%20d=%22M369%20309h6m-3%20-3v6%22%20fill=%22none%22%20stroke=%22%23d7e6ff%22%20stroke-width=%22.8%22%20opacity=%22.72%22/%3E%3Cpath%20d=%22M120%20371h6m-3%20-3v6%22%20fill=%22none%22%20stroke=%22%23d7e6ff%22%20stroke-width=%22.8%22%20opacity=%22.72%22/%3E%3Cpath%20d=%22M563%20413h6m-3%20-3v6%22%20fill=%22none%22%20stroke=%22%23d7e6ff%22%20stroke-width=%22.8%22%20opacity=%22.72%22/%3E%3C/svg%3E");
+  background-size: 601px 481px; background-position: 0 0; opacity: 0.85;
 }
 .world-progress {
-  position: absolute; left: 0; top: 0; width: 3px; height: 100%;
+  position: absolute; left: 0; top: 0; width: 3px; height: 100%; z-index: 3;
   background: var(--blue); transform: scaleY(var(--read-progress)); transform-origin: top;
 }
 .world-chapter {
-  position: absolute; right: 14px; bottom: 26px;
+  position: absolute; right: 14px; bottom: 26px; z-index: 3;
   writing-mode: vertical-rl; font: 700 10px var(--mono);
-  letter-spacing: 3px; color: var(--muted); opacity: 0.85;
+  letter-spacing: 3px; color: #b9c9e2; opacity: 0.85;
 }
 
-/* Header */
-.mast { border-bottom: 1px solid var(--line); background: rgba(245, 244, 238, 0.92); }
+/* Foreground paper sheet panels over the space backdrop (IDIOTS layered pattern) */
+.mast {
+  width: min(1200px, calc(100% - 96px));
+  margin: 0 auto;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--space-paper);
+}
+.mast > .wrap { width: 100%; padding-inline: var(--space-pad); }
+main > .wrap,
+.knowledge > .wrap,
+.records > .wrap,
+.foot > .wrap {
+  background: var(--space-paper);
+  color: var(--ink);
+  padding-inline: var(--space-pad);
+}
+main > .section {
+  margin-block: clamp(28px, 6vw, 84px);
+  padding-block: clamp(36px, 5.5vw, 72px);
+  border-bottom: 0;
+}
+main > .hero { padding-top: clamp(28px, 4vw, 44px); padding-bottom: clamp(32px, 4.5vw, 48px); }
+main > .knowledge,
+main > .records {
+  background: transparent;
+  border: 0;
+  padding-block: 0;
+}
+.knowledge > .wrap {
+  background: var(--sage-soft);
+  padding-block: clamp(36px, 5.5vw, 72px);
+}
+.records > .wrap {
+  background: var(--space-paper);
+  padding-block: clamp(36px, 5.5vw, 72px);
+}
+.foot { background: transparent; border: 0; padding: 0 0 36px; }
+.foot > .wrap { border-top: 1px solid var(--ink); }
 .mast-inner {
   display: flex; align-items: center; gap: 28px; min-height: 92px;
 }
@@ -437,10 +475,7 @@ details code {
 }
 
 /* Chapter 02: Developer Foundations — high-contrast IDIOTS sage editorial surface */
-.knowledge {
-  background: var(--sage-soft); color: var(--ink);
-  border-top: 1px solid var(--sage-line); border-bottom: 1px solid var(--sage-line);
-}
+.knowledge { color: var(--ink); }
 .knowledge-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 .knowledge-card {
   padding: 26px; background: var(--white); border: 1px solid var(--sage-line);
@@ -541,7 +576,6 @@ details code {
 .impact p { font-size: 13px; color: var(--muted); margin: 0; }
 
 /* Chapter 05: Record Timeline — IDIOTS résumé rail with pixel markers */
-.records { background: rgba(255, 254, 249, 0.55); }
 .record-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.45fr); gap: 56px; align-items: start; }
 .timeline {
   position: relative; padding-left: 24px; border-left: 2px solid var(--line); margin-left: 6px;
@@ -669,7 +703,6 @@ details code {
 .contact-links span { position: absolute; right: 24px; top: 24px; font-size: 26px; }
 .sources { max-width: 78ch; margin-top: 28px; font-size: 12px; }
 
-.foot { border-top: 1px solid var(--ink); background: var(--white); }
 .foot-inner {
   display: flex; justify-content: space-between; align-items: center; gap: 20px;
   padding: 26px 0; font: 700 11px/1.6 var(--mono); color: var(--muted);
@@ -684,15 +717,15 @@ body.motion-off *, body.motion-off *::before, body.motion-off *::after {
   animation: none !important; transition: none !important;
 }
 body.motion-off .reveal { opacity: 1 !important; transform: none !important; }
-body.motion-off .scroll-world {
-  --bg-mix: 0.14 !important; --bg-vel-alpha: 0 !important;
-  --bg-horizon: 76% !important; --bg-light-x: 74% !important; --bg-light-y: 18% !important;
+body.motion-off #scroll-world.scroll-world {
+  --space-mix: 0.24 !important; --space-iris: 0.20 !important;
+  --space-horizon: 72% !important; --space-light-x: 72% !important; --space-light-y: 70% !important;
 }
 html.motion-off { scroll-behavior: auto; }
 
 /* Responsive */
 @media (max-width: 1020px) {
-  .wrap { width: calc(100% - 56px); }
+  .wrap, .mast { width: calc(100% - 56px); }
   .hero-grid { grid-template-columns: 1fr; gap: 32px; padding: 28px 0 32px; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
   .stat-card:nth-of-type(2n) { border-right: 0; }
@@ -709,7 +742,7 @@ html.motion-off { scroll-behavior: auto; }
 }
 
 @media (max-width: 640px) {
-  .wrap { width: calc(100% - 36px); }
+  .wrap, .mast { width: calc(100% - 32px); }
   .world-chapter { display: none; }
   .mast-inner { flex-wrap: wrap; min-height: auto; padding: 14px 0; gap: 10px 14px; }
   .mast nav { width: 100%; margin: 0; gap: 4px 14px; flex-wrap: wrap; order: 3; }
@@ -741,7 +774,7 @@ html.motion-off { scroll-behavior: auto; }
 }
 
 @media (max-width: 360px) {
-  .wrap { width: calc(100% - 28px); }
+  .wrap, .mast { width: calc(100% - 24px); }
   .disciplines, .facts { grid-template-columns: 1fr; }
   .stat-card { border-right: 0; border-bottom: 1px solid var(--line); padding: 10px 0; }
   .stat-card:last-of-type { border-bottom: 0; }
@@ -753,14 +786,17 @@ html.motion-off { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .js .reveal:not(.seen) { opacity: 1; transform: none; }
   .world-progress { display: none; }
-  .scroll-world { --bg-mix: 0.14 !important; --bg-vel-alpha: 0 !important; }
+  #scroll-world.scroll-world {
+    --space-mix: 0.24 !important; --space-iris: 0.20 !important;
+    --space-horizon: 72% !important; --space-light-x: 72% !important; --space-light-y: 70% !important;
+  }
 }
 
 @media print {
-  .mast nav, #motion, .filters, .scroll-progress, .scroll-world, .print, .skip,
+  .mast nav, #motion, .filters, .scroll-progress, #scroll-world, .print, .skip,
   .project-art, .circle-link, .hero-sublink, .story-transport, #story-range, .sources { display: none; }
-  .wrap { width: 100%; }
-  body { background: #fff !important; color: #000; font-size: 10pt; }
+  html, body { background: #fff !important; color: #000; font-size: 10pt; }
+  .wrap, .mast { width: 100%; }
   .section { padding: 18px 0; }
   .reveal { opacity: 1 !important; transform: none !important; }
   article { break-inside: avoid; }

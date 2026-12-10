@@ -304,19 +304,18 @@ function renderBackdrop(now) {
   lastY = y;
   lastTs = now;
 
-  const progressCurve = Math.pow(ratio, 0.85);
-  const bgMix = clamp(0.08 + 0.34 * progressCurve + 0.24 * smoothVel, 0.08, 0.66);
-  const velAlpha = clamp(0.04 * ratio + 0.36 * smoothVel, 0, 0.42);
-  const horizon = 76 - 48 * ratio - 5 * smoothVel;
-  const lightX = clamp(74 - 44 * ratio + 6 * smoothVel * scrollDir, 12, 88);
-  const lightY = clamp(18 + 54 * ratio, 14, 84);
+  const prog = Math.pow(ratio, 0.85);
+  const spaceMix = clamp(0.08 + 0.54 * prog + 0.30 * smoothVel, 0.08, 0.92);
+  const spaceIris = clamp(0.10 + 0.38 * ratio + 0.36 * smoothVel, 0.10, 0.84);
+  const horizon = clamp(74 - 46 * ratio - 6 * smoothVel, 16, 82);
+  const lightX = clamp(72 - 44 * ratio + 6 * smoothVel * scrollDir, 14, 86);
+  const lightY = clamp(72 - 42 * ratio - 5 * smoothVel, 18, 80);
 
-  scrollWorld.style.setProperty('--scroll-vel', smoothVel.toFixed(3));
-  scrollWorld.style.setProperty('--bg-mix', bgMix.toFixed(3));
-  scrollWorld.style.setProperty('--bg-vel-alpha', velAlpha.toFixed(3));
-  scrollWorld.style.setProperty('--bg-horizon', `${horizon.toFixed(2)}%`);
-  scrollWorld.style.setProperty('--bg-light-x', `${lightX.toFixed(2)}%`);
-  scrollWorld.style.setProperty('--bg-light-y', `${lightY.toFixed(2)}%`);
+  scrollWorld.style.setProperty('--space-mix', spaceMix.toFixed(3));
+  scrollWorld.style.setProperty('--space-iris', spaceIris.toFixed(3));
+  scrollWorld.style.setProperty('--space-horizon', `${horizon.toFixed(2)}%`);
+  scrollWorld.style.setProperty('--space-light-x', `${lightX.toFixed(2)}%`);
+  scrollWorld.style.setProperty('--space-light-y', `${lightY.toFixed(2)}%`);
 
   if (smoothVel > 0) {
     rafId = requestAnimationFrame(renderBackdrop);
