@@ -35,12 +35,12 @@ if (dotField && !dotField.children.length) {
 
 /* Hero Activity-in-Motion pixel matrix (116 real GitHub active days across 2025-2026) */
 const STORY_STAGES = [
-  { label: '시작 전', days: 0, contribs: 0, caption: '슬라이더를 움직이거나 재생 버튼을 눌러 시기별 개발 기록을 살펴보세요.' },
-  { label: '2025.08–12', days: 6, contribs: 11, tier: 'base', caption: '2025년 하반기 · 6일 활동 · 기여 11회 — Unidev 합류와 초기 공개 기록.' },
-  { label: '2026.01–06', days: 40, contribs: 69, tier: 'base', caption: '2026년 상반기 누적 · 40일 활동 · 기여 69회 — 전공 멘토링과 CS·자료구조 학습.' },
-  { label: '2026.07–09', days: 74, contribs: 202, tier: 'base', caption: '2026년 여름 누적 · 74일 활동 · 기여 202회 — CoreDawn 개발·UNICON 시연·ID_con 운영.' },
-  { label: '2026.10–11', days: 112, contribs: 634, tier: 'peak', caption: '2026년 10–11월 누적 · 112일 활동 · 기여 634회 — AI 해커톤·OpenGL 실습·AI Hub Lite.' },
-  { label: '전체 기록 (2025–2026.12)', days: 116, contribs: 723, tier: 'peak', caption: '2025–2026년 전체 활동 116일 · 기여 723회 (집계 기준 2026-12-04).' },
+  { label: '시작 전', days: 0, contribs: 0, caption: '재생 또는 슬라이더로 시기별 기록 확인' },
+  { label: '2025.08–12', days: 6, contribs: 11, tier: 'base', caption: '2025 하반기 · 6일 · 11회 — Unidev 합류·초기 기록' },
+  { label: '2026.01–06', days: 40, contribs: 69, tier: 'base', caption: '2026 상반기 누적 · 40일 · 69회 — 멘토링·기초 학습' },
+  { label: '2026.07–09', days: 74, contribs: 202, tier: 'base', caption: '2026 여름 누적 · 74일 · 202회 — CoreDawn·UNICON·ID_con' },
+  { label: '2026.10–11', days: 112, contribs: 634, tier: 'peak', caption: '2026.10–11 누적 · 112일 · 634회 — 해커톤·OpenGL·AI Hub' },
+  { label: '전체 (2025–2026.12)', days: 116, contribs: 723, tier: 'peak', caption: '전체 116일 · 723회 기여 (2026-12-04 기준)' },
 ];
 
 const storyPixels = document.getElementById('story-pixels');
@@ -170,7 +170,7 @@ if (storyPixels) {
   }
 
   const defaultText = totalContribs > 0
-    ? `2026년 총 ${totalContribs.toLocaleString()}회 기여 · 활동 ${totalDays}일 · 월 막대를 눌러 수치를 확인하세요.`
+    ? `2026년 ${totalContribs.toLocaleString()}회 · ${totalDays}일 (월 막대 클릭 시 상세)`
     : summary.textContent;
   summary.textContent = defaultText;
 
