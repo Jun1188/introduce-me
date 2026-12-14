@@ -51,7 +51,7 @@ img { max-width: 100%; height: auto; }
 }
 .skip:focus { top: 10px; }
 
-/* Unified IDIOTS space backdrop + velocity/progress alpha blending */
+/* Unified IDIOTS space backdrop + scroll progress alpha blending */
 .scroll-progress {
   position: fixed; top: 0; left: 0; height: 3px; width: 0;
   background: var(--blue); z-index: 30; pointer-events: none;

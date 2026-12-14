@@ -17,12 +17,14 @@ if (motion) {
     motionOff = !motionOff;
     applyMotion();
     if (motionOff) stopStoryPlayback();
+    else updateProgress();
   });
 }
 reduced.addEventListener('change', (e) => {
   motionOff = e.matches;
   applyMotion();
   if (motionOff) stopStoryPlayback();
+  else updateProgress();
 });
 
 /* Community growth 80-dot field */
@@ -261,18 +263,13 @@ if ('IntersectionObserver' in window) {
   document.querySelectorAll('main > section').forEach((x) => scenes.observe(x));
 }
 
-/* Progress + Scroll-Velocity driven background alpha blending (non-sinusoidal, damped) */
 let rafId = null;
-let lastY = Math.max(0, window.scrollY || 0);
-let lastTs = performance.now();
-let smoothVel = 0;
-let scrollDir = 1;
 
 function clamp(n, lo, hi) {
   return Math.max(lo, Math.min(hi, n));
 }
 
-function renderBackdrop(now) {
+function renderBackdrop() {
   rafId = null;
   const y = Math.max(0, window.scrollY || 0);
   const max = document.documentElement.scrollHeight - innerHeight;
@@ -283,43 +280,20 @@ function renderBackdrop(now) {
   if (scrollWorld) scrollWorld.style.setProperty('--read-progress', String(ratio));
   if (worldProgress) worldProgress.style.transform = `scaleY(${ratio})`;
 
-  if (!scrollWorld || motionOff || document.hidden) {
-    smoothVel = 0;
-    lastY = y;
-    lastTs = now;
-    return;
-  }
+  if (!scrollWorld || motionOff || document.hidden) return;
+  const u = ratio;
+  // Keep the full blend range at rest, independent of scroll speed.
+  const mix = 0.08 + 0.84 * Math.pow(u, 0.85);
+  const iris = 0.10 + 0.74 * u;
+  const horizon = 74 - 52 * u;
+  const lightX = 72 - 44 * u;
+  const lightY = 72 - 47 * u;
 
-  const dt = Math.max(8, now - lastTs);
-  const dy = y - lastY;
-  if (Math.abs(dy) > 0.5) {
-    scrollDir = dy >= 0 ? 1 : -1;
-    const pxPerSec = (Math.abs(dy) / dt) * 1000;
-    const targetVel = clamp(pxPerSec / 2400, 0, 1);
-    smoothVel += (targetVel - smoothVel) * 0.28;
-  } else {
-    smoothVel *= 0.86;
-    if (smoothVel < 0.004) smoothVel = 0;
-  }
-  lastY = y;
-  lastTs = now;
-
-  const prog = Math.pow(ratio, 0.85);
-  const spaceMix = clamp(0.08 + 0.54 * prog + 0.30 * smoothVel, 0.08, 0.92);
-  const spaceIris = clamp(0.10 + 0.38 * ratio + 0.36 * smoothVel, 0.10, 0.84);
-  const horizon = clamp(74 - 46 * ratio - 6 * smoothVel, 16, 82);
-  const lightX = clamp(72 - 44 * ratio + 6 * smoothVel * scrollDir, 14, 86);
-  const lightY = clamp(72 - 42 * ratio - 5 * smoothVel, 18, 80);
-
-  scrollWorld.style.setProperty('--space-mix', spaceMix.toFixed(3));
-  scrollWorld.style.setProperty('--space-iris', spaceIris.toFixed(3));
+  scrollWorld.style.setProperty('--space-mix', mix.toFixed(3));
+  scrollWorld.style.setProperty('--space-iris', iris.toFixed(3));
   scrollWorld.style.setProperty('--space-horizon', `${horizon.toFixed(2)}%`);
   scrollWorld.style.setProperty('--space-light-x', `${lightX.toFixed(2)}%`);
   scrollWorld.style.setProperty('--space-light-y', `${lightY.toFixed(2)}%`);
-
-  if (smoothVel > 0) {
-    rafId = requestAnimationFrame(renderBackdrop);
-  }
 }
 
 function updateProgress() {
@@ -330,11 +304,12 @@ function updateProgress() {
 
 addEventListener('scroll', updateProgress, { passive: true });
 addEventListener('resize', updateProgress, { passive: true });
+addEventListener('pageshow', updateProgress);
+if (typeof ResizeObserver === 'function') new ResizeObserver(updateProgress).observe(document.body);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && rafId !== null) {
     cancelAnimationFrame(rafId);
     rafId = null;
-    smoothVel = 0;
   } else {
     updateProgress();
   }
