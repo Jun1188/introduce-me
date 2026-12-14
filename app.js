@@ -283,8 +283,8 @@ function renderBackdrop() {
   if (!scrollWorld || motionOff || document.hidden) return;
   const u = ratio;
   // Keep the full blend range at rest, independent of scroll speed.
-  const mix = 0.08 + 0.84 * Math.pow(u, 0.85);
-  const iris = 0.10 + 0.74 * u;
+  const mix = 0.035 + 0.965 * Math.pow(u, 0.68);
+  const iris = 0.04 + 0.96 * Math.pow(u, 0.78);
   const horizon = 74 - 52 * u;
   const lightX = 72 - 44 * u;
   const lightY = 72 - 47 * u;
