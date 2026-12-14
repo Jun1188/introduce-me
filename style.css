@@ -73,16 +73,16 @@ img { max-width: 100%; height: auto; }
   display: block; content: ""; position: absolute; inset: 0; pointer-events: none;
   opacity: var(--space-mix);
   background:
-    radial-gradient(ellipse at var(--space-horizon) 22%, #623b81 0, transparent 64%),
-    radial-gradient(ellipse at 18% 94%, #353474 0, transparent 62%),
-    linear-gradient(145deg, #142748, #271636 90%);
+    radial-gradient(ellipse at var(--space-horizon) 22%, #953f94 0, transparent 64%),
+    radial-gradient(ellipse at 18% 94%, #165681 0, transparent 62%),
+    linear-gradient(145deg, #142748, #431a55 90%);
 }
 #scroll-world .world-orbit {
   display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   opacity: var(--space-iris, 0.14);
   background:
-    radial-gradient(ellipse at var(--space-light-x, 72%) var(--space-light-y, 70%), #654b94 0, transparent 67%),
-    radial-gradient(ellipse at 24% 78%, #223f5e 0, transparent 58%);
+    radial-gradient(ellipse at var(--space-light-x, 72%) var(--space-light-y, 70%), #ae538f 0, transparent 67%),
+    radial-gradient(ellipse at 24% 78%, #11697c 0, transparent 58%);
 }
 #scroll-world .world-pixels {
   display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none;
