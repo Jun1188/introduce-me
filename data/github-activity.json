@@ -3,8 +3,8 @@
   "username": "Jun1188",
   "source": "GitHub public profile contribution calendar (unauthenticated)",
   "profile_url": "https://github.com/Jun1188",
-  "as_of": "2026-12-04",
-  "retrieved_at": "2026-12-04T08:37:24.763658+00:00",
+  "as_of": "2026-12-16",
+  "retrieved_at": "2026-12-15T19:36:02.785161+00:00",
   "metric": "profile_contributions",
   "scope_note_ko": "GitHub 공개 프로필에 표시된 기여 수입니다. 커밋만의 수치가 아니며, 프로필 설정에 따라 익명화된 비공개 기여가 포함될 수 있습니다. 비공개 저장소명이나 내용은 수집하지 않습니다.",
   "display_note_ko": "기여가 0인 월은 생략하고 활동이 많은 월을 먼저 보여줍니다. 월별 비교이며 시간 연속 그래프가 아닙니다.",
@@ -3884,13 +3884,13 @@
     },
     {
       "year": 2026,
-      "count": 712,
-      "active_days": 110,
+      "count": 852,
+      "active_days": 119,
       "observed_from": "2026-01-01",
-      "observed_through": "2026-12-04",
+      "observed_through": "2026-12-16",
       "daily_data_complete": true,
-      "observed_days": 338,
-      "github_reported_total": 712,
+      "observed_days": 350,
+      "github_reported_total": 852,
       "months": [
         {
           "month": "2026-01",
@@ -5115,7 +5115,7 @@
             },
             {
               "date": "2026-08-21",
-              "level": 1,
+              "level": 2,
               "count": 14
             },
             {
@@ -5494,7 +5494,7 @@
         },
         {
           "month": "2026-11",
-          "count": 340,
+          "count": 342,
           "active_days": 22,
           "days": [
             {
@@ -5509,7 +5509,7 @@
             },
             {
               "date": "2026-11-03",
-              "level": 3,
+              "level": 4,
               "count": 42
             },
             {
@@ -5550,7 +5550,7 @@
             {
               "date": "2026-11-11",
               "level": 4,
-              "count": 55
+              "count": 57
             },
             {
               "date": "2026-11-12",
@@ -5652,8 +5652,8 @@
         },
         {
           "month": "2026-12",
-          "count": 89,
-          "active_days": 4,
+          "count": 227,
+          "active_days": 13,
           "days": [
             {
               "date": "2026-12-01",
@@ -5668,12 +5668,72 @@
             {
               "date": "2026-12-03",
               "level": 2,
-              "count": 17
+              "count": 25
             },
             {
               "date": "2026-12-04",
+              "level": 2,
+              "count": 23
+            },
+            {
+              "date": "2026-12-05",
+              "level": 4,
+              "count": 54
+            },
+            {
+              "date": "2026-12-06",
+              "level": 2,
+              "count": 20
+            },
+            {
+              "date": "2026-12-07",
+              "level": 2,
+              "count": 18
+            },
+            {
+              "date": "2026-12-08",
+              "level": 1,
+              "count": 2
+            },
+            {
+              "date": "2026-12-09",
+              "level": 1,
+              "count": 1
+            },
+            {
+              "date": "2026-12-10",
+              "level": 1,
+              "count": 5
+            },
+            {
+              "date": "2026-12-11",
+              "level": 0,
+              "count": 0
+            },
+            {
+              "date": "2026-12-12",
               "level": 1,
               "count": 6
+            },
+            {
+              "date": "2026-12-13",
+              "level": 1,
+              "count": 3
+            },
+            {
+              "date": "2026-12-14",
+              "level": 1,
+              "count": 4
+            },
+            {
+              "date": "2026-12-15",
+              "level": 0,
+              "count": 0
+            },
+            {
+              "date": "2026-12-16",
+              "level": 0,
+              "count": 0
             }
           ],
           "complete_month": false
@@ -5685,18 +5745,18 @@
   "active_months_ranked": [
     {
       "month": "2026-11",
-      "count": 340,
+      "count": 342,
       "active_days": 22
+    },
+    {
+      "month": "2026-12",
+      "count": 227,
+      "active_days": 13
     },
     {
       "month": "2026-10",
       "count": 92,
       "active_days": 16
-    },
-    {
-      "month": "2026-12",
-      "count": 89,
-      "active_days": 4
     },
     {
       "month": "2026-08",
