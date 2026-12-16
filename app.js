@@ -5,6 +5,7 @@ const motion = document.querySelector('#motion');
 
 function applyMotion() {
   document.documentElement.classList.toggle('motion-off', motionOff);
+  document.documentElement.classList.toggle('motion-on', !motionOff);
   document.body.classList.toggle('motion-off', motionOff);
   if (motion) {
     motion.setAttribute('aria-pressed', String(motionOff));
@@ -90,7 +91,10 @@ function renderStoryStage(stageIndex, animateNew = false) {
     dots[i].classList.toggle('is-new', animateNew && !motionOff && active && i >= lastStoryDays);
   }
   lastStoryDays = stage.days;
-  if (storyRange) storyRange.value = String(idx);
+  if (storyRange) {
+    storyRange.value = String(idx);
+    storyRange.setAttribute('aria-valuetext',stage.label);
+  }
   if (storyDate) storyDate.textContent = stage.label;
   if (storyCaption) storyCaption.textContent = stage.caption;
   if (storyDayCount) storyDayCount.textContent = String(stage.days);
@@ -105,7 +109,7 @@ function stopStoryPlayback() {
   if (storyPlay) storyPlay.textContent = '▶ 시간순 재생';
 }
 
-if (storyPixels && finalStage) {
+if (storyPixels && storyRange && finalStage) {
   document.getElementById('story-panel').hidden = false;
   storyRange.max = String(finalStage);
   buildStoryPixels();
@@ -164,6 +168,7 @@ if (storyPixels && finalStage) {
       const fillEl = bar.querySelector('.plot i');
       if (valEl) valEl.textContent = String(entry.count);
       if (fillEl) fillEl.style.setProperty('--height', `${pct}%`);
+      bar.setAttribute('aria-label',m+'월 '+entry.count.toLocaleString()+'회 기여');
       bar.dataset.count = String(entry.count);
       bar.dataset.days = String(entry.days);
       bar.disabled = entry.count === 0;
@@ -192,7 +197,10 @@ if (storyPixels && finalStage) {
   }
 
   bars.forEach((bar) => bar.addEventListener('click', () => selectMonth(Number(bar.dataset.month))));
-  if (clearBtn) clearBtn.addEventListener('click', () => selectMonth(selectedMonth));
+  if (clearBtn) clearBtn.addEventListener('click', () => {
+    bars.find(b => Number(b.dataset.month) === selectedMonth)?.focus({preventScroll:true});
+    selectMonth(selectedMonth);
+  });
 })();
 
 /* Project filters */
@@ -225,9 +233,7 @@ function revealLinkedChapter() {
   try { hash = decodeURIComponent(hash); } catch {}
   let target = hash ? document.getElementById(hash) : null;
   if (!target && new URLSearchParams(location.search).has('category')) target = document.getElementById('work');
-  const disclosure = target?.matches('details.chapter-details')
-    ? target
-    : target?.querySelector('details.chapter-details');
+  const disclosure = target?.closest('section.section')?.querySelector('details.chapter-details');
   if (disclosure) disclosure.open = true;
 }
 revealLinkedChapter();
@@ -235,7 +241,7 @@ addEventListener('hashchange', revealLinkedChapter);
 
 document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => {
   const target = document.getElementById(a.getAttribute('href').slice(1));
-  const detail = target?.querySelector('details.chapter-details');
+  const detail = target?.closest('section.section')?.querySelector('details.chapter-details');
   if (detail) detail.open = true;
 }));
 
@@ -292,7 +298,7 @@ function followReading() {
     const ratio = atEnd ? 1 : Math.min(1, Math.max(0, (line - rects[i].top) / rects[i].height));
     panel.style.setProperty('--read', ratio * 100 + '%');
   });
-  const selected = document.querySelector('.disciplines a:is(:hover,:focus-visible)');
+  const selected = document.querySelector('.disciplines a:focus-visible') || document.querySelector('.disciplines a:hover');
   if (!motionOff && !belowMap && selected) {
     const prefix = matchMedia('(max-width:700px)').matches ? '--m' : '--';
     field.style.setProperty('--light-x', selected.style.getPropertyValue(prefix + 'x'));

@@ -492,8 +492,8 @@ html.motion-off { scroll-behavior: auto; }
   .wrap { width: calc(100% - 24px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; animation: none !important; }
+  html:not(.motion-on) { scroll-behavior:auto; }
+  html:not(.motion-on) *, html:not(.motion-on) *::before, html:not(.motion-on) *::after { transition:none !important; animation:none !important; }
 }
 @media print {
   #motion, .filters, .print, .skip,
@@ -573,7 +573,7 @@ main { position:relative; }
 .chapter-body { padding-bottom:38px; overflow-wrap:anywhere; }
 /* The native disclosure owns focus and the open state, including rapid reversals. */
 :root { --ease:cubic-bezier(.22,.68,.23,1); --blend:cubic-bezier(.37,0,.24,1); }
-@media screen and (prefers-reduced-motion:no-preference) {
+@media screen {
   body:not(.motion-off) .chapter-details[open] > .chapter-body { animation:unfold .42s var(--ease); }
   @supports (interpolate-size:allow-keywords) and selector(details::details-content) {
     body:not(.motion-off) .chapter-details { interpolate-size:allow-keywords; }
@@ -601,7 +601,7 @@ main { position:relative; }
 .to-map { transition:opacity .28s var(--blend),transform .36s var(--ease),visibility .3s; }
 .to-map:not(.available):not(:focus) { visibility:hidden; opacity:0; transform:translateY(8px); }
 .to-map[hidden] {display:none}
-@media(prefers-reduced-motion:reduce) { .route .glint { display:none; } }
+@media(prefers-reduced-motion:reduce) { html:not(.motion-on) .route .glint { display:none; } }
 .motion-off .glint { display:none; }
 @media(max-width:700px) { .sky .wrap { width:90%; } }
 h3 { font-size:23px; line-height:1.4; letter-spacing:-.035em; margin:0 0 12px; }
