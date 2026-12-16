@@ -1,4 +1,4 @@
-import json,os
+﻿import json,os
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 OUT=Path('test-results');OUT.mkdir(exist_ok=True)
@@ -38,7 +38,13 @@ with sync_playwright() as p:
   page.locator('#motion').click();expect(page.locator('body')).to_have_class('motion-off')
   assert page.locator('html').evaluate('(e)=>getComputedStyle(e).scrollBehavior')=='auto'
   page.locator('#motion').click();expect(page.locator('body')).not_to_have_class('motion-off')
-  page.evaluate('document.querySelectorAll(".reveal").forEach(el=>el.classList.add("seen"))')
+  # Focusing an edge link must not pan a clipped star map.
+  expect(page.locator('.disciplines a')).to_have_count(7)
+  assert page.locator('.disciplines a, #name').evaluate_all('''items => items.every(el => {
+    const r=el.getBoundingClientRect();
+    return r.left >= -1 && r.right <= innerWidth+1 && r.width > 0;
+  })''')
+  expect(page.locator('.route:visible path:first-child')).to_have_count(1)
   page.screenshot(path=str(OUT/f'full-{width}.png'),full_page=True)
   page.locator('#home').scroll_into_view_if_needed();page.screenshot(path=str(OUT/f'hero-{width}.png'))
   page.locator('#knowledge').scroll_into_view_if_needed();page.screenshot(path=str(OUT/f'knowledge-{width}.png'))

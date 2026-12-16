@@ -5,6 +5,7 @@ const motion = document.querySelector('#motion');
 
 function applyMotion() {
   document.documentElement.classList.toggle('motion-off', motionOff);
+  document.documentElement.classList.toggle('motion-on', !motionOff);
   document.body.classList.toggle('motion-off', motionOff);
   if (motion) {
     motion.setAttribute('aria-pressed', String(motionOff));
@@ -17,14 +18,12 @@ if (motion) {
     motionOff = !motionOff;
     applyMotion();
     if (motionOff) stopStoryPlayback();
-    else updateProgress();
   });
 }
 reduced.addEventListener('change', (e) => {
   motionOff = e.matches;
   applyMotion();
   if (motionOff) stopStoryPlayback();
-  else updateProgress();
 });
 
 /* Community growth 80-dot field */
@@ -35,15 +34,29 @@ if (dotField && !dotField.children.length) {
   dotField.append(frag);
 }
 
-/* Hero Activity-in-Motion pixel matrix (116 real GitHub active days across 2025-2026) */
-const STORY_STAGES = [
-  { label: '시작 전', days: 0, contribs: 0, caption: '재생 또는 슬라이더로 시기별 기록 확인' },
-  { label: '2025.08–12', days: 6, contribs: 11, tier: 'base', caption: '2025 하반기 · 6일 · 11회 — Unidev 합류·초기 기록' },
-  { label: '2026.01–06', days: 40, contribs: 69, tier: 'base', caption: '2026 상반기 누적 · 40일 · 69회 — 멘토링·기초 학습' },
-  { label: '2026.07–09', days: 74, contribs: 202, tier: 'base', caption: '2026 여름 누적 · 74일 · 202회 — CoreDawn·UNICON·ID_con' },
-  { label: '2026.10–11', days: 112, contribs: 634, tier: 'peak', caption: '2026.10–11 누적 · 112일 · 634회 — 해커톤·OpenGL·AI Hub' },
-  { label: '전체 (2025–2026.12)', days: 116, contribs: 723, tier: 'peak', caption: '전체 116일 · 723회 기여 (2026-12-04 기준)' },
-];
+// Read the same server-rendered monthly data for both activity views.
+const activityMonths = [];
+for (const year of document.querySelectorAll('.activity-years details')) {
+  const yearNumber = Number(year.querySelector('summary').textContent.match(/\d{4}/)?.[0]);
+  if (!yearNumber) continue;
+  for (const row of year.querySelectorAll('.year-months li')) {
+    const values = row.textContent.replaceAll(',', '').match(/\d+/g);
+    if (values?.length !== 3) continue;
+    const [month, count, days] = values.map(Number);
+    activityMonths.push({ year:yearNumber, month, count, days });
+  }
+}
+activityMonths.sort((a,b) => a.year - b.year || a.month - b.month);
+const STORY_STAGES = [{label:'시작 전',days:0,contribs:0,caption:'누적 기여'}];
+for (const {year,month,count,days} of activityMonths) {
+  const last = STORY_STAGES.at(-1);
+  const total = last.contribs + count;
+  const active = last.days + days;
+  STORY_STAGES.push({label:year+'년 '+month+'월', days:active, contribs:total,
+    caption:'이달 '+days+'일 · '+count.toLocaleString()+'회 기여'});
+}
+const finalStage = STORY_STAGES.length - 1;
+const recentStart = STORY_STAGES[Math.max(0, finalStage - 3)].days;
 
 const storyPixels = document.getElementById('story-pixels');
 const storyRange = document.getElementById('story-range');
@@ -53,15 +66,15 @@ const storyCaption = document.getElementById('story-caption');
 const storyDayCount = document.getElementById('story-day-count');
 const storyContribCount = document.getElementById('story-contrib-count');
 let storyTimer = null;
-let lastStoryDays = 116;
+let lastStoryDays = STORY_STAGES[finalStage].days;
 
 function buildStoryPixels() {
   if (!storyPixels) return;
   const frag = document.createDocumentFragment();
-  for (let i = 0; i < 116; i += 1) {
+  for (let i = 0; i < STORY_STAGES[finalStage].days; i += 1) {
     const dot = document.createElement('span');
     dot.className = 'pixel-dot is-active';
-    dot.dataset.tier = i >= 74 ? 'peak' : 'base';
+    dot.dataset.tier = i >= recentStart ? 'peak' : 'base';
     frag.append(dot);
   }
   storyPixels.replaceChildren(frag);
@@ -78,7 +91,10 @@ function renderStoryStage(stageIndex, animateNew = false) {
     dots[i].classList.toggle('is-new', animateNew && !motionOff && active && i >= lastStoryDays);
   }
   lastStoryDays = stage.days;
-  if (storyRange) storyRange.value = String(idx);
+  if (storyRange) {
+    storyRange.value = String(idx);
+    storyRange.setAttribute('aria-valuetext',stage.label);
+  }
   if (storyDate) storyDate.textContent = stage.label;
   if (storyCaption) storyCaption.textContent = stage.caption;
   if (storyDayCount) storyDayCount.textContent = String(stage.days);
@@ -93,9 +109,11 @@ function stopStoryPlayback() {
   if (storyPlay) storyPlay.textContent = '▶ 시간순 재생';
 }
 
-if (storyPixels) {
+if (storyPixels && storyRange && finalStage) {
+  document.getElementById('story-panel').hidden = false;
+  storyRange.max = String(finalStage);
   buildStoryPixels();
-  renderStoryStage(5, false);
+  renderStoryStage(finalStage, false);
   if (storyRange) {
     storyRange.addEventListener('input', () => {
       stopStoryPlayback();
@@ -108,7 +126,7 @@ if (storyPixels) {
         stopStoryPlayback();
         return;
       }
-      let step = Number(storyRange?.value ?? 5);
+      let step = Number(storyRange?.value ?? finalStage);
       if (step >= STORY_STAGES.length - 1) {
         step = 0;
         lastStoryDays = 0;
@@ -131,27 +149,12 @@ if (storyPixels) {
   const clearBtn = document.getElementById('clear-month');
   if (!chart || !summary) return;
 
-  const year2026Details = [...document.querySelectorAll('.activity-years details')]
-    .find((d) => d.querySelector('summary')?.textContent?.includes('2026년'));
-  const monthMap = new Map();
-  let totalContribs = 0;
-  let totalDays = 0;
-
-  if (year2026Details) {
-    for (const li of year2026Details.querySelectorAll('.year-months li')) {
-      const mMatch = /(\d+)월/.exec(li.textContent || '');
-      const cMatch = /(\d[\d,]*)회/.exec(li.textContent || '');
-      const dMatch = /(\d+)일/.exec(li.textContent || '');
-      if (mMatch && cMatch) {
-        const m = Number(mMatch[1]);
-        const count = Number(cMatch[1].replace(/,/g, ''));
-        const days = dMatch ? Number(dMatch[1]) : 0;
-        monthMap.set(m, { count, days });
-        totalContribs += count;
-        totalDays += days;
-      }
-    }
-  }
+  const months = activityMonths.filter(row => row.year === 2026);
+  if (!months.length) return;
+  document.getElementById('activity-chart-card').hidden = false;
+  const monthMap = new Map(months.map(row => [row.month,row]));
+  const totalContribs = months.reduce((sum,row) => sum + row.count,0);
+  const totalDays = months.reduce((sum,row) => sum + row.days,0);
 
   const maxCount = Math.max(1, ...[...monthMap.values()].map((v) => v.count));
   const bars = [...chart.querySelectorAll('.chart-bar')];
@@ -165,6 +168,7 @@ if (storyPixels) {
       const fillEl = bar.querySelector('.plot i');
       if (valEl) valEl.textContent = String(entry.count);
       if (fillEl) fillEl.style.setProperty('--height', `${pct}%`);
+      bar.setAttribute('aria-label',m+'월 '+entry.count.toLocaleString()+'회 기여');
       bar.dataset.count = String(entry.count);
       bar.dataset.days = String(entry.days);
       bar.disabled = entry.count === 0;
@@ -193,7 +197,10 @@ if (storyPixels) {
   }
 
   bars.forEach((bar) => bar.addEventListener('click', () => selectMonth(Number(bar.dataset.month))));
-  if (clearBtn) clearBtn.addEventListener('click', () => selectMonth(selectedMonth));
+  if (clearBtn) clearBtn.addEventListener('click', () => {
+    bars.find(b => Number(b.dataset.month) === selectedMonth)?.focus({preventScroll:true});
+    selectMonth(selectedMonth);
+  });
 })();
 
 /* Project filters */
@@ -217,105 +224,6 @@ const initialCategory = new URLSearchParams(location.search).get('category');
 const initialButton = [...document.querySelectorAll('[data-filter]')].find((b) => b.dataset.filter === initialCategory);
 if (initialButton) selectFilter(initialButton);
 
-/* Scene observer + scroll reveal + vertical chapter label */
-const SCENE_LABELS = {
-  home: '00 / OVERVIEW',
-  work: '01 / PROJECTS',
-  knowledge: '02 / FOUNDATIONS',
-  creating: '03 / COMMUNICATION',
-  community: '04 / COMMUNITY',
-  record: '05 / RECORD',
-  activity: '06 / CODE ACTIVITY',
-  contact: '07 / CONNECTION',
-};
-const worldChapter = document.getElementById('world-chapter');
-const worldProgress = document.getElementById('world-progress');
-const scrollWorld = document.getElementById('scroll-world');
-
-if ('IntersectionObserver' in window) {
-  const reveals = document.querySelectorAll(
-    '.project, .knowledge-card, .creator-grid article, .impact article, .timeline article, .contribution-highlights article, .activity-month'
-  );
-  reveals.forEach((x) => x.classList.add('reveal'));
-  document.documentElement.classList.add('js');
-  const ob = new IntersectionObserver(
-    (es) => es.forEach((e) => {
-      if (e.isIntersecting) {
-        e.target.classList.add('seen');
-        ob.unobserve(e.target);
-      }
-    }),
-    { threshold: 0.08 }
-  );
-  reveals.forEach((x) => ob.observe(x));
-
-  const scenes = new IntersectionObserver(
-    (es) => es.forEach((e) => {
-      if (e.isIntersecting) {
-        document.body.dataset.scene = e.target.id;
-        if (worldChapter && SCENE_LABELS[e.target.id]) {
-          worldChapter.textContent = SCENE_LABELS[e.target.id];
-        }
-      }
-    }),
-    { rootMargin: '-25% 0px -45% 0px', threshold: 0 }
-  );
-  document.querySelectorAll('main > section').forEach((x) => scenes.observe(x));
-}
-
-let rafId = null;
-
-function clamp(n, lo, hi) {
-  return Math.max(lo, Math.min(hi, n));
-}
-
-function renderBackdrop() {
-  rafId = null;
-  const y = Math.max(0, window.scrollY || 0);
-  const max = document.documentElement.scrollHeight - innerHeight;
-  const ratio = max > 0 ? clamp(y / max, 0, 1) : 0;
-
-  const bar = document.querySelector('.scroll-progress');
-  if (bar) bar.style.width = `${ratio * 100}%`;
-  if (scrollWorld) scrollWorld.style.setProperty('--read-progress', String(ratio));
-  if (worldProgress) worldProgress.style.transform = `scaleY(${ratio})`;
-
-  if (!scrollWorld || motionOff || document.hidden) return;
-  const u = ratio;
-  // Keep the full blend range at rest, independent of scroll speed.
-  const mix = 0.035 + 0.965 * Math.pow(u, 0.68);
-  const iris = 0.04 + 0.96 * Math.pow(u, 0.78);
-  const horizon = 74 - 52 * u;
-  const lightX = 72 - 44 * u;
-  const lightY = 72 - 47 * u;
-
-  scrollWorld.style.setProperty('--space-mix', mix.toFixed(3));
-  scrollWorld.style.setProperty('--space-iris', iris.toFixed(3));
-  scrollWorld.style.setProperty('--space-horizon', `${horizon.toFixed(2)}%`);
-  scrollWorld.style.setProperty('--space-light-x', `${lightX.toFixed(2)}%`);
-  scrollWorld.style.setProperty('--space-light-y', `${lightY.toFixed(2)}%`);
-}
-
-function updateProgress() {
-  if (rafId === null) {
-    rafId = requestAnimationFrame(renderBackdrop);
-  }
-}
-
-addEventListener('scroll', updateProgress, { passive: true });
-addEventListener('resize', updateProgress, { passive: true });
-addEventListener('pageshow', updateProgress);
-if (typeof ResizeObserver === 'function') new ResizeObserver(updateProgress).observe(document.body);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && rafId !== null) {
-    cancelAnimationFrame(rafId);
-    rafId = null;
-  } else {
-    updateProgress();
-  }
-});
-updateProgress();
-
 const printBtn = document.querySelector('#print');
 if (printBtn) printBtn.addEventListener('click', () => window.print());
 
@@ -325,9 +233,7 @@ function revealLinkedChapter() {
   try { hash = decodeURIComponent(hash); } catch {}
   let target = hash ? document.getElementById(hash) : null;
   if (!target && new URLSearchParams(location.search).has('category')) target = document.getElementById('work');
-  const disclosure = target?.matches('details.chapter-details')
-    ? target
-    : target?.querySelector('details.chapter-details');
+  const disclosure = target?.closest('section.section')?.querySelector('details.chapter-details');
   if (disclosure) disclosure.open = true;
 }
 revealLinkedChapter();
@@ -335,14 +241,8 @@ addEventListener('hashchange', revealLinkedChapter);
 
 document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => {
   const target = document.getElementById(a.getAttribute('href').slice(1));
-  const detail = target?.querySelector('details.chapter-details');
+  const detail = target?.closest('section.section')?.querySelector('details.chapter-details');
   if (detail) detail.open = true;
-}));
-
-document.querySelectorAll('.chapter-details').forEach((d) => d.addEventListener('toggle', () => {
-  const summaryEl = d.querySelector(':scope > summary');
-  if (summaryEl) summaryEl.textContent = d.open ? '세부사항 접기' : '세부사항 보기';
-  updateProgress();
 }));
 
 let printDisclosureState = [];
@@ -354,8 +254,76 @@ addEventListener('afterprint', () => {
   printDisclosureState.forEach(([d, open]) => { d.open = open; });
 });
 
-// The featured game may be hidden by a previously selected tools filter.
-document.querySelector('.role-proof a')?.addEventListener('click', () => {
-  const game = document.querySelector('[data-filter="game"]');
-  if (game && document.querySelector('.project-main')?.hidden) selectFilter(game);
+// Stars and routes are static HTML. Only the reading position depends on JS.
+const sky = document.querySelector('.sky');
+const field = document.querySelector('.sky-field');
+const back = document.querySelector('.to-map');
+back.hidden = false;
+const chapters = [...document.querySelectorAll('.disciplines a')].map(link => ({
+  link, panel: document.querySelector(link.hash + ' .chapter-details')
+}));
+// Join the last star to the first chapter in page coordinates, independent of scroll.
+const route = document.querySelector('.return-line');
+const last = chapters[chapters.length - 1].link.querySelector('.star');
+const first = chapters[0].panel.querySelector('.node');
+function connectMap() {
+  const origin = sky.getBoundingClientRect();
+  const a = last.getBoundingClientRect(), b = first.getBoundingClientRect();
+  const x = a.left + a.width / 2 - origin.left, y = a.top + a.height / 2 - origin.top;
+  const endX = b.left + b.width / 2 - origin.left, endY = b.top + b.height / 2 - origin.top;
+  route.style.height = (endY + 1) + 'px';
+  route.querySelector('path').setAttribute('d',
+    'M' + x + ' ' + y + ' C' + x + ' ' + endY + ' ' + endX + ' ' + y + ' ' + endX + ' ' + endY);
+}
+connectMap();
+addEventListener('resize', connectMap, {passive:true});
+document.fonts?.ready.then(connectMap);
+let frame = 0;
+function followReading() {
+  frame = 0;
+  const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  const line = innerHeight * .4;
+  const rects = chapters.map(({panel}) => panel.getBoundingClientRect());
+  const edge = sky.getBoundingClientRect().bottom;
+  const belowMap = edge < line;
+  if (edge < innerHeight * .35) back.classList.add('available');
+  if (edge > innerHeight * .5) back.classList.remove('available');
+  let current = rects.findIndex(rect => rect.bottom > line);
+  if (current === -1 || atEnd) current = rects.length - 1;
+  chapters.forEach(({link,panel}, i) => {
+    const active = belowMap && i === current;
+    panel.classList.toggle('current', active);
+    if (active) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+    const ratio = atEnd ? 1 : Math.min(1, Math.max(0, (line - rects[i].top) / rects[i].height));
+    panel.style.setProperty('--read', ratio * 100 + '%');
+  });
+  const selected = document.querySelector('.disciplines a:focus-visible') || document.querySelector('.disciplines a:hover');
+  if (!motionOff && !belowMap && selected) {
+    const prefix = matchMedia('(max-width:700px)').matches ? '--m' : '--';
+    field.style.setProperty('--light-x', selected.style.getPropertyValue(prefix + 'x'));
+    field.style.setProperty('--light-y', selected.style.getPropertyValue(prefix + 'y'));
+  } else if (!motionOff && belowMap) {
+    const axis = matchMedia('(max-width:700px)').matches ? '--mx' : '--x';
+    field.style.setProperty('--light-x', chapters[current].link.style.getPropertyValue(axis));
+    field.style.setProperty('--light-y', '42%');
+  } else if (!belowMap || motionOff) {
+    field.style.removeProperty('--light-x');
+    field.style.removeProperty('--light-y');
+  }
+}
+function syncPosition() {
+  if (!frame) frame = requestAnimationFrame(followReading);
+}
+for (const event of ['scroll','resize','pageshow']) addEventListener(event, syncPosition, {passive:true});
+for (const {panel} of chapters) panel.addEventListener('toggle', () => {
+  if (!panel.open && panel.id === 'activity-details') stopStoryPlayback();
+  syncPosition();
 });
+if ('ResizeObserver' in window) new ResizeObserver(syncPosition).observe(document.body);
+for (const event of ['pointerover', 'pointerout', 'focusin', 'focusout']) {
+  sky.addEventListener(event, syncPosition);
+}
+motion?.addEventListener('click', syncPosition);
+reduced.addEventListener('change', syncPosition);
+followReading();
