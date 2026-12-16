@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 let motionOff = reduced.matches;
 const motion = document.querySelector('#motion');
@@ -352,4 +352,10 @@ addEventListener('beforeprint', () => {
 });
 addEventListener('afterprint', () => {
   printDisclosureState.forEach(([d, open]) => { d.open = open; });
+});
+
+// The featured game may be hidden by a previously selected tools filter.
+document.querySelector('.role-proof a')?.addEventListener('click', () => {
+  const game = document.querySelector('[data-filter="game"]');
+  if (game && document.querySelector('.project-main')?.hidden) selectFilter(game);
 });

@@ -1,4 +1,4 @@
-/* Editorial Portfolio System — inspired by the public IDIOTS archive aesthetic & infographics. */
+﻿/* Editorial Portfolio System — inspired by the public IDIOTS archive aesthetic & infographics. */
 :root {
   color-scheme: light;
   --paper: #f5f4ee;
@@ -803,3 +803,18 @@ html.motion-off { scroll-behavior: auto; }
   .dot-field { display: none; }
   a { overflow-wrap: anywhere; }
 }
+
+.role-proof { margin:0 0 24px; border-block:1px solid var(--sage-line); max-width:420px; }
+.role-proof summary { display:flex; align-items:center; gap:12px; padding:14px 0; cursor:pointer; font-size:14px; }
+.role-proof summary::-webkit-details-marker { display:none; }
+.role-proof summary span { color:var(--blue); font-weight:800; }
+.role-proof summary::after { content:'+'; margin-left:auto; font-size:20px; }
+.role-proof[open] summary::after { content:'−'; }
+.role-sheet { display:flex; align-items:center; gap:16px; padding:4px 0 18px; font-size:14px; line-height:1.7; }
+.role-sheet svg { width:24%; color:var(--blue); overflow:visible; }
+.role-layer { fill:var(--sage); stroke:var(--ink); }
+.role-sheet a { color:var(--blue); text-decoration:underline; text-underline-offset:3px; }
+@media (prefers-reduced-motion:no-preference) {
+ body:not(.motion-off) .role-proof[open] .role-layer { animation:split-layer .46s cubic-bezier(.2,.75,.3,1); }
+}
+@keyframes split-layer { from { transform:translateY(-13px); opacity:0; } }
