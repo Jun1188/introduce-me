@@ -20,7 +20,7 @@ h1,h2,p{margin:0}
 .map{text-align:center;position:relative;display:flex;align-items:center;flex-direction:column;justify-content:center;min-height:max(530px,calc(100svh - 76px));padding:0 12px 5vh;text-shadow:0 2px 12px #010615,0 0 5px #02061c}
 .map h2,h1{font-size:clamp(25px,3vw,39px);font-weight:550;letter-spacing:-.04em}
 .map p{color:#dceafa;font-size:clamp(14px,1.6vw,17px);margin-top:6px;text-wrap:balance}
-#home{padding:0;min-height:max(480px,calc(100svh - 76px))}
+#home{overflow:clip;padding:0;min-height:max(480px,calc(100svh - 76px))}
 #home h1,#home p{position:absolute;left:0;right:0}
 #home h1{top:71%;letter-spacing:.16em;padding-left:.16em}
 #home p{top:calc(71% + clamp(45px,5.2vw,66px));letter-spacing:.04em}

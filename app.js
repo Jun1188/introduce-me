@@ -280,10 +280,11 @@ function addPreviews(map) {
     star.setAttribute('aria-controls',pane.id);
     star.setAttribute('aria-keyshortcuts','ArrowRight');
     star.setAttribute('aria-description','오른쪽 방향키로 미리보기의 바로가기에 진입합니다.');
-    star.addEventListener('pointerenter',event=>{
+    // Entering under a stationary cursor during the opening animation is not a selection.
+    star.addEventListener('pointermove',event=>{
       if (event.pointerType==='touch' || pane.contains(document.activeElement)) return;
       clearTimeout(timer);
-      timer=setTimeout(()=>activate(star),120);
+      timer=setTimeout(()=>{ if (!map.hidden) activate(star); },120);
     });
     star.addEventListener('pointerleave',()=>clearTimeout(timer));
     star.addEventListener('focus',()=>activate(star));
