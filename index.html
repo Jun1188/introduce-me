@@ -7,8 +7,9 @@
 <title>변준영 · 게임 개발자</title>
 <meta name="description" content="변준영의 게임과 AI 개발 도구, 동아리 IDIOTS와 멘토링 기록">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=1221-peek">
-<script defer src="app.js?v=1221-peek"></script>
+<link rel="stylesheet" href="style.css?v=1221-scenes">
+<script defer src="app.js?v=1221-scenes"></script>
+<script defer src="scenes.js?v=1221-scenes"></script>
 <noscript><style>
 #motion,canvas{display:none}
 main section[hidden]{display:block!important}
@@ -83,49 +84,49 @@ main .map[hidden] nav{margin:auto}
 <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="50,17 22,73 78,73 50,17"/></svg></nav>
 </section>
 <section id="coredawn" class="detail" data-parent="games" hidden>
-<img loading="lazy" src="assets/coredawn-icon.png" alt="CoreDawn 게임 아이콘" width="512" height="512"><div><small>UNITY 6 · C# · URP</small><h2>CoreDawn</h2>
+<img loading="lazy" src="assets/coredawn-icon.png" alt="CoreDawn 게임 아이콘" width="512" height="512"><div><small>UNITY 6 · C# · URP</small><h2>CoreDawn</h2><strong class="role">채굴·전투 구현과 팀 운영을 맡은 1인칭 디펜스</strong>
 <p>낮에는 광물을 캐고 공장을 넓힙니다. 새벽까지 버티려면 그 자원으로 방어선을 세워야 합니다.</p><p><b>게임 상태와 자원 관리</b> 채굴과 전투를 구현하고, 두 달 동안 팀 일정과 회의를 맡아 Unicon 시연까지 진행했습니다.</p><a href="https://github.com/Jun1188/CoreDawn">GitHub 소스 ↗</a> 
 </div></section>
 <section id="cafe" class="detail" data-parent="games" hidden>
-<img loading="lazy" src="assets/cafe-mainmenu.png" alt="모두의 카페 시작 화면" width="1344" height="756"><div><small>2026.11.05–06 · AI 해커톤</small><h2>모두의 카페</h2>
-<p>게임인재원 AI 해커톤에서 김다니엘·김선웅·하준호와 이틀 동안 만든 게임입니다.</p><p><b>버전 관리</b> 기능별 브랜치에서 작업하고 dev에서 프로토타입을 합치는 방식으로 안정 버전인 main을 분리했습니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam">GitHub 소스 ↗</a> 
+<img loading="lazy" src="assets/cafe-mainmenu.png" alt="모두의 카페 시작 화면" width="1344" height="756"><div><small>2026.11.05–06 · AI 해커톤</small><h2>모두의 카페</h2><strong class="role">4인 팀이 이틀 동안 만든 게임잼 프로젝트</strong>
+<p>게임인재원 AI 해커톤에서 김다니엘·김선웅·하준호와 함께 제작했습니다.</p><p><b>버전 관리</b> 기능별 브랜치에서 작업하고 dev에서 프로토타입을 합치는 방식으로 안정 버전인 main을 분리했습니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam">GitHub 소스 ↗</a> 
 </div></section>
 <section id="yutochess" class="detail" data-parent="games" hidden>
-<img loading="lazy" src="assets/yutochess-combat.png" alt="윷토체스 말과 도깨비 유닛" width="1344" height="756"><div><small>PYTHON · PICO2D · HTML</small><h2>윷토체스</h2>
+<img loading="lazy" src="assets/yutochess-combat.png" alt="윷토체스 말과 도깨비 유닛" width="1344" height="756"><div><small>PYTHON · PICO2D · HTML</small><h2>윷토체스</h2><strong class="role">윷놀이와 덱 전투를 연결한 2D 보드게임</strong>
 <p>윷을 던져 말을 옮기고 보드 위에서 싸웁니다. 라운드 보상으로 상점에서 다음 덱을 준비합니다.</p><p><b>자료구조와 알고리즘</b> 말의 위치와 덱, 보상을 규칙 데이터로 표현해 Python과 HTML에서 같은 규칙을 읽도록 했습니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess">GitHub 소스 ↗</a> 
 </div></section>
 <section id="chaos-tank-arena" class="detail" data-parent="games" hidden>
-<img loading="lazy" src="assets/chaos-tank-arena.jpg" alt="탱크와 아레나 대표 일러스트" width="1344" height="756"><div><small>C++23 · OPENGL · XAUDIO2</small><h2>Chaos Tank Arena</h2>
+<img loading="lazy" src="assets/chaos-tank-arena.jpg" alt="탱크와 아레나 대표 일러스트" width="1344" height="756"><div><small>C++23 · OPENGL · XAUDIO2</small><h2>Chaos Tank Arena</h2><strong class="role">120Hz 물리와 적 AI를 구현한 3D 탱크 액션</strong>
 <p>발사 반동으로 공중에 뜬 탱크가 슬로 모션으로 다음 포탄을 조준합니다.</p><p><b>물리와 게임 AI</b> 120Hz 고정 틱에서 15개 축으로 상자 충돌을 판정하고, JSON 행동 트리로 적을 제어했습니다. <b>렌더링 파이프라인</b> 화면 좌표를 역투영해 조준점을 구하고 게임 장면을 팀의 렌더러에 연결했습니다.</p><a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL">GitHub 소스 ↗</a> <a href="projects/chaos-tank-arena.html">기술 상세 ↗</a>
 </div></section>
 <section id="hub" class="detail" data-parent="tools" hidden>
-<img loading="lazy" src="assets/ai-hub-icon.png" alt="AI Hub 앱 아이콘" width="1344" height="756"><div><small>WINDOWS · ELECTRON · NODE</small><h2>AI Hub Lite</h2>
+<img loading="lazy" src="assets/ai-hub-icon.png" alt="AI Hub 앱 아이콘" width="1344" height="756"><div><small>WINDOWS · ELECTRON · NODE</small><h2>AI Hub Lite</h2><strong class="role">소스 분석과 오류 추적을 한곳에 모은 Windows 앱</strong>
 <p>로컬 자원과 선택한 소스 파일을 한 화면에서 살피고, 작업에 필요한 메모를 PC에 저장합니다.</p><p><b>CS와 메모리</b> 하드 폴트 덤프와 RenderDoc·PresentMon 기록을 읽어 오류와 프레임 문제를 좁힙니다. <b>AI 작업 인계</b> HerdR 어댑터에서 에이전트의 대기와 완료를 구분합니다. 공개 Lite 판에는 운영판의 자동 배포가 포함되지 않습니다.</p><a href="https://github.com/Jun1188/ai-hub-public">GitHub 소스 ↗</a> 
 </div></section>
 <section id="queue" class="detail" data-parent="tools" hidden>
-<img loading="lazy" src="assets/shared-context-queue.jpg" alt="AI 작업 큐 흐름 일러스트" width="1344" height="756"><div><small>PYTHON · MLFQ</small><h2>Shared Context · Queue Core</h2>
-<p>여러 PC의 작업자가 같은 일을 가져가지 않도록 담당자와 점유 만료 시각을 기록합니다.</p><p><b>스케줄링과 동시성</b> 다단계 피드백 큐와 가중 가상 실행 시간으로 순서를 정합니다. 주기적으로 점유를 연장하고, 인계 버전과 완료 기록을 대조해 중단된 처리를 복구합니다.</p><a href="https://github.com/Jun1188/shared-context-public">GitHub 소스 ↗</a> 
+<img loading="lazy" src="assets/shared-context-queue.jpg" alt="AI 작업 큐 흐름 일러스트" width="1344" height="756"><div><small>PYTHON · MLFQ</small><h2>Shared Context · Queue Core</h2><strong class="role">여러 PC에서 같은 작업을 중복 실행하지 않도록 관리하는 큐</strong>
+<p>작업마다 담당자와 점유 만료 시각을 기록합니다.</p><p><b>스케줄링과 동시성</b> 다단계 피드백 큐와 가중 가상 실행 시간으로 순서를 정합니다. 주기적으로 점유를 연장하고, 인계 버전과 완료 기록을 대조해 중단된 처리를 복구합니다.</p><a href="https://github.com/Jun1188/shared-context-public">GitHub 소스 ↗</a> 
 </div></section>
 <section id="community" class="detail" data-parent="lead" hidden>
-<div><small>2024 — 현재 · 창립자 · 회장</small><h2>IDIOTS</h2>
+<div><small>2024 — 현재 · 창립자 · 회장</small><h2>IDIOTS</h2><strong class="role">약 20명으로 시작해 회원 약 50명으로 성장한 게임 개발 동아리</strong>
 <p>게임을 함께 만들 동료를 모아 동아리를 세웠습니다. 스터디와 멘토링을 운영하고 네오플·NC 탐방과 현업 개발자 교류를 주선했습니다.</p>
 <dl><div><dt>창립</dt><dd>20명</dd></div><div><dt>회원</dt><dd>약 50명</dd></div><div><dt>졸업생 포함 Discord</dt><dd>약 80명</dd></div></dl>
 <a href="https://jun1188.github.io/idiots/">활동 아카이브 ↗</a> <a href="#events">ID_con 기획 →</a>
 </div></section>
 <section id="creating" class="detail" data-parent="lead" hidden>
-<div><small>2025 — 2026 · 전공과 AI</small><h2>멘토링</h2>
+<div><small>2025 — 2026 · 전공과 AI</small><h2>멘토링</h2><strong class="role">C++·수학 멘토링과 AI 코드 리뷰 교육 자료 제작</strong>
 <p>매 학기 C++ 전공 멘토로, 매년 수학 멘토로 참여했습니다. 익숙하지 않은 개념은 짧은 예제를 함께 읽고 실행 결과를 예상하는 방식으로 설명합니다.</p><p><b>AI 활용</b> 언어 모델의 기초와 Codex·Claude Code 활용법을 멘토링 자료로 구성합니다. 생성한 코드를 직접 디버깅하고 리뷰하는 과정까지 다룹니다.</p>
 </div></section>
 <section id="foundation" class="detail" data-parent="record" hidden>
-<div><small>2024</small><h2>동아리 창립</h2>
-<p>약 20명과 함께 IDIOTS를 시작했습니다. 전공 스터디에서 만난 학생들이 제작 팀을 꾸리고 게임을 만들 수 있도록 활동을 기획했습니다.</p><a href="#community">IDIOTS 성장 기록 →</a>
+<div><small>2024</small><h2>동아리 창립</h2><strong class="role">전공 스터디에서 게임 제작으로 이어지는 동아리 설립</strong>
+<p>약 20명과 함께 IDIOTS를 시작했습니다. 스터디에서 만난 학생들이 제작 팀을 꾸리고 게임을 만들 수 있도록 활동을 기획했습니다.</p><a href="#community">IDIOTS 성장 기록 →</a>
 </div></section>
 <section id="network" class="detail" data-parent="record" hidden>
-<div><small>2025.12</small><h2>대학 연합 합류</h2>
-<p>연세대·KAIST와 교류하고 IDIOTS의 UNIDEV 합류를 주선했습니다. 학교 대표자와 행사팀 임원으로 Unicon과 UniJam 기획에 참여했습니다.</p>
+<div><small>2025.12</small><h2>대학 연합 합류</h2><strong class="role">IDIOTS의 UNIDEV 합류 주선과 행사팀 운영 참여</strong>
+<p>연세대·KAIST와 교류하고 학교 대표자와 행사팀 임원으로 Unicon과 UniJam 기획에 참여했습니다.</p>
 </div></section>
 <section id="events" class="detail" data-parent="record" hidden>
-<div><small>2026</small><h2>제작과 전시</h2>
+<div><small>2026</small><h2>제작과 전시</h2><strong class="role">ID_con 기획부터 Unicon 시연과 AI 해커톤까지</strong>
 <p>여름에는 현업 개발자를 섭외해 온라인 컨퍼런스 ID_con을 열고 Unicon에서 CoreDawn을 시연했습니다. 11월에는 게임인재원 AI 해커톤에 참여했습니다.</p><a href="#games">게임 네 편 보기 →</a>
 </div></section>
 <section id="contact" class="detail" data-parent="about" hidden>

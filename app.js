@@ -123,6 +123,9 @@ addEventListener('pointermove',e=>{
   if (!moving || !current.classList.contains('map')) return;
   const time=performance.now(), x=e.clientX, y=e.clientY;
   const held=drag===e.pointerId;
+  const field=current.querySelector('nav');
+  field.style.setProperty('--dx',(x/w-.5)*24+'px');
+  field.style.setProperty('--dy',(y/h-.5)*20+'px');
   if (held) {
     trail.push({x,y,time});
     if (trail.length>100) trail.shift();
@@ -198,7 +201,7 @@ function element(tag,text) {
   return node;
 }
 function artwork(page) {
-  const source=page.querySelector(':scope > img');
+  const source=page.querySelector(':scope > img, :scope > figure > img');
   if (source) {
     const img=element('img');
     img.src=source.src;
@@ -230,10 +233,10 @@ function previewFor(page) {
       block.append(link);
     }
   } else {
-    const photo=page.querySelector(':scope > img');
+    const photo=page.querySelector(':scope > img, :scope > figure > img');
     if (photo) block.append(artwork(page));
     const summary=page.id==='activity' ? $('#totals p')?.textContent :
-      page.querySelector('p')?.textContent || hints[page.id];
+      page.querySelector('.role, p')?.textContent || hints[page.id];
     block.append(element('h3',title),element('p',summary));
     const more=element('a','자세히 보기');
     more.href='#'+page.id;
@@ -257,6 +260,8 @@ function addPreviews(map) {
     if (active===star) return;
     active?.classList.remove('lit');
     active=star;
+    map.style.setProperty('--trace',getComputedStyle(star).getPropertyValue('--tone'));
+    map.dataset.preview=star.hash.slice(1);
     active.classList.add('lit');
     const block=previewFor(targetOf(star));
     pane.replaceChildren(block);
