@@ -164,6 +164,148 @@ $('.skip').onclick=e=>{
   e.preventDefault();
   $('#main').focus();
 };
+// Each preview reads its targets from the same map as the full navigation.
+const hints = {
+  work:'게임 4 · 도구 2', lead:'IDIOTS · 멘토링', about:'이력 · GitHub',
+  games:'제작한 게임 4편', tools:'개발 도구 2개', record:'2024 — 2026',
+  coredawn:'Unity · 채굴과 새벽 방어', cafe:'게임인재원 AI 해커톤',
+  yutochess:'Pico2D · 보드 전투와 덱 구성', 'chaos-tank-arena':'OpenGL · 강체 물리와 적 AI',
+  hub:'로컬 소스 분석과 디버깅', queue:'여러 PC의 작업 분배와 인계',
+  community:'창립 20명 → 회원 약 50명', creating:'C++ · 수학 · AI 활용',
+  foundation:'2024 · IDIOTS', network:'2025 · UNIDEV', events:'2026 · ID_con과 Unicon',
+  contact:'GitHub · 동아리 · 공개 소스'
+};
+const icons = {
+  work:'M4 6h16v12H4z M10 9l-3 3 3 3 M14 9l3 3-3 3',
+  lead:'M12 3l8 14H4z M12 2v3 M3 17h2 M19 17h2 M12 8v5 M9 13h6',
+  about:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 20c0-9 16-9 16 0',
+  games:'M7 6h10Q21 6 22 17Q22 21 16 16H8Q2 21 2 17Q3 6 7 6Z M6 11h4 M8 9v4 M15 12h.2 M18 10h.2',
+  tools:'M6 6h12v12H6z M10 10h4v4h-4z M9 3v3 M15 3v3 M9 18v3 M15 18v3 M3 9h3 M3 15h3 M18 9h3 M18 15h3',
+  activity:'M4 20V12 M10 20V7 M16 20V14 M22 20V3',
+  contact:'M9 15l6-6 M7 10l-2 2a5 5 0 0 0 7 7l2-2 M17 14l2-2a5 5 0 0 0-7-7l-2 2',
+  record:'M4 12a8 8 0 1 1 8 8 M12 7v5l4 2 M2 8l2 4 4-2',
+  creating:'M2 5q5-2 10 1 5-3 10-1v13q-5-2-10 1-5-3-10-1z M12 6v13',
+  community:'M2 19q0-8 7-8t7 8 M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M16 4q6 3 0 6 M17 12q5 1 5 7'
+};
+const targetOf = link => document.getElementById(link.hash.slice(1));
+function leaves(page) {
+  if (page.classList.contains('detail')) return [page];
+  return [...page.querySelectorAll('.star')].flatMap(link=>leaves(targetOf(link)));
+}
+function element(tag,text) {
+  const node=document.createElement(tag);
+  node.textContent=text || '';
+  return node;
+}
+function artwork(page) {
+  const source=page.querySelector(':scope > img');
+  if (source) {
+    const img=element('img');
+    img.src=source.src;
+    img.alt='';
+    return img;
+  }
+  const mark=element('b');
+  mark.setAttribute('aria-hidden','true');
+  if (icons[page.id]) {
+    mark.innerHTML='<svg viewBox="0 0 24 24"><path d="'+icons[page.id]+'"/></svg>';
+  } else {
+    mark.textContent=hints[page.id]?.slice(2,4);
+  }
+  return mark;
+}
+function previewFor(page) {
+  const block=element('div');
+  const title=page.querySelector('h2').textContent;
+  const items=leaves(page);
+  if (items.length>1) {
+    block.append(element('h3',title));
+    if (page.id==='about') block.append(element('p',[...page.querySelector('p').childNodes].map(node=>node.textContent).join(' ')));
+    for (const item of items) {
+      const link=element('a');
+      link.href='#'+item.id;
+      const text=element('span',item.querySelector('h2').textContent);
+      text.append(element('small',hints[item.id] || (item.id==='activity' ? $('#totals p')?.textContent : '')));
+      link.append(artwork(item),text);
+      block.append(link);
+    }
+  } else {
+    const photo=page.querySelector(':scope > img');
+    if (photo) block.append(artwork(page));
+    const summary=page.id==='activity' ? $('#totals p')?.textContent :
+      page.querySelector('p')?.textContent || hints[page.id];
+    block.append(element('h3',title),element('p',summary));
+    const more=element('a','자세히 보기');
+    more.href='#'+page.id;
+    block.append(more);
+  }
+  return block;
+}
+
+let shortcut;
+function addPreviews(map) {
+  const nav=map.querySelector('nav');
+  const pane=element('aside');
+  pane.className='peek';
+  pane.id='peek-'+map.id;
+  pane.setAttribute('aria-label','미리보기와 바로가기');
+  map.append(pane);
+  map.classList.add('explore');
+  let active, timer;
+  function activate(star) {
+    clearTimeout(timer);
+    if (active===star) return;
+    active?.classList.remove('lit');
+    active=star;
+    active.classList.add('lit');
+    const block=previewFor(targetOf(star));
+    pane.replaceChildren(block);
+    if (moving && !map.hidden) {
+      block.animate([{opacity:.15,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
+        {duration:300,easing:ease});
+    }
+  }
+  for (const star of nav.querySelectorAll('.star')) {
+    const page=targetOf(star);
+    const badge=element('em');
+    badge.className='badge';
+    badge.append(artwork(page));
+    star.append(badge);
+    if (page.classList.contains('map')) star.querySelector('span').append(element('small',hints[page.id]));
+    star.setAttribute('aria-controls',pane.id);
+    star.setAttribute('aria-keyshortcuts','ArrowRight');
+    star.setAttribute('aria-description','오른쪽 방향키로 미리보기의 바로가기에 진입합니다.');
+    star.addEventListener('pointerenter',event=>{
+      if (event.pointerType==='touch' || pane.contains(document.activeElement)) return;
+      clearTimeout(timer);
+      timer=setTimeout(()=>activate(star),120);
+    });
+    star.addEventListener('pointerleave',()=>clearTimeout(timer));
+    star.addEventListener('focus',()=>activate(star));
+    star.addEventListener('keydown',event=>{
+      if (event.key==='ArrowRight') {
+        event.preventDefault();
+        activate(star);
+        pane.querySelector('a').focus();
+      }
+    });
+  }
+  pane.addEventListener('keydown',event=>{
+    if (event.key==='ArrowLeft') {
+      event.preventDefault();
+      active.focus();
+    }
+  });
+  pane.addEventListener('click',event=>{
+    const link=event.target.closest('a');
+    if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      shortcut={from:map.id,to:link.hash};
+    }
+  });
+  activate(nav.querySelector('.star'));
+}
+for (const map of document.querySelectorAll('.map[data-parent]')) addPreviews(map);
+
 function show(initial=false) {
   if (location.hash==='#main') { $('#main').focus(); return; }
   const key=location.hash==='#knowledge' ? 'work' : location.hash.slice(1);
@@ -177,7 +319,13 @@ function show(initial=false) {
   current=next;
   current.hidden=false;
   back.hidden=!next.dataset.parent;
-  back.href='#'+(next.dataset.parent || 'home');
+  if (shortcut?.to===location.hash) {
+    history.replaceState({fromMap:shortcut.from},'');
+  }
+  shortcut=null;
+  const fromMap=history.state?.fromMap;
+  const previous=pages.find(page=>page.id===fromMap && page.classList.contains('map'));
+  back.href='#'+(previous?.id || next.dataset.parent || 'home');
   document.title=next.querySelector('h1,h2').textContent+' · Jun1188';
   scrollTo(0,0);
   if (!initial) {
@@ -194,7 +342,7 @@ function show(initial=false) {
       {transform:'none',filter:'brightness(1)'}],{duration:920,easing:ease});
     star.querySelector('span').animate([{opacity:0},{opacity:1}],{duration:450,delay:320,fill:'backwards'});
   }
-  next.querySelector('svg')?.animate([{opacity:0},{opacity:1}],{duration:680,delay:310,fill:'backwards'});
+  next.querySelector('nav > svg')?.animate([{opacity:0},{opacity:1}],{duration:680,delay:310,fill:'backwards'});
 }
 addEventListener('hashchange',()=>show());
 addEventListener('keydown',e=>{
