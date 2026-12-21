@@ -17,7 +17,7 @@ class Content(unittest.TestCase):
   cls.text=(ROOT/'index.html').read_text();cls.doc=Document();cls.doc.feed(cls.text)
  def test_identity(self):
   hero=self.text.split('<section id="atlas"')[0]
-  self.assertIn('게임 개발자 · 컨텐츠 크리에이터',hero);self.assertNotIn('한국공학대학교',hero)
+  self.assertIn('게임 개발 · AI 도구 · 개발자 커뮤니티',hero);self.assertNotIn('한국공학대학교',hero)
  def test_structure(self):
   self.assertEqual(1,self.doc.h1);self.assertEqual(len(self.doc.ids),len(set(self.doc.ids)))
   for href in self.doc.links:
@@ -42,12 +42,23 @@ class Content(unittest.TestCase):
    'home':['atlas'], 'atlas':['work','lead','about'],
    'work':['games','tools'], 'games':['coredawn','cafe','yutochess','chaos-tank-arena'],
    'tools':['hub','queue'], 'lead':['community','creating'],
-   'about':['record','activity','contact'], 'record':['foundation','network','events']
+   'record':['foundation','network','events']
   }.items():
    section=self.text.split('<section id="'+key+'"')[1].split('</section>')[0]
-   self.assertEqual(re.findall(r'href="#([^"]+)"',section),expected)
+   self.assertEqual(re.findall(r'href="#([^"]+)"',section.split("</nav>")[0]),expected)
   activity=self.text.split('<section id="activity"')[1].split('</section>')[0]
   self.assertNotIn('2024',activity)
+ def test_profile(self):
+  import re
+  section=self.text.split('<section id="about"')[1].split('</section>')[0]
+  controls=re.findall(r'aria-controls="(experience-[a-z]+)"',section)
+  self.assertEqual(len(set(controls)),6)
+  for target in controls:
+   self.assertIn('id="'+target+'"',section)
+  for key in ['record','activity','contact']:
+   self.assertIn('href="#'+key+'"',section)
+  for keyword in ['PlayX4','UniJam','GXG','게임 기획','DevRel','AI Native','한국공학대학교 게임공학과']:
+   self.assertIn(keyword,section)
  def test_recent_public_examples_and_rendering(self):
   import json
   activity=self.text.split('<section id="activity"')[1].split('</section>')[0]

@@ -187,25 +187,6 @@
   club.querySelector('dl').after(count);
   if (groups.length) groups[0].querySelector('button').click();
 
-  const chart=find('totals').querySelector('.chart');
-  if (chart) {
-    const month=node('output');
-    chart.after(month);
-    const bars=[...chart.children];
-    function highlight(item) {
-      month.textContent=item.title;
-      bars.forEach(bar=>bar.classList.toggle('picked',bar===item));
-    }
-    for (const bar of bars) {
-      const button=node('button');
-      button.append(...bar.childNodes);
-      button.setAttribute('aria-label',bar.title);
-      bar.append(button);
-      button.onpointerenter=button.onfocus=button.onclick=()=>highlight(bar);
-    }
-    if (bars.length) highlight(bars[bars.length-1]);
-  }
-
   const contact=find('contact');
   for (const link of contact.querySelectorAll('a')) {
     const url=new URL(link.href);

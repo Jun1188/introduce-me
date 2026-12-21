@@ -9,29 +9,51 @@ let moving;
 let origin;
 
 // Use the same annual totals as the calendar refreshed by GitHub Actions.
+const totals=$('#totals');
 const years = [...document.querySelectorAll('.activity-years > details')];
-for (const year of years) {
-  const line = document.createElement('p');
-  line.textContent = year.querySelector('summary').textContent;
-  $('#totals').append(line);
-}
-if (years.length) {
-  const months = [...years[0].querySelectorAll('.year-months li')];
-  const counts = months.map(row => Number(row.querySelector('strong').textContent.replace(/[^0-9]/g,'')));
-  const peak = Math.max(1,...counts);
-  const chart = document.createElement('ol');
-  chart.className = 'chart';
-  chart.setAttribute('aria-label',years[0].querySelector('summary').textContent.slice(0,5)+' 월별 기여 수');
+const picks=element('div');
+picks.className='year-picks';
+const line=element('p');
+const period=element('small');
+const chart=element('ol');
+chart.className='chart';
+const monthReadout=element('output');
+function selectYear(year) {
+  const summary=year.querySelector('summary').textContent;
+  line.textContent=summary;
+  period.textContent=year.querySelector('.note').textContent;
+  const months=[...year.querySelectorAll('.year-months li')];
+  const counts=months.map(row=>Number(row.querySelector('strong').textContent.replace(/[^0-9]/g,'')));
+  const peak=Math.max(1,...counts);
+  chart.replaceChildren();
+  monthReadout.textContent=months.length?'':'해당 기간에 기록된 기여가 없습니다.';
+  chart.setAttribute('aria-label',summary.slice(0,5)+' 기여가 있는 달');
+  [...picks.children].forEach((b,i)=>b.setAttribute('aria-pressed',years[i]===year));
+  function highlight(item) {
+    monthReadout.textContent=item.title;
+    for (const bar of chart.children) bar.classList.toggle('picked',bar===item);
+  }
   months.forEach((row,index)=>{
-    const item = document.createElement('li');
-    item.title = row.textContent;
+    const item=element('li');
+    item.title=row.textContent;
     item.style.setProperty('--bar',100*counts[index]/peak+'%');
-    const number = document.createElement('strong');
-    number.textContent = counts[index];
-    item.append(number,row.textContent.split(' ')[0]);
+    const button=element('button');
+    button.setAttribute('aria-label',item.title);
+    button.append(element('strong',counts[index]),row.textContent.split(' ')[0]);
+    button.onpointerenter=button.onfocus=button.onclick=()=>highlight(item);
+    item.append(button);
     chart.append(item);
   });
-  $('#totals').append(chart);
+  if (chart.lastChild) highlight(chart.lastChild);
+}
+if (years.length) {
+  for (const year of years) {
+    const button=element('button',year.querySelector('summary').textContent.split(' · ')[0]);
+    button.onclick=()=>selectYear(year);
+    picks.append(button);
+  }
+  totals.append(picks,line,period,chart,monthReadout);
+  selectYear(years[0]);
 }
 
 const canvas = $('canvas');
@@ -169,9 +191,9 @@ $('.skip').onclick=e=>{
 };
 // Each preview reads its targets from the same map as the full navigation.
 const hints = {
-  work:'게임 4 · 도구 2', lead:'IDIOTS · 멘토링', about:'이력 · GitHub',
+  work:'게임 4 · 도구 2', lead:'IDIOTS · 멘토링', about:'경험 · 학력 · GitHub',
   games:'제작한 게임 4편', tools:'개발 도구 2개', record:'2024 — 2026',
-  coredawn:'Unity · 채굴과 새벽 방어', cafe:'게임인재원 AI 해커톤',
+  coredawn:'Unity · 채굴과 새벽 방어', cafe:'AI 해커톤 · 주문 대화 로직',
   yutochess:'Pico2D · 보드 전투와 덱 구성', 'chaos-tank-arena':'OpenGL · 강체 물리와 적 AI',
   hub:'로컬 소스 분석과 디버깅', queue:'여러 PC의 작업 분배와 인계',
   community:'창립 20명 → 회원 약 50명', creating:'C++ · 수학 · AI 활용',
@@ -220,10 +242,21 @@ function artwork(page) {
 function previewFor(page) {
   const block=element('div');
   const title=page.querySelector('h2').textContent;
+  if (page.id==='about') {
+    block.append(element('h3','변준영'),element('p',page.querySelector('.identity p').textContent));
+    for (const [i,button] of topics.entries()) {
+      const link=element('a');
+      link.href='#about/'+panels[i].id.slice('experience-'.length);
+      const text=element('span',button.textContent);
+      text.append(element('small',panels[i].querySelector('h3').textContent));
+      link.append(text);
+      block.append(link);
+    }
+    return block;
+  }
   const items=leaves(page);
   if (items.length>1) {
     block.append(element('h3',title));
-    if (page.id==='about') block.append(element('p',[...page.querySelector('p').childNodes].map(node=>node.textContent).join(' ')));
     for (const item of items) {
       const link=element('a');
       link.href='#'+item.id;
@@ -310,12 +343,91 @@ function addPreviews(map) {
   });
   activate(nav.querySelector('.star'));
 }
+// One dial, two levels of detail. Keep a selected topic open while reading its links.
+const profile=$('#about');
+const dial=profile.querySelector('.dial');
+const topics=[...dial.querySelectorAll('button')];
+const panels=topics.map(button=>document.getElementById(button.getAttribute('aria-controls')));
+let selected=0, expanded=false, dialAngle=0;
+function revealTopic(index,open,remember=false) {
+  if (index<0 || index>=topics.length) return;
+  const delta=(index-selected)*60;
+  dialAngle+=delta>180 ? delta-360 : delta< -180 ? delta+360 : delta;
+  dial.style.setProperty('--angle',dialAngle+'deg');
+  selected=index;
+  expanded=open;
+  if (remember) {
+    const suffix=open ? '/'+panels[index].id.slice('experience-'.length) : '';
+    history.replaceState(history.state,'','#about'+suffix);
+  }
+  for (const [i,button] of topics.entries()) {
+    const active=i===index;
+    button.classList.toggle('selected',active);
+    button.setAttribute('aria-expanded',String(active && open));
+    button.setAttribute('aria-pressed',String(active));
+    panels[i].hidden=!active;
+    panels[i].querySelector('.evidence').hidden=!active || !open;
+  }
+  profile.classList.toggle('expanded',open);
+  const panel=panels[index];
+  if (moving && !profile.hidden) {
+    const target=open ? panel.querySelector('.evidence') : panel;
+    target.animate([{opacity:.35,transform:'translateY(8px)'},{opacity:1,transform:'none'}],
+      {duration:340,easing:ease});
+  }
+}
+for (const [i,button] of topics.entries()) {
+  const panel=panels[i];
+  const more=element('button','관련 경험 펼치기');
+  more.className='unfold';
+  panel.append(more);
+  const toggle=()=>{
+    const open=i!==selected || !expanded;
+    revealTopic(i,open,true);
+    if (open && innerWidth<761 && panel.getBoundingClientRect().bottom>innerHeight) {
+      panel.scrollIntoView({block:'nearest',behavior:moving?'smooth':'instant'});
+    }
+  };
+  button.onclick=toggle;
+  more.onclick=()=>{
+    toggle();
+    panel.querySelector('a').focus({preventScroll:true});
+  };
+  function preview() {
+    if (!expanded && i!==selected && !profile.querySelector('.unfold:focus')) revealTopic(i,false);
+  }
+  button.onpointermove=event=>{if (event.pointerType==='mouse') preview();};
+  button.onfocus=preview;
+  button.onkeydown=event=>{
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const step={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const next=(i+step+topics.length)%topics.length;
+    revealTopic(next,expanded,expanded);
+    topics[next].focus();
+  };
+}
+revealTopic(0,false);
+profile.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#"]');
+  if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    shortcut={from:location.hash.slice(1),to:link.hash};
+  }
+});
+
 for (const map of document.querySelectorAll('.map[data-parent]')) addPreviews(map);
 
 function show(initial=false) {
   if (location.hash==='#main') { $('#main').focus(); return; }
   const key=location.hash==='#knowledge' ? 'work' : location.hash.slice(1);
-  const next=pages.find(p=>p.id===key) || $('#home');
+  const [section,topic]=key.split('/');
+  const next=pages.find(p=>p.id===section) || $('#home');
+  if (next===profile) {
+    const index=panels.findIndex(p=>p.id==='experience-'+topic);
+    revealTopic(index<0 ? selected : index,index>=0);
+  }
+  $('.fast-about').hidden=next===profile;
   const from=origin?.hash===location.hash ? origin : {x:w/2,y:h/2};
   origin=null;
   for (const effect of current.getAnimations({subtree:true})) {
@@ -331,7 +443,8 @@ function show(initial=false) {
   shortcut=null;
   const fromMap=history.state?.fromMap;
   const previous=pages.find(page=>page.id===fromMap && page.classList.contains('map'));
-  back.href='#'+(previous?.id || next.dataset.parent || 'home');
+  const fromProfile=fromMap==='about' || panels.some(p=>fromMap==='about/'+p.id.slice('experience-'.length));
+  back.href='#'+(fromProfile ? fromMap : previous?.id || next.dataset.parent || 'home');
   document.title=next.querySelector('h1,h2').textContent+' · Jun1188';
   scrollTo(0,0);
   if (!initial) {
@@ -352,6 +465,10 @@ function show(initial=false) {
 }
 addEventListener('hashchange',()=>show());
 addEventListener('keydown',e=>{
-  if (e.key==='Escape' && !back.hidden) back.click();
+  if (e.key!=='Escape' || back.hidden) return;
+  if (current===profile && expanded) {
+    revealTopic(selected,false,true);
+    topics[selected].focus();
+  } else back.click();
 });
 show(true);
