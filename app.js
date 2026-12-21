@@ -114,7 +114,7 @@ function draw(now) {
     ctx.lineTo(b.x,b.y);
     ctx.stroke();
   }
-  if (moving && !document.hidden && current.id!=='about') frame=requestAnimationFrame(draw);
+  if (moving && !document.hidden) frame=requestAnimationFrame(draw);
 }
 function setMotion(enabled) {
   moving=enabled;
@@ -135,17 +135,17 @@ reduced.onchange=()=>setMotion(!reduced.matches);
 addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>draw(performance.now()));
 addEventListener('pointerdown',e=>{
-  if (e.target.closest('nav') && !e.target.closest('a')) {
+  if (e.target.closest('nav,.profile') && !e.target.closest('a')) {
     drag=e.pointerId;
     trail.length=0;
   }
 });
 for (const type of ['pointerup','pointercancel','blur']) addEventListener(type,()=>{drag=null;});
 addEventListener('pointermove',e=>{
-  if (!moving || !current.classList.contains('map')) return;
+  if (!moving || !(current.matches('.map,.profile'))) return;
   const time=performance.now(), x=e.clientX, y=e.clientY;
   const held=drag===e.pointerId;
-  const field=current.querySelector('nav');
+  const field=current.querySelector('nav') || current;
   field.style.setProperty('--dx',(x/w-.5)*24+'px');
   field.style.setProperty('--dy',(y/h-.5)*20+'px');
   if (held) {
@@ -178,10 +178,10 @@ function flash(point) {
   waves.push({...point,big:true,start:performance.now()});
 }
 document.addEventListener('click',e=>{
-  const star=e.target.closest('.star');
+  const star=e.target.closest('.star,.north,.resume h3 a');
   if (!star || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.defaultPrevented || !moving) return;
   if (!star.hash || star.hash===location.hash || star.target==='_blank') return;
-  const rect=star.getBoundingClientRect();
+  const rect=(star.querySelector('.beacon') || star).getBoundingClientRect();
   origin={hash:star.hash,x:rect.left+rect.width/2,y:rect.top+rect.height/2};
   flash(origin);
 });
@@ -341,6 +341,47 @@ function addPreviews(map) {
   activate(nav.querySelector('.star'));
 }
 const profile=$('#about');
+const routes=profile.querySelector('.routes');
+const beacons=[...profile.querySelectorAll('.beacon')];
+// Connect actual label positions after wrapping, disclosure changes and font loading.
+function traceProfile() {
+  if (profile.hidden) return;
+  const base=profile.getBoundingClientRect();
+  const points=beacons.map(mark=>{
+    const box=mark.getBoundingClientRect();
+    return [box.left-base.left+box.width/2,box.top-base.top+box.height/2];
+  });
+  const [sun,first,second,third,last]=points;
+  const mobile=matchMedia('(max-width:820px)').matches;
+  const bend=([x,y],offset,dy)=>[x+offset,y+dy];
+  const elbow=mobile ? bend(sun,13,76) : [first[0]-68,sun[1]-40];
+  const joint=mobile ? bend(second,-12,-60) : [second[0]-64,second[1]-76];
+  const lines=[
+    [sun,elbow,first],
+    [first,joint,second],
+    [second,bend(third,mobile?10:-26,-42),third],
+    [third,last]
+  ];
+  if (!mobile) lines.push([sun,[elbow[0]-25,sun[1]+64],joint,elbow]);
+  routes.innerHTML=lines.map((line,i)=>
+    '<polyline data-path="'+i+'" points="'+line.join(' ')+'"/>'+
+    line.slice(1,-1).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2.4"/>').join('')
+  ).join('');
+}
+const routeObserver=new ResizeObserver(traceProfile);
+routeObserver.observe(profile);
+for (const mark of beacons) {
+  const item=mark.closest('article,details,.identity');
+  routeObserver.observe(item);
+  const light=()=>profile.dataset.lit=beacons.indexOf(mark);
+  const dim=()=>delete profile.dataset.lit;
+  item.addEventListener('pointerenter',light);
+  item.addEventListener('pointerleave',dim);
+  item.addEventListener('focusin',light);
+  item.addEventListener('focusout',dim);
+}
+document.fonts.ready.then(traceProfile);
+
 profile.addEventListener('click',event=>{
   const link=event.target.closest('a[href^="#"]');
   if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
@@ -355,7 +396,7 @@ function show(initial=false) {
   const key=location.hash==='#knowledge' ? 'work' : location.hash.slice(1);
   const section=key.split('/')[0];
   const next=pages.find(p=>p.id===section) || profile;
-  $('.browse-stars').hidden=next!==profile;
+
   $('.fast-about').hidden=next===profile;
   const from=origin?.hash===location.hash ? origin : {x:w/2,y:h/2};
   origin=null;
@@ -365,6 +406,7 @@ function show(initial=false) {
   current.hidden=true;
   current=next;
   current.hidden=false;
+  if (next===profile) traceProfile();
   draw(performance.now());
   back.hidden=!next.dataset.parent;
   if (shortcut?.to===location.hash) {
@@ -373,7 +415,7 @@ function show(initial=false) {
   shortcut=null;
   const fromMap=history.state?.fromMap;
   const previous=pages.find(page=>page.id===fromMap && page.classList.contains('map'));
-  back.href='#'+(fromMap==='about' ? 'about' : previous?.id || next.dataset.parent || 'home');
+  back.href='#'+(fromMap==='about' ? 'about' : previous?.id || next.dataset.parent || 'about');
   document.title=next===profile ? '변준영 · 게임 클라이언트 개발' : next.querySelector('h1,h2').textContent+' · Jun1188';
   scrollTo(0,0);
   if (!initial) {
