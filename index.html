@@ -7,9 +7,9 @@
 <title>변준영 · 게임 클라이언트 개발</title>
 <meta name="description" content="변준영의 게임 개발과 기획, AI 도구, 개발자 커뮤니티와 행사 운영 기록">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=sky-05">
-<script defer src="scenes.js?v=sky-05"></script>
-<script defer src="app.js?v=sky-05"></script>
+<link rel="stylesheet" href="style.css?v=sky-06">
+<script defer src="scenes.js?v=sky-06"></script>
+<script defer src="app.js?v=sky-06"></script>
 <style>@media (scripting: enabled){#main:not([hidden]){animation:wait-for-sky 1.5s step-end}@keyframes wait-for-sky{from{visibility:hidden}to{visibility:visible}}}</style>
 <noscript><style>
 #motion,canvas{display:none}
@@ -28,14 +28,19 @@ main .map[hidden] nav{margin:auto}
 <button id="motion" type="button">모션 끄기</button></header>
 <div class="journey" role="main" hidden tabindex="-1">
   <nav class="sky-wheel" aria-label="별자리" data-layout="start">
-    <svg aria-hidden="true" viewBox="0 0 100 100">
-      <circle cx="28" cy="46" r="20"/>
-      <circle cx="28" cy="46" r="34" stroke-dasharray=".35 1.25"/>
-      <circle cx="28" cy="46" r="50"/>
-      <circle cx="28" cy="46" r="62" stroke-dasharray="22 1"/>
-      <path class="orbit-path" pathLength="100"/>
-    </svg>
-    <button class="focus-star" type="button"><i></i></button>
+    <div class="orbit-plane">
+      <svg aria-hidden="true" viewBox="0 0 100 100">
+        <g class="orbit-rings">
+          <circle r="19" stroke-dasharray="20 1 7 1"/>
+          <circle r="36" stroke-dasharray=".35 1.25"/>
+          <circle r="56"/>
+          <circle class="orbit-track" r="64"/>
+          <circle r="73" stroke-dasharray="42 1"/>
+        </g>
+        <path class="orbit-path" pathLength="100"/>
+      </svg>
+      <button class="focus-star" type="button"><i></i></button>
+    </div>
   </nav>
   <div class="reading-light" aria-live="polite"></div>
   <div class="orbit-demo scene detail" tabindex="-1" hidden></div>
@@ -97,8 +102,8 @@ main .map[hidden] nav{margin:auto}
       <summary>
         <i class="beacon" aria-hidden="true"></i>
         <span class="sequence" aria-hidden="true">03</span>
-        <strong>개발자 커뮤니티와 행사 운영</strong>
-        <span class="abstract">IDIOTS를 약 20명과 창립해 회원 약 50명 규모로 운영하고, 현업 개발자를 섭외해 ID_con을 주관했습니다.</span>
+        <strong>개발자 커뮤니티와 행사 운영 · DevRel</strong>
+        <span class="abstract">게임 개발 동아리 IDIOTS를 세워 학생들이 제작 팀을 꾸릴 수 있도록 스터디를 운영하고, 현업 개발자에게 제작 경험을 듣는 컨퍼런스 ID_con을 열었습니다.</span>
         <span class="action">펼치기</span>
       </summary>
       <div class="evidence">
@@ -172,7 +177,7 @@ main .map[hidden] nav{margin:auto}
 </div></section>
 <section id="cafe" class="detail" data-parent="games" hidden>
 <img loading="lazy" src="assets/cafe-mainmenu.png" alt="모두의 카페 시작 화면" width="1344" height="756"><div><small>2026.11.05–06 · AI 해커톤</small><h2>모두의 카페</h2><strong class="role">주문에 맞춰 손님 질문에 답하는 카페 게임</strong>
-<p>게임인재원 AI 해커톤에서 김다니엘·김선웅·하준호와 이틀 동안 제작했습니다. 음료의 속성을 묻는 질문에는 주문 내용에 근거해 답하도록 대화 로직을 수정했습니다.</p><p><b>버전 관리</b> 기능별 브랜치에서 작업하고 dev에서 프로토타입을 합치는 방식으로 안정 버전인 main을 분리했습니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam">GitHub 소스 ↗</a> 
+<p>게임인재원 AI 해커톤에서 김다니엘·김선웅·하준호와 이틀 동안 제작했습니다. “이 커피 달아요?”에 커피가 들어 있다고 답하는 오류가 있었습니다. 재료명보다 단맛을 묻는 표현을 먼저 확인하고, 주문한 음료의 당도에 맞춰 답하도록 바꿨습니다.</p><p><b>버전 관리</b> 기능별 브랜치에서 작업하고 dev에서 프로토타입을 합치는 방식으로 안정 버전인 main을 분리했습니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam">GitHub 소스 ↗</a> 
 </div></section>
 <section id="yutochess" class="detail" data-parent="games" hidden>
 <img loading="lazy" src="assets/yutochess-combat.png" alt="윷토체스 말과 도깨비 유닛" width="1344" height="756"><div><small>PYTHON · PICO2D · HTML</small><h2>윷토체스</h2><strong class="role">윷놀이와 덱 전투를 연결한 2D 보드게임</strong>

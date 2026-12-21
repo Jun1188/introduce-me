@@ -24,6 +24,26 @@ with sync_playwright() as p:
         def check_stage(count):
             expect(wheel.locator('a[href]')).to_have_count(count)
             expect(copy.locator('p')).to_have_count(1)
+            if count > 1:
+                # Compare rendered centers and the complete bright arc, not only its endpoints.
+                error = wheel.evaluate('''wheel => {
+                    const center = node => {
+                        const box = node.getBoundingClientRect();
+                        return [box.left + box.width / 2, box.top + box.height / 2];
+                    };
+                    const [x, y] = center(wheel.querySelector('.focus-star'));
+                    const arc = wheel.querySelector('.orbit-path');
+                    const track = wheel.querySelector('.orbit-track');
+                    const radius = track.getBoundingClientRect().width / 2;
+                    const points = [...wheel.querySelectorAll('a[href]')].map(center);
+                    for (let i = 0; i <= 32; i++) {
+                        const p = arc.getPointAtLength(arc.getTotalLength() * i / 32);
+                        const screen = p.matrixTransform(arc.getScreenCTM());
+                        points.push([screen.x, screen.y]);
+                    }
+                    return Math.max(...points.map(([a,b]) => Math.abs(Math.hypot(a-x,b-y) - radius)));
+                }''')
+                assert error < 1, (width, page.url, error)
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
             assert page.locator('.reading-light:not(.fading-copy) :is(a,button):visible').count() <= 3
         def enter(key,count):
@@ -40,7 +60,13 @@ with sync_playwright() as p:
         enter('atlas',3)
         page.screenshot(path=str(OUT / f'atlas-{width}.png'),full_page=True)
         wheel.locator('a[href="#lead"]').focus()
-        expect(copy.locator('h1')).to_have_text('커뮤니티')
+        expect(copy.locator('h1')).to_have_text('개발자 교류')
+        expect(copy).to_contain_text('IDIOTS')
+        enter('lead',3)
+        expect(copy).to_contain_text('게임 개발 동아리')
+        expect(copy).to_contain_text('50명')
+        page.keyboard.press('Escape')
+        expect(wheel.locator('a[href="#work"]')).to_be_visible()
         enter('work',3)
         enter('chaos-tank-arena',0)
         expect(copy).to_contain_text('120Hz')
@@ -60,6 +86,14 @@ with sync_playwright() as p:
         expect(copy.locator('h1')).to_have_text('변준영')
         enter('atlas',3)
         enter('ai',3)
+        enter('cafe',0)
+        expect(copy).to_contain_text('달아요')
+        copy.get_by_text('수정 전후 비교').click()
+        expect(page.locator('.orbit-demo output')).to_contain_text('커피가 들어가요')
+        page.locator('.orbit-demo .choices button').last.click()
+        expect(page.locator('.orbit-demo output')).to_contain_text('살짝 달아요')
+        page.keyboard.press('Escape')
+        page.keyboard.press('Escape')
         enter('hub',0)
         copy.get_by_text('시연 보기').click()
         page.locator('.orbit-demo .choices button').last.click()
