@@ -36,6 +36,20 @@
       render(view,index);
       note.textContent=steps[index][1];
     }
+    if (steps.length>3) {
+      const range=node('input');
+      Object.assign(range,{type:'range',min:0,max:steps.length-1,value:0});
+      range.setAttribute('aria-label',title);
+      range.oninput=()=>{
+        const i=Number(range.value);
+        range.setAttribute('aria-valuetext',steps[i][0]);
+        render(view,i);
+        note.textContent=steps[i].join(' · ');
+      };
+      controls.append(range);
+      range.oninput();
+      return;
+    }
     steps.forEach(([name],i)=>{
       const button=node('button',name);
       button.type='button';

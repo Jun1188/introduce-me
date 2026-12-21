@@ -1,59 +1,19 @@
 ﻿const $ = selector => document.querySelector(selector);
 const motion = $('#motion');
 const back = $('#back');
-const pages = [...document.querySelectorAll('main > section')];
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const ease = 'cubic-bezier(.18,.76,.22,1)';
-let current = $('#about');
+const current=$('.journey');
 let moving;
-let origin;
+
 
 // Use the same annual totals as the calendar refreshed by GitHub Actions.
-const totals=$('#totals');
-const years = [...document.querySelectorAll('.activity-years > details')];
-const picks=element('div');
-picks.className='year-picks';
-const line=element('p');
-const period=element('small');
-const chart=element('ol');
-chart.className='chart';
-const monthReadout=element('output');
-function selectYear(year) {
-  const summary=year.querySelector('summary').textContent;
-  line.textContent=summary;
-  period.textContent=year.querySelector('.note').textContent;
-  const months=[...year.querySelectorAll('.year-months li')];
-  const counts=months.map(row=>Number(row.querySelector('strong').textContent.replace(/[^0-9]/g,'')));
-  const peak=Math.max(1,...counts);
-  chart.replaceChildren();
-  monthReadout.textContent=months.length?'':'해당 기간에 기록된 기여가 없습니다.';
-  chart.setAttribute('aria-label',summary.slice(0,5)+' 기여가 있는 달');
-  [...picks.children].forEach((b,i)=>b.setAttribute('aria-pressed',years[i]===year));
-  function highlight(item) {
-    monthReadout.textContent=item.title;
-    for (const bar of chart.children) bar.classList.toggle('picked',bar===item);
-  }
-  months.forEach((row,index)=>{
-    const item=element('li');
-    item.title=row.textContent;
-    item.style.setProperty('--bar',100*counts[index]/peak+'%');
-    const button=element('button');
-    button.setAttribute('aria-label',item.title);
-    button.append(element('strong',counts[index]),row.textContent.split(' ')[0]);
-    button.onpointerenter=button.onfocus=button.onclick=()=>highlight(item);
-    item.append(button);
-    chart.append(item);
-  });
-  if (chart.lastChild) highlight(chart.lastChild);
-}
-if (years.length) {
-  for (const year of years) {
-    const button=element('button',year.querySelector('summary').textContent.split(' · ')[0]);
-    button.onclick=()=>selectYear(year);
-    picks.append(button);
-  }
-  totals.append(picks,line,period,chart,monthReadout);
-  selectYear(years[0]);
+const years=[...document.querySelectorAll('.activity-years > details')];
+function element(tag,text='') {
+  const node=document.createElement(tag);
+  node.textContent=text;
+  return node;
 }
 
 const canvas = $('canvas');
@@ -142,7 +102,7 @@ addEventListener('pointerdown',e=>{
 });
 for (const type of ['pointerup','pointercancel','blur']) addEventListener(type,()=>{drag=null;});
 addEventListener('pointermove',e=>{
-  if (!moving || !(current.matches('.map,.profile'))) return;
+  if (!moving || current.hidden) return;
   const time=performance.now(), x=e.clientX, y=e.clientY;
   const held=drag===e.pointerId;
   const field=current.querySelector('nav') || current;
@@ -177,326 +137,225 @@ function flash(point) {
     {duration:1100,easing:ease}).onfinish=()=>fx.remove();
   waves.push({...point,big:true,start:performance.now()});
 }
-document.addEventListener('click',e=>{
-  const star=e.target.closest('.star,.north');
-  if (!star || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.defaultPrevented || !moving) return;
-  if (!star.hash || star.hash===location.hash || star.target==='_blank') return;
-  const rect=(star.querySelector('.beacon') || star).getBoundingClientRect();
-  origin={hash:star.hash,x:rect.left+rect.width/2,y:rect.top+rect.height/2};
-  flash(origin);
-});
-$('.skip').onclick=e=>{
-  e.preventDefault();
-  $('#main').focus();
+// A single orbit stays on screen. Only its focus, nearby stars and caption change.
+const orbit=$('.sky-wheel');
+const caption=$('.reading-light');
+const demo=$('.orbit-demo');
+const tree={
+  about:['변준영','게임 클라이언트 개발 · 한국공학대학교 게임공학과','atlas'],
+  atlas:['경험','게임 개발부터 커뮤니티 운영까지.','work','ai','lead'],
+  work:['게임 개발','C++로 충돌과 조준을 구현하고 Unity 프로젝트를 이끌었습니다.','chaos-tank-arena','coredawn','yutochess'],
+  ai:['AI 활용','게임 속 대화와 개발 도구에 AI를 적용했습니다.','cafe','hub','queue'],
+  lead:['커뮤니티','약 20명과 IDIOTS를 창립하고 현업 개발자를 초청해 ID_con을 열었습니다.','community','events','creating'],
+  'chaos-tank-arena':['Chaos Tank Arena','C++ · OpenGL  /  120Hz 물리와 15축 충돌 판정, 역투영 조준을 구현했습니다.'],
+  coredawn:['CoreDawn','Unity · C#  /  채굴과 전투를 구현하고 두 달간 팀을 이끌어 Unicon에서 시연했습니다.'],
+  yutochess:['윷토체스','Python · Pico2D  /  윷으로 움직인 뒤 세 장 중 한 스킬을 고르는 전투와 덱 편집을 설계했습니다.'],
+  cafe:['모두의 카페','게임인재원 AI 해커톤에서 손님의 질문에 주문과 음료 속성을 근거로 답하도록 대화 로직을 고쳤습니다.'],
+  hub:['AI Hub Lite','선택한 소스와 오류 덤프를 분석하고 AI 작업의 대기·완료 상태를 구분하는 Windows 도구입니다.'],
+  queue:['Queue Core','여러 PC에서 같은 일을 가져가지 않도록 Python으로 작업 점유와 인계 기록을 관리합니다.'],
+  community:['IDIOTS','창립자·회장으로 회원 약 50명의 동아리를 운영하고 UNIDEV 합류와 네오플·NC 탐방을 주선했습니다.','foundation','network'],
+  events:['행사 운영','ID_con 연사를 직접 섭외했습니다. UniJam·PlayX4 스태프와 GXG 인솔·안내도 맡았습니다.'],
+  creating:['멘토링','C++와 수학 멘토로 활동하며 AI 개발 도구와 코드 리뷰 교육 자료를 만들었습니다.'],
+  foundation:['2024 · 창립','스터디에서 만난 동료가 제작 팀을 꾸릴 수 있도록 게임 개발 동아리를 설립했습니다.'],
+  network:['2025 · UNIDEV','학교 대표자와 행사팀 임원으로 UniJam과 Unicon을 함께 기획했습니다.'],
+  record:['활동 이력','동아리 창립에서 대학 연합과 행사 운영까지.','foundation','network','events'],
+  activity:['GitHub 개발 기록','공개 프로필 기여 수 · 커밋, PR, 이슈 등'],
+  contact:['링크','소스와 활동 아카이브를 확인할 수 있습니다.']
 };
-// Each preview reads its targets from the same map as the full navigation.
-const hints = {
-  work:'게임 4 · 도구 2', lead:'IDIOTS · 멘토링', about:'경험 · 학력 · GitHub',
-  games:'제작한 게임 4편', tools:'개발 도구 2개', record:'2024 — 2026',
-  coredawn:'Unity · 채굴과 새벽 방어', cafe:'AI 해커톤 · 주문 대화 로직',
-  yutochess:'Pico2D · 보드 전투와 덱 구성', 'chaos-tank-arena':'OpenGL · 강체 물리와 적 AI',
-  hub:'로컬 소스 분석과 디버깅', queue:'여러 PC의 작업 분배와 인계',
-  community:'창립 20명 → 회원 약 50명', creating:'C++ · 수학 · AI 활용',
-  foundation:'2024 · IDIOTS', network:'2025 · UNIDEV', events:'2026 · ID_con과 Unicon',
-  contact:'GitHub · 동아리 · 공개 소스'
+const source={
+  'chaos-tank-arena':'Chaos_Tank_Arena_OpenGL/commit/d75890aef',
+  coredawn:'CoreDawn',yutochess:'2DGP26_TermProj-Yutochess/commit/6d5df6f47',
+  cafe:'ai-hack-gameJam/commit/96c373f4e',hub:'ai-hub-public',queue:'shared-context-public'
 };
-const icons = {
-  work:'M4 6h16v12H4z M10 9l-3 3 3 3 M14 9l3 3-3 3',
-  lead:'M12 3l8 14H4z M12 2v3 M3 17h2 M19 17h2 M12 8v5 M9 13h6',
-  about:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 20c0-9 16-9 16 0',
-  games:'M7 6h10Q21 6 22 17Q22 21 16 16H8Q2 21 2 17Q3 6 7 6Z M6 11h4 M8 9v4 M15 12h.2 M18 10h.2',
-  tools:'M6 6h12v12H6z M10 10h4v4h-4z M9 3v3 M15 3v3 M9 18v3 M15 18v3 M3 9h3 M3 15h3 M18 9h3 M18 15h3',
-  activity:'M4 20V12 M10 20V7 M16 20V14 M22 20V3',
-  contact:'M9 15l6-6 M7 10l-2 2a5 5 0 0 0 7 7l2-2 M17 14l2-2a5 5 0 0 0-7-7l-2 2',
-  record:'M4 12a8 8 0 1 1 8 8 M12 7v5l4 2 M2 8l2 4 4-2',
-  creating:'M2 5q5-2 10 1 5-3 10-1v13q-5-2-10 1-5-3-10-1z M12 6v13',
-  community:'M2 19q0-8 7-8t7 8 M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M16 4q6 3 0 6 M17 12q5 1 5 7'
-};
-const targetOf = link => document.getElementById(link.hash.slice(1));
-function leaves(page) {
-  if (page.classList.contains('detail')) return [page];
-  return [...page.querySelectorAll('.star')].flatMap(link=>leaves(targetOf(link)));
+const parent={activity:'contact',record:'activity',contact:'about'};
+for(const [id,row] of Object.entries(tree)) {
+  for(const child of row.slice(2)) parent[child]??=id;
 }
-function element(tag,text) {
-  const node=document.createElement(tag);
-  node.textContent=text || '';
-  return node;
+const hubPoint=$('.focus-star');
+const positions={1:[[50,50]],2:[[67,20],[65,78]],3:[[49,13],[78,44],[61,83]]};
+let key, cards=[], chosen, expandedDemo, revision=0;
+const figures=new Map([...document.querySelectorAll('main section.scene')].map(page=>[page.id,page.querySelector('figure')]));
+function putLink(text,url) {
+  const a=element('a',text);
+  a.href=url;
+  caption.append(a);
 }
-function artwork(page) {
-  const source=page.querySelector(':scope > img, :scope > figure > img');
-  if (source) {
-    const img=element('img');
-    img.src=source.src;
-    img.alt='';
-    return img;
-  }
-  const mark=element('b');
-  mark.setAttribute('aria-hidden','true');
-  if (icons[page.id]) {
-    mark.innerHTML='<svg viewBox="0 0 24 24"><path d="'+icons[page.id]+'"/></svg>';
-  } else {
-    mark.textContent=hints[page.id]?.slice(2,4);
-  }
-  return mark;
-}
-function previewFor(page) {
-  const block=element('div');
-  const title=page.querySelector('h2').textContent;
-  if (page.id==='about') {
-    block.append(element('h3','변준영'),element('p','게임 클라이언트 개발 · 한국공학대학교 게임공학과'));
-    for (const [name,key] of [['대표 프로젝트와 담당 업무','about'],['활동 이력','record'],['GitHub 개발 기록','activity']]) {
-      const link=element('a',name);
-      link.href='#'+key;
-      block.append(link);
-    }
-    return block;
-  }
-  const items=leaves(page);
-  if (items.length>1) {
-    block.append(element('h3',title));
-    for (const item of items) {
-      const link=element('a');
-      link.href='#'+item.id;
-      const text=element('span',item.querySelector('h2').textContent);
-      text.append(element('small',hints[item.id] || (item.id==='activity' ? $('#totals p')?.textContent : '')));
-      link.append(artwork(item),text);
-      block.append(link);
-    }
-  } else {
-    const photo=page.querySelector(':scope > img, :scope > figure > img');
-    if (photo) block.append(artwork(page));
-    const summary=page.id==='activity' ? $('#totals p')?.textContent :
-      page.querySelector('.role, p')?.textContent || hints[page.id];
-    block.append(element('h3',title),element('p',summary));
-    const more=element('a','자세히 보기');
-    more.href='#'+page.id;
-    block.append(more);
-  }
-  return block;
-}
-
-let shortcut;
-function addPreviews(map) {
-  const nav=map.querySelector('nav');
-  const pane=element('aside');
-  pane.className='peek';
-  pane.id='peek-'+map.id;
-  pane.setAttribute('aria-label','미리보기와 바로가기');
-  map.append(pane);
-  map.classList.add('explore');
-  let active, timer;
-  function activate(star) {
-    clearTimeout(timer);
-    if (active===star) return;
-    active?.classList.remove('lit');
-    active=star;
-    map.style.setProperty('--trace',getComputedStyle(star).getPropertyValue('--tone'));
-    map.dataset.preview=star.hash.slice(1);
-    active.classList.add('lit');
-    const block=previewFor(targetOf(star));
-    pane.replaceChildren(block);
-    if (moving && !map.hidden) {
-      block.animate([{opacity:.15,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
-        {duration:300,easing:ease});
-    }
-  }
-  for (const star of nav.querySelectorAll('.star')) {
-    const page=targetOf(star);
-    const badge=element('em');
-    badge.className='badge';
-    badge.append(artwork(page));
-    star.append(badge);
-    if (page.classList.contains('map')) star.querySelector('span').append(element('small',hints[page.id]));
-    star.setAttribute('aria-controls',pane.id);
-    star.setAttribute('aria-keyshortcuts','ArrowRight');
-    star.setAttribute('aria-description','오른쪽 방향키로 미리보기의 바로가기에 진입합니다.');
-    // Entering under a stationary cursor during the opening animation is not a selection.
-    star.addEventListener('pointermove',event=>{
-      if (event.pointerType==='touch' || pane.contains(document.activeElement)) return;
-      clearTimeout(timer);
-      timer=setTimeout(()=>{ if (!map.hidden) activate(star); },120);
-    });
-    star.addEventListener('pointerleave',()=>clearTimeout(timer));
-    star.addEventListener('focus',()=>activate(star));
-    star.addEventListener('keydown',event=>{
-      if (event.key==='ArrowRight') {
-        event.preventDefault();
-        activate(star);
-        pane.querySelector('a').focus();
+function describe(id) {
+  if(chosen===id) return;
+  chosen=id;
+  const [name,summary]=tree[id];
+  for(const card of cards) card.classList.toggle('chosen',card.dataset.key===id);
+  const title=element('h1',name);
+  const copy=element('p',summary);
+  caption.replaceChildren(title,copy);
+  if (key==='about') {
+    caption.append(element('small','별을 눌러 시작'));
+  } else if (cards.length && id!==key) {
+    caption.append(element('small',tree[key][0]+'  ·  '+(tree[key].indexOf(id)-1)+' / '+cards.length));
+  } else if(!cards.length) {
+    if(source[id]) putLink('구현 코드 ↗','https://github.com/Jun1188/'+source[id]);
+    if(id==='chaos-tank-arena') putLink('기술 문서','projects/chaos-tank-arena.html');
+    if(id==='activity') {
+      putLink('활동 이력','#record');
+      let index=0;
+      const switchYear=element('button');
+      function changeYear(){
+        const year=years[index];
+        copy.textContent=year.querySelector('summary').textContent+' · '+year.querySelector('.note').textContent;
+        index=(index+1)%years.length;
+        switchYear.textContent=years[index].querySelector('summary').textContent.slice(0,5)+' 보기';
       }
-    });
+      if(years.length) changeYear();
+      if(years.length>1) {
+        switchYear.onclick=changeYear;
+        caption.append(switchYear);
+      }
+      putLink('GitHub ↗','https://github.com/Jun1188');
+    }
+    if(id==='contact') {
+      putLink('GitHub ↗','https://github.com/Jun1188');
+      putLink('IDIOTS ↗','https://jun1188.github.io/idiots/');
+      putLink('GitHub 기여','#activity');
+    }
+    if(id==='events'||id==='network'||id==='foundation') putLink('동아리 기록 ↗','https://jun1188.github.io/idiots/');
   }
-  pane.addEventListener('keydown',event=>{
-    if (event.key==='ArrowLeft') {
-      event.preventDefault();
-      active.focus();
-    }
-  });
-  pane.addEventListener('click',event=>{
-    const link=event.target.closest('a');
-    if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-      shortcut={from:map.id,to:link.hash};
-    }
-  });
-  activate(nav.querySelector('.star'));
+  if (moving) caption.animate([{opacity:.15,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:320,easing:ease});
 }
-const profile=$('#about');
-const routes=profile.querySelector('.routes');
-const beacons=[...profile.querySelectorAll('.beacon')];
-// Connect actual label positions after wrapping, disclosure changes and font loading.
-function traceProfile() {
-  if (profile.hidden) return;
-  const base=profile.getBoundingClientRect();
-  const points=beacons.map(mark=>{
-    const box=mark.getBoundingClientRect();
-    return [box.left-base.left+box.width/2,box.top-base.top+box.height/2];
-  });
-  const [sun,first,second,third]=points;
-  const mobile=matchMedia('(max-width:820px)').matches;
-  const bend=([x,y],offset,dy)=>[x+offset,y+dy];
-  const elbow=mobile ? bend(sun,13,76) : [first[0]-68,sun[1]-40];
-  const joint=mobile ? bend(second,-12,-60) : [first[0]-40,second[1]-76];
-  const lines=[
-    [sun,elbow,first],
-    [first,joint,second],
-    [second,bend(third,mobile?10:-26,-42),third]
-  ];
-  if (!mobile) lines.push([sun,[elbow[0]-25,sun[1]+64],elbow]);
-  const svgNS='http://www.w3.org/2000/svg';
-  lines.forEach((line,i)=>{
-    let path=routes.children[i];
-    if (!path) {
-      path=document.createElementNS(svgNS,'polyline');
-      path.setAttribute('pathLength','100');
-      path.dataset.path=i;
-      routes.append(path);
-    }
-    path.setAttribute('points',line.join(' '));
-  });
-  while (routes.children.length>lines.length) routes.lastChild.remove();
+function point(node) {
+  const rect=node.getBoundingClientRect();
+  return {x:rect.left+rect.width/2,y:rect.top+rect.height/2};
 }
-// Keep all three summaries readable. Opening one makes its successor available.
-const steps=[...profile.querySelectorAll('.milestone')];
-let unlocked=0;
-function syncSteps() {
-  steps.forEach((step,i)=>{
-    const summary=step.querySelector('summary');
-    const locked=i>unlocked;
-    summary.setAttribute('aria-disabled',String(locked));
-    summary.tabIndex=locked ? -1 : 0;
-    step.classList.toggle('waiting',locked);
-    step.classList.toggle('ready',i===unlocked && !step.open);
-    step.querySelector('.action').textContent=step.open ? '접기' :
-      locked ? '0'+i+' 열람 후' : '펼치기';
-  });
-  profile.dataset.stage=unlocked;
+function renderOrbit(initial=false) {
+  if(location.hash==='#main' && key) return;
+  const hash=location.hash.slice(1).split('/')[0];
+  const next=Object.hasOwn(tree,hash)?hash:(['games','knowledge'].includes(hash)?'work':hash==='tools'?'ai':'about');
+  const previous=key;
+  const incoming=cards.find(b=>b.dataset.key===next);
+  const start=point(incoming||hubPoint);
+  const startSize=(incoming||hubPoint).getBoundingClientRect().width;
+  const tick=++revision;
+  const returning=tree[next].slice(2).includes(previous);
+  const oldCenter=point(hubPoint);
+  if (!initial && moving && !caption.hidden) {
+    const ghost=caption.cloneNode(true);
+    ghost.classList.add('fading-copy');
+    ghost.inert=true;
+    ghost.setAttribute('aria-hidden','true');
+    ghost.style.cssText='position:absolute;pointer-events:none;left:'+caption.offsetLeft+'px;top:'+caption.offsetTop+'px;width:'+caption.offsetWidth+'px';
+    current.append(ghost);
+    ghost.animate([{opacity:1},{opacity:0,transform:'translateY(-8px)'}],{duration:180,easing:ease}).finished.then(()=>ghost.remove(),()=>ghost.remove());
+  }
+  if(incoming && moving && !initial) flash(start);
+  for(const card of cards) {
+    if(!moving || card===incoming) card.remove();
+    else {
+      card.inert=true;
+      card.removeAttribute('href');
+      card.animate([{opacity:1},{opacity:0,scale:.75}],{duration:230,easing:ease,fill:'forwards'}).finished.then(()=>card.remove(),()=>card.remove());
+    }
+  }
+  cards=[];
+  key=next;
+  chosen=null;
+  expandedDemo=false;
+  demo.replaceChildren();
+  demo.hidden=true;
+  const branches=tree[key].slice(2);
+  const entry=key==='about';
+  document.body.dataset.view=entry?'arrival':branches.length?'selection':'detail';
+  orbit.dataset.layout=entry?'start':branches.length?'branch':'end';
+  back.hidden=entry;
+  if(previous && tree[previous].slice(2).includes(key)) parent[key]=previous;
+  back.href='#'+(parent[key]||'about');
+  $('.fast-about').hidden=entry||key==='contact';
+  const label=tree[key][0];
+  const oldPhoto=hubPoint.querySelector('img');
+  if(oldPhoto) oldPhoto.remove();
+  const photo=figures.get(key)?.querySelector('img');
+  if(photo) {
+    const img=photo.cloneNode();
+    img.loading='eager';
+    img.alt='';
+    hubPoint.append(img);
+    if(moving) img.animate([{opacity:0,scale:.72},{opacity:1,scale:1}],{duration:560,delay:120,fill:'backwards',easing:ease});
+  }
+  document.title=label+' · Jun1188';
+  hubPoint.disabled=entry;
+  hubPoint.setAttribute('aria-label','이전 단계로 돌아가기');
+  hubPoint.onclick=()=>back.click();
+  for(const animation of hubPoint.getAnimations()) animation.cancel();
+  const end=point(hubPoint);
+  if(moving&&!initial) {
+    hubPoint.animate([
+      {transform:'translate('+(start.x-end.x)+'px,'+(start.y-end.y)+'px) scale('+(startSize/hubPoint.offsetWidth)+')'},
+      {transform:'none'}
+    ],{duration:700,easing:ease});
+  }
+  for(const [i,child] of branches.entries()){
+    const [x,y]=positions[branches.length][i];
+    const star=element('a');
+    star.className='orbit-choice';
+    star.dataset.key=child;
+    star.href='#'+child;
+    star.style.left=x+'%';
+    star.style.top=y+'%';
+    star.style.setProperty('--phase',(-1.2*i)+'s');
+    star.append(element('i'),element('span',entry?'시작':tree[child][0]));
+    orbit.append(star);
+    cards.push(star);
+    const preview=()=>{if(revision===tick&&!entry) describe(child);};
+    star.onpointermove=e=>{if(e.pointerType!=='touch')preview();};
+    star.onfocus=preview;
+    const stop=point(star);
+    const from=returning&&child===previous?oldCenter:end;
+    if(moving&&!entry) star.animate([
+      {opacity:0,transform:'translate('+(from.x-stop.x)+'px,'+(from.y-stop.y)+'px) scale(.35)'},
+      {opacity:1,transform:'none'}
+    ],{delay:initial?0:240+i*95,duration:640,easing:ease,fill:'backwards'});
+  }
+  const path=$('.orbit-path');
+  path.setAttribute('d',entry?'M50 50':branches.length===3?'M28 46 Q25 11 49 13 Q75 14 78 44 Q81 67 61 83':branches.length===2?'M28 46 Q36 16 67 20 Q88 54 65 78':'M28 46 Q49 22 68 46');
+  if(moving) path.animate([{strokeDashoffset:100},{strokeDashoffset:0}],{duration:970,easing:ease});
+  describe(entry?key:branches.includes(previous)?previous:branches[0]||key);
+  if(!branches.length && figures.get(key)) {
+    const fig=figures.get(key);
+    const trigger=element('button','시연 보기');
+    trigger.onclick=()=>{
+      expandedDemo=true;
+      caption.hidden=true;
+      demo.hidden=false;
+      demo.replaceChildren(fig);
+      trigger.hidden=true;
+      if(moving) demo.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:400,easing:ease});
+      demo.focus({preventScroll:true});
+    };
+    caption.append(trigger);
+  }
+  caption.hidden=false;
+  if(moving&&!initial) caption.animate([{opacity:0},{opacity:1}],{duration:300,delay:165,fill:'backwards'});
+  if(initial && moving) {
+    orbit.animate([{opacity:.4,transform:'scale(.88)'},{opacity:1,transform:'scale(1)'}],{duration:960,easing:ease});
+  }
+  if(!initial) {
+    current.focus({preventScroll:true});
+    scrollTo(0,0);
+  }
 }
-steps.forEach((step,index)=>{
-  const summary=step.querySelector('summary');
-  summary.addEventListener('click',event=>{
-    event.preventDefault();
-    if (index>unlocked) return;
-    const opening=!step.open;
-    const previous=unlocked;
-    steps.forEach((item,i)=>item.open=opening && i===index);
-    if (opening) unlocked=Math.max(unlocked,Math.min(index+1,steps.length-1));
-    syncSteps();
-    traceProfile();
-    if (!opening) return;
-    const rect=summary.getBoundingClientRect();
-    if (rect.top<0 || rect.bottom>innerHeight*.72) {
-      summary.scrollIntoView({behavior:moving?'smooth':'instant',block:'start'});
-    }
-    if (!moving) return;
-    step.querySelector('.evidence').animate(
-      [{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],
-      {duration:380,easing:ease});
-    if (unlocked>previous) {
-      routes.children[unlocked].animate(
-        [{strokeDashoffset:100,strokeDasharray:'100 100'},{strokeDashoffset:0,strokeDasharray:'100 100'}],
-        {duration:680,easing:ease});
-      steps[unlocked].querySelector('.beacon').animate(
-        [{scale:.65,opacity:.35},{scale:1.38,filter:'brightness(1.7)'},{scale:1,opacity:1}],
-        {duration:650,delay:280,fill:'backwards',easing:ease});
-    }
-  });
+function closeDemo(){
+  if(!expandedDemo)return;
+  expandedDemo=false;
+  demo.hidden=true;
+  caption.hidden=false;
+  const trigger=caption.querySelector('button');
+  trigger.hidden=false;
+  trigger.focus();
+}
+back.onclick=event=>{if(expandedDemo){event.preventDefault();closeDemo();}};
+addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!back.hidden)back.click();
 });
-syncSteps();
-const routeObserver=new ResizeObserver(traceProfile);
-routeObserver.observe(profile);
-for (const mark of beacons) {
-  const item=mark.closest('article,details,.identity');
-  routeObserver.observe(item);
-  const light=()=>profile.dataset.lit=beacons.indexOf(mark);
-  const dim=()=>delete profile.dataset.lit;
-  item.addEventListener('pointerenter',light);
-  item.addEventListener('pointerleave',dim);
-  item.addEventListener('focusin',light);
-  item.addEventListener('focusout',dim);
-}
-document.fonts.ready.then(traceProfile);
-
-profile.addEventListener('click',event=>{
-  const link=event.target.closest('a[href^="#"]');
-  if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-    shortcut={from:'about',to:link.hash};
-  }
-});
-
-for (const map of document.querySelectorAll('.map[data-parent]')) addPreviews(map);
-
-function show(initial=false) {
-  if (location.hash==='#main') { $('#main').focus(); return; }
-  const key=location.hash==='#knowledge' ? 'work' : location.hash.slice(1);
-  const section=key.split('/')[0];
-  const next=pages.find(p=>p.id===section) || profile;
-
-  $('.fast-about').hidden=next===profile;
-  const from=origin?.hash===location.hash ? origin : {x:w/2,y:h/2};
-  origin=null;
-  for (const effect of current.getAnimations({subtree:true})) {
-    if (effect instanceof Animation && effect.effect?.getTiming().iterations !== Infinity) effect.cancel();
-  }
-  current.hidden=true;
-  current=next;
-  current.hidden=false;
-  if (next===profile) traceProfile();
-  draw(performance.now());
-  back.hidden=!next.dataset.parent;
-  if (shortcut?.to===location.hash) {
-    history.replaceState({fromMap:shortcut.from},'');
-  }
-  shortcut=null;
-  const fromMap=history.state?.fromMap;
-  const previous=pages.find(page=>page.id===fromMap && page.classList.contains('map'));
-  back.href='#'+(fromMap==='about' ? 'about' : previous?.id || next.dataset.parent || 'about');
-  document.title=next===profile ? '변준영 · 게임 클라이언트 개발' : next.querySelector('h1,h2').textContent+' · Jun1188';
-  scrollTo(0,0);
-  if (!initial) {
-    next.tabIndex=-1;
-    next.focus({preventScroll:true});
-  }
-  if (!moving || initial) return;
-  next.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],
-    {duration:620,easing:ease});
-  for (const star of next.querySelectorAll('.star')) {
-    const rect=star.getBoundingClientRect();
-    const dx=from.x-rect.left-rect.width/2, dy=from.y-rect.top-rect.height/2+9;
-    star.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.52)',filter:'brightness(3)'},
-      {transform:'none',filter:'brightness(1)'}],{duration:920,easing:ease});
-    star.querySelector('span').animate([{opacity:0},{opacity:1}],{duration:450,delay:320,fill:'backwards'});
-  }
-  next.querySelector('nav > svg')?.animate([{opacity:0},{opacity:1}],{duration:680,delay:310,fill:'backwards'});
-}
-addEventListener('hashchange',()=>show());
-addEventListener('keydown',e=>{
-  if (e.key!=='Escape') return;
-  if (current===profile) {
-    const summary=profile.querySelector('details[open] summary');
-    if (summary) { summary.click(); summary.focus(); }
-    return;
-  }
-  if (back.hidden) return;
-  back.click();
-});
-show(true);
+addEventListener('hashchange',()=>renderOrbit());
+$('#main').hidden=true;
+current.hidden=false;
+$('.skip').onclick=e=>{e.preventDefault();current.focus();};
+renderOrbit(true);
