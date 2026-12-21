@@ -178,7 +178,7 @@ function flash(point) {
   waves.push({...point,big:true,start:performance.now()});
 }
 document.addEventListener('click',e=>{
-  const star=e.target.closest('.star,.north,.resume h3 a');
+  const star=e.target.closest('.star,.north');
   if (!star || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.defaultPrevented || !moving) return;
   if (!star.hash || star.hash===location.hash || star.target==='_blank') return;
   const rect=(star.querySelector('.beacon') || star).getBoundingClientRect();
@@ -351,23 +351,77 @@ function traceProfile() {
     const box=mark.getBoundingClientRect();
     return [box.left-base.left+box.width/2,box.top-base.top+box.height/2];
   });
-  const [sun,first,second,third,last]=points;
+  const [sun,first,second,third]=points;
   const mobile=matchMedia('(max-width:820px)').matches;
   const bend=([x,y],offset,dy)=>[x+offset,y+dy];
   const elbow=mobile ? bend(sun,13,76) : [first[0]-68,sun[1]-40];
-  const joint=mobile ? bend(second,-12,-60) : [second[0]-64,second[1]-76];
+  const joint=mobile ? bend(second,-12,-60) : [first[0]-40,second[1]-76];
   const lines=[
     [sun,elbow,first],
     [first,joint,second],
-    [second,bend(third,mobile?10:-26,-42),third],
-    [third,last]
+    [second,bend(third,mobile?10:-26,-42),third]
   ];
-  if (!mobile) lines.push([sun,[elbow[0]-25,sun[1]+64],joint,elbow]);
-  routes.innerHTML=lines.map((line,i)=>
-    '<polyline data-path="'+i+'" points="'+line.join(' ')+'"/>'+
-    line.slice(1,-1).map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2.4"/>').join('')
-  ).join('');
+  if (!mobile) lines.push([sun,[elbow[0]-25,sun[1]+64],elbow]);
+  const svgNS='http://www.w3.org/2000/svg';
+  lines.forEach((line,i)=>{
+    let path=routes.children[i];
+    if (!path) {
+      path=document.createElementNS(svgNS,'polyline');
+      path.setAttribute('pathLength','100');
+      path.dataset.path=i;
+      routes.append(path);
+    }
+    path.setAttribute('points',line.join(' '));
+  });
+  while (routes.children.length>lines.length) routes.lastChild.remove();
 }
+// Keep all three summaries readable. Opening one makes its successor available.
+const steps=[...profile.querySelectorAll('.milestone')];
+let unlocked=0;
+function syncSteps() {
+  steps.forEach((step,i)=>{
+    const summary=step.querySelector('summary');
+    const locked=i>unlocked;
+    summary.setAttribute('aria-disabled',String(locked));
+    summary.tabIndex=locked ? -1 : 0;
+    step.classList.toggle('waiting',locked);
+    step.classList.toggle('ready',i===unlocked && !step.open);
+    step.querySelector('.action').textContent=step.open ? '접기' :
+      locked ? '0'+i+' 열람 후' : '펼치기';
+  });
+  profile.dataset.stage=unlocked;
+}
+steps.forEach((step,index)=>{
+  const summary=step.querySelector('summary');
+  summary.addEventListener('click',event=>{
+    event.preventDefault();
+    if (index>unlocked) return;
+    const opening=!step.open;
+    const previous=unlocked;
+    steps.forEach((item,i)=>item.open=opening && i===index);
+    if (opening) unlocked=Math.max(unlocked,Math.min(index+1,steps.length-1));
+    syncSteps();
+    traceProfile();
+    if (!opening) return;
+    const rect=summary.getBoundingClientRect();
+    if (rect.top<0 || rect.bottom>innerHeight*.72) {
+      summary.scrollIntoView({behavior:moving?'smooth':'instant',block:'start'});
+    }
+    if (!moving) return;
+    step.querySelector('.evidence').animate(
+      [{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],
+      {duration:380,easing:ease});
+    if (unlocked>previous) {
+      routes.children[unlocked].animate(
+        [{strokeDashoffset:100,strokeDasharray:'100 100'},{strokeDashoffset:0,strokeDasharray:'100 100'}],
+        {duration:680,easing:ease});
+      steps[unlocked].querySelector('.beacon').animate(
+        [{scale:.65,opacity:.35},{scale:1.38,filter:'brightness(1.7)'},{scale:1,opacity:1}],
+        {duration:650,delay:280,fill:'backwards',easing:ease});
+    }
+  });
+});
+syncSteps();
 const routeObserver=new ResizeObserver(traceProfile);
 routeObserver.observe(profile);
 for (const mark of beacons) {
@@ -436,7 +490,13 @@ function show(initial=false) {
 }
 addEventListener('hashchange',()=>show());
 addEventListener('keydown',e=>{
-  if (e.key!=='Escape' || back.hidden) return;
+  if (e.key!=='Escape') return;
+  if (current===profile) {
+    const summary=profile.querySelector('details[open] summary');
+    if (summary) { summary.click(); summary.focus(); }
+    return;
+  }
+  if (back.hidden) return;
   back.click();
 });
 show(true);

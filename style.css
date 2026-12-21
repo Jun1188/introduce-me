@@ -432,3 +432,48 @@ body:has(.profile:not([hidden])) canvas{opacity:.65}
  .resume summary{font-size:15px}
  .profile a{min-height:40px}
 }
+
+.sr-title{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.milestone{padding-bottom:16px}
+.milestone:nth-of-type(2){margin-left:6%}
+.resume .milestone summary{
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 16px;
+  padding:14px 0 18px;scroll-margin-top:22px;transition:color .3s;
+}
+.resume .milestone summary:after{content:none}
+.milestone .sequence{font:italic 16px Georgia,serif;color:#b9daf9;letter-spacing:.12em}
+.milestone strong{grid-column:1/-1;font-size:clamp(20px,2vw,26px);line-height:1.35;letter-spacing:-.04em;color:#fff}
+.milestone .abstract{grid-column:1/-1;font-size:16px;line-height:1.7;font-weight:400;color:#d2e1ef;text-wrap:pretty}
+.milestone .action{grid-column:2;grid-row:1;font-size:13px;color:#bbdaf9;font-weight:500}
+.milestone:not(.waiting) .action:after{content:" ＋"}
+.milestone[open] .action:after{content:" －"}
+.milestone.ready :is(.action,.sequence),.milestone[open] :is(.sequence,strong){color:var(--gold)}
+.resume .milestone .beacon{top:54px;width:62px;height:62px;transition:opacity .5s,scale .5s}
+.resume .milestone.ready .beacon:before{background-image:url(assets/star-flare-gold.png)}
+.resume .waiting summary{cursor:default}
+.resume .waiting .beacon{scale:.52;opacity:.42}
+.resume .waiting .beacon:before{background-image:url(assets/star-flare-ice.png)}
+.waiting .action,.waiting .sequence{color:#a7b6ce}
+.profile[data-stage="0"] [data-path="1"],.profile:is([data-stage="0"],[data-stage="1"]) [data-path="2"]{
+  stroke:#b4c9e755;stroke-dasharray:1.5 3;stroke-width:1
+}
+.profile .evidence{padding:0 0 4px 19px;border-left:1px solid #98bfff55}
+.profile .evidence article{margin:0;padding:4px 0 12px}
+.profile .evidence h3{font-size:clamp(19px,1.8vw,23px);margin:4px 0}
+.profile .evidence p{font-size:15px;line-height:1.76;margin:6px 0 14px}
+.profile .evidence article p{margin:6px 0}
+.profile .evidence a{font-size:15px}
+.profile .evidence h3 a{font-size:inherit}
+@media(max-width:820px){
+ .milestone:nth-of-type(2){margin-left:0}
+ .resume .milestone .beacon{left:-35px;width:47px;height:47px}
+ .milestone .abstract{font-size:15px}
+ .milestone{padding-bottom:4px}
+ .profile .evidence{padding-left:11px}
+ .profile .evidence p a{min-height:0}
+ .profile .identity{margin-bottom:8px}
+}
+@media print{
+ .milestone .action,.routes,.beacon{display:none}
+ .milestone::details-content{content-visibility:visible}
+}

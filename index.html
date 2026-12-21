@@ -7,9 +7,9 @@
 <title>변준영 · 게임 클라이언트 개발</title>
 <meta name="description" content="변준영의 게임 개발과 기획, AI 도구, 개발자 커뮤니티와 행사 운영 기록">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=constellation-03">
-<script defer src="app.js?v=constellation-03"></script>
-<script defer src="scenes.js?v=constellation-03"></script>
+<link rel="stylesheet" href="style.css?v=sequence-04">
+<script defer src="app.js?v=sequence-04"></script>
+<script defer src="scenes.js?v=sequence-04"></script>
 <noscript><style>
 #motion,canvas{display:none}
 main section[hidden]{display:block!important}
@@ -33,14 +33,23 @@ main .map[hidden] nav{margin:auto}
     <small>게임 클라이언트 개발</small>
     <h1 id="candidate">변준영</h1>
     <p>한국공학대학교 게임공학과 재학</p>
-    <p>C++로 물리와 조준을, Unity로 채굴과 전투를 구현했습니다.</p>
-    <a href="#atlas">프로젝트와 활동</a> <a href="https://github.com/Jun1188">GitHub ↗</a>
+    <p>3D 액션과 디펜스 게임의 전투 시스템을 개발합니다.</p>
+    <a href="https://github.com/Jun1188">GitHub / Jun1188 ↗</a>
   </div>
   <div class="resume">
-    <h2>대표 프로젝트</h2>
-    <article>
+    <h2 class="sr-title">주요 경험</h2>
+    <details class="milestone" name="experience">
+      <summary>
+        <i class="beacon" aria-hidden="true"></i>
+        <span class="sequence" aria-hidden="true">01</span>
+        <strong>대표 프로젝트</strong>
+        <span class="abstract">Chaos Tank Arena의 충돌·조준 시스템을 C++로 구현하고, Unity 프로젝트 CoreDawn의 팀 리드를 맡았습니다.</span>
+        <span class="action">펼치기</span>
+      </summary>
+      <div class="evidence">
+<article>
       <small>C++23 · OpenGL　/　팀 프로젝트</small>
-      <h3><a href="#chaos-tank-arena"><i class="beacon" aria-hidden="true"></i>Chaos Tank Arena</a></h3>
+      <h3>Chaos Tank Arena</h3>
       <p>탱크의 <b>충돌 판정과 공중 조준</b>을 구현했습니다. 120Hz로 물리를 갱신하고 화면 좌표를 역투영해 조준점을 계산했습니다.</p>
       <a href="#chaos-tank-arena">궤적 시연</a>
       <a href="projects/chaos-tank-arena.html">기술 문서</a>
@@ -48,23 +57,40 @@ main .map[hidden] nav{margin:auto}
     </article>
     <article>
       <small>Unity 6 · C#　/　팀 리드 · 2개월</small>
-      <h3><a href="#coredawn"><i class="beacon" aria-hidden="true"></i>CoreDawn</a></h3>
+      <h3>CoreDawn</h3>
       <p>1인칭 디펜스 게임의 <b>채굴·전투 시스템</b>을 구현했습니다. 팀 일정을 관리하고 Unicon에서 게임을 시연했습니다.</p>
       <a href="#coredawn">플레이 흐름</a>
       <a href="https://github.com/Jun1188/CoreDawn">저장소 ↗</a>
     </article>
-    <h2>그 밖의 경험</h2>
-    <details>
-      <summary><i class="beacon" aria-hidden="true"></i>게임 기획과 AI 활용</summary>
-      <p><a href="#yutochess">윷토체스</a>에서 이동 거리가 정해진 뒤 스킬 세 장 중 하나를 고르고 상점에서 덱을 편집하는 규칙을 설계했습니다.</p>
+      </div>
+    </details>
+    <details class="milestone" name="experience">
+      <summary>
+        <i class="beacon" aria-hidden="true"></i>
+        <span class="sequence" aria-hidden="true">02</span>
+        <strong>게임 기획과 AI 활용</strong>
+        <span class="abstract">윷토체스의 스킬 덱을 설계하고, AI 해커톤에서 손님 질문에 맞춰 답하는 주문 대화 로직을 개선했습니다.</span>
+        <span class="action">펼치기</span>
+      </summary>
+      <div class="evidence">
+<p><a href="#yutochess">윷토체스</a>에서 이동 거리가 정해진 뒤 스킬 세 장 중 하나를 고르고 상점에서 덱을 편집하는 규칙을 설계했습니다.</p>
       <p>게임인재원 AI 해커톤에서 만든 <a href="#cafe">모두의 카페</a>에서는 “이 커피 달아요?”라는 질문에 재료 이름보다 음료 속성을 먼저 확인하도록 답변 로직을 고쳤습니다.</p>
       <p><a href="#hub">AI Hub Lite</a>로 소스 분석과 디버깅 기록을 한곳에 모았습니다. <a href="#queue">Queue Core</a>에서는 여러 PC가 같은 일을 중복 처리하지 않도록 작업의 소유권과 만료 시각을 관리했습니다.</p>
+      </div>
     </details>
-    <details>
-      <summary><i class="beacon" aria-hidden="true"></i>개발자 커뮤니티와 행사 운영</summary>
-      <p>게임 개발 동아리 <a href="#community">IDIOTS</a>를 약 20명과 창립해 회원 약 50명 규모로 운영했습니다. UNIDEV 합류를 주선하고 학교 대표자와 행사팀 임원으로 활동했습니다.</p>
+    <details class="milestone" name="experience">
+      <summary>
+        <i class="beacon" aria-hidden="true"></i>
+        <span class="sequence" aria-hidden="true">03</span>
+        <strong>개발자 커뮤니티와 행사 운영</strong>
+        <span class="abstract">IDIOTS를 약 20명과 창립해 회원 약 50명 규모로 운영하고, 현업 개발자를 섭외해 ID_con을 주관했습니다.</span>
+        <span class="action">펼치기</span>
+      </summary>
+      <div class="evidence">
+<p><a href="#community">IDIOTS</a>의 UNIDEV 합류를 주선했습니다. 학교 대표자와 행사팀 임원으로 Unicon과 UniJam 기획에 참여했습니다.</p>
       <p><a href="#events">ID_con</a>은 직접 현업 개발자를 섭외해 주관했습니다. UniJam에서는 게임잼 운영, PlayX4에서는 연합 부스 운영, GXG에서는 스태프 인솔과 안내를 맡았습니다.</p>
       <p>학과에서 <a href="#creating">C++와 수학 멘토</a>로 참여하고 AI 개발 도구의 활용과 코드 리뷰를 다루는 교육 자료를 만들었습니다.</p>
+      </div>
     </details>
     <div class="profile-links"><a href="#record">활동 이력</a><a href="#activity">GitHub 개발 기록</a><a href="#contact">관련 링크</a></div>
   </div>

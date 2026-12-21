@@ -52,7 +52,9 @@ class Content(unittest.TestCase):
   import re
   section=self.text.split('<section id="about"')[1].split('</section>')[0]
   self.assertEqual(section.count('<article>'),2)
-  self.assertEqual(section.count('class="beacon"'),5)
+  self.assertEqual(section.count('class="beacon"'),4)
+  self.assertEqual(section.count('class="abstract"'),3)
+  self.assertEqual(section.count('class="milestone"'),3)
   for key in ['record','activity','contact','coredawn','chaos-tank-arena']:
    self.assertIn('href="#'+key+'"',section)
   for keyword in ['PlayX4','UniJam','GXG','게임 기획','AI 활용','개발자 커뮤니티','한국공학대학교 게임공학과']:
