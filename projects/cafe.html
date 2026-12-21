@@ -1,0 +1,51 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모두의 카페 · 기술 문서 · 변준영</title>
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="study.css">
+</head>
+<body style="--accent:#ffd098">
+<header><a href="../index.html#cafe">← 포트폴리오</a><span>변준영 · 기술 문서</span></header>
+<main>
+<div class="intro">
+<div><small>게임인재원 AI 해커톤 · Unity · C#</small>
+<h1>모두의 카페</h1>
+<p>카페 직원이 손님에게 질문하고, 대답을 단서로 음료를 만드는 게임입니다. 손님마다 말투는 달라도 같은 음료의 재료와 맛은 바뀌면 안 됩니다.</p>
+<div class="credit"><b>내 기여</b>4인 팀에서 주문과 대화를 연결했습니다. Claude와 답변 생성 및 대체 규칙을 구현하고, Codex 리뷰에서 발견한 반례를 반영해 조건 순서를 고쳤습니다.</div></div>
+<img src="../assets/cafe-mainmenu.png" alt="노을이 비치는 모두의 카페 시작 화면">
+</div>
+
+<div class="study">
+<section><small>그래픽스 파이프라인</small>
+<h2>주문 한 건이 대화창에 나오기까지</h2><p>Unity가 카페 장면을 그리고 대화 UI가 현재 손님과 대화 기록을 표시합니다. 제가 고친 부분은 대화창에 전달할 답을 결정하는 과정입니다.</p>
+<ol><li><b>시점과 장면</b><p>1인칭 카메라로 손님과 카운터를 보여 줍니다.</p></li>
+<li><b>주문 조회</b><p>CafeSession의 현재 주문으로 CafeKnowledge에서 음료 정보를 찾습니다.</p></li>
+<li><b>대사 결정</b><p>CafeConversation이 질문에 맞는 예시와 주문 정보를 고르고, 답에 필요한 특징이 있는지 확인합니다.</p></li>
+<li><b>대화 UI</b><p>CafeHud가 대화 기록과 현재 손님의 이름, 진행 상태를 Unity GUI로 그립니다.</p></li>
+</ol>
+</section>
+<section><h2>설계에서 내린 결정</h2>
+  <details open>
+    <summary>잡담은 자유롭게, 주문은 메뉴에 맞게</summary>
+    <div class="decision"><div><span class="label">문제와 대안</span><p>최근 대화만 따라가면 잡담 직후의 주문 질문도 잡담으로 이어집니다. 반대로 모든 질문에 고정 대사를 쓰려면 손님별 표현과 메뉴 조합을 일일이 작성해야 합니다.</p></div>
+    <div><span class="label">선택과 그 이유</span><p>주문 관련 질문일 때만 잡담 예시를 제외하고 방금 주문한 음료의 온도·우유·단맛·탄산 등을 프롬프트에 넣었습니다. 캐릭터의 말투는 유지하면서 메뉴가 바뀔 때 수정할 정보를 한곳에 모았습니다.</p></div></div>
+  </details>
+  <details>
+    <summary>“이 커피 달아요?”에 왜 “커피가 들어가요”라고 했을까</summary>
+    <div class="decision"><div><span class="label">문제와 대안</span><p>생성한 답에 음료 특징이 빠지면 게임 데이터로 답합니다. 그런데 이 대체 규칙에서 ‘커피’를 먼저 검사해 단맛 질문을 재료 확인으로 해석했습니다. Codex 리뷰가 이 반례를 찾았습니다.</p></div>
+    <div><span class="label">선택과 그 이유</span><p>‘달아요’ 같은 속성 표현을 먼저 판정하고 당도 값으로 답하게 했습니다. 당도 값이 1이면 “살짝 달아요”입니다. 같은 질문을 모델에 다시 보내지 않고 이미 가진 데이터로 처리합니다.</p></div></div>
+  </details>
+</section>
+<section class="end"><h2>회고</h2><div><p>대체 답변도 별도의 오류를 만들 수 있었습니다. 속성 단어 하나로 판정하면 우유와 단맛을 한꺼번에 묻는 경우가 남습니다. 다음에는 복합 질문과 손님별 말투까지 예문에 넣고, 사실과 표현을 나눠 검토하겠습니다.</p></div></section>
+<section><h2>구현 기록</h2>
+<div class="sources"><a href="https://github.com/Jun1188/ai-hack-gameJam/commit/ef61202fe">주문 정보와 답변 생성 ↗</a>
+<a href="https://github.com/Jun1188/ai-hack-gameJam/commit/96c373f4e">리뷰와 조건 순서 수정 ↗</a>
+<a href="https://github.com/Jun1188/ai-hack-gameJam/blob/96c373f4e/ai-hack-test/Assets/CafeSim/Runtime/CafeHud.Conversations.cs">대화창 코드 ↗</a></div></section>
+</div>
+</main><footer><span>변준영 · 모두의 카페</span><a href="../index.html#cafe">프로젝트로 돌아가기 ↑</a></footer>
+
+</body>
+</html>

@@ -143,17 +143,27 @@ const caption=$('.reading-light');
 const demo=$('.orbit-demo');
 const tree={
   about:['변준영','게임 클라이언트 개발 · 한국공학대학교 게임공학과','atlas'],
-  atlas:['경험','게임 개발과 AI 도구, 개발자 교류','work','ai','lead'],
-  work:['게임 개발','탱크의 공중 조준부터 윷으로 싸우는 보드게임까지, 조작과 전투 규칙을 설계하고 구현했습니다.','chaos-tank-arena','coredawn','yutochess'],
-  ai:['AI 활용','게임 캐릭터의 엉뚱한 답변을 고치고, 여러 PC에서 AI 작업이 겹치지 않도록 도구를 만들었습니다.','cafe','hub','queue'],
-  lead:['개발자 교류','학생들이 제작 팀을 꾸릴 수 있도록 게임 개발 동아리를 세웠습니다. 스터디를 운영하고 현업 개발자를 연사로 초청했습니다.','community','events','creating'],
-  'chaos-tank-arena':['Chaos Tank Arena','발사 반동으로 떠오른 탱크가 공중에서 다음 표적을 조준합니다. 마우스 위치를 3D 공간의 조준점으로 변환했습니다.'],
+  profile:['변준영','한국공학대학교 게임공학과에 재학 중입니다. C++와 Unity로 게임을 만들고, 게임 개발 동아리 IDIOTS를 창립해 회장을 맡고 있습니다.'],
+  atlas:['경험','게임 개발과 AI 활용, 기획과 섭외','work','ai','lead'],
+  work:['게임 개발','3D 전투와 카페 손님 대화를 구현하고, 윷으로 움직이는 보드게임의 전투 규칙을 설계했습니다.','action','cafe','yutochess'],
+  action:['3D 전투','Chaos Tank Arena에서는 공중 조준을, CoreDawn에서는 채굴과 방어 전투를 구현했습니다.','chaos-tank-arena','coredawn'],
+  ai:['AI 활용','게임 속 캐릭터의 판단을 설계하고, 여러 AI와 개발할 때 결정과 검토 결과를 이어 주는 개인 도구를 만들었습니다.','tech','collab','hub'],
+  tech:['게임 속 AI','카페 손님은 주문한 음료를, 적 전차는 시야 안의 표적을 기준으로 판단합니다. 윷토체스에서는 행동 트리를 입력 처리에도 응용했습니다.','orders','enemy','flow'],
+  orders:['주문 대화','플레이어는 손님의 말로 만들 음료를 정합니다. 주문 질문에는 잡담 예시를 빼고 현재 주문의 재료와 당도를 언어 모델에 전달했습니다.'],
+  enemy:['적 전차','적이 어디서든 플레이어를 알아보면 숨어서 접근할 이유가 사라집니다. 시야각과 거리를 제한하고, 피격 시에는 경계하도록 했습니다.'],
+  flow:['입력 우선순위','팝업을 조작하는 동안 뒤쪽 보드까지 움직이지 않도록 행동 트리로 입력을 처리할 순서를 정했습니다.'],
+  collab:['AI 협업','Claude와 구현한 코드에서 Codex가 찾은 반례를 수정하고, 다음 작업자가 판단 근거를 확인하도록 커밋과 개발 로그를 남겼습니다.','review','devlog','handoff'],
+  review:['교차 검토','Claude와 함께 주문 대화를 구현했습니다. Codex가 “이 커피 달아요?”라는 반례를 찾았고, 답변 규칙을 바꾼 이유를 커밋에 남겼습니다.'],
+  devlog:['개발 로그','던전 생성과 성능 경고 기록을 Codex에 맡겼습니다. 맵의 벽 높이를 정한 근거와 위임한 범위, 실행하지 못한 항목을 개발 로그에 구분해 적었습니다.'],
+  handoff:['작업 인계','Claude와 함께 Codex용 인계 문서를 썼습니다. 바뀐 전투 규칙, 관련 코드와 커밋, 직접 플레이해 봐야 할 항목을 한 문서에 모았습니다.'],
+  lead:['기획·섭외','게임 개발 동아리 IDIOTS를 창립했습니다. ID CUP은 기획부터 주최까지 맡아 게임사와 대학의 연사를 직접 섭외했습니다.','cup','community','creating'],
+  cup:['ID CUP','기획부터 주최까지 맡았습니다. 블루 아카이브 총괄 PD, 2K 서버 프로그래머, 인디 게임 개발사 대표, 게임 기획 교수님께 직접 연락해 초빙했습니다.'],
+  'chaos-tank-arena':['Chaos Tank Arena','회전 점프로 뛰어오른 탱크가 공중에서 다음 표적을 조준합니다. 마우스 위치를 3D 공간의 조준점으로 변환했습니다.'],
   coredawn:['CoreDawn','낮에 광물을 캐고 새벽까지 공장을 지키는 게임입니다. 채굴과 전투를 구현하고 두 달간 팀을 이끌어 Unicon에 출품했습니다.'],
   yutochess:['윷토체스','윷을 던져 이동한 뒤 스킬 세 장 중 하나를 골라 싸웁니다. 전투 규칙과 덱 편집 기능을 설계했습니다.'],
-  cafe:['모두의 카페','“이 커피 달아요?”에 커피가 들어 있다고 답하던 손님이 이제 주문한 음료의 단맛을 알려 줍니다.'],
-  hub:['AI Hub Lite','게임이 멈춘 원인을 찾을 때 오류 덤프와 프레임별 렌더링 기록을 한 앱에서 살펴볼 수 있게 했습니다.'],
-  queue:['Queue Core','여러 PC가 같은 작업을 맡지 않도록 담당자와 만료 시각을 기록합니다. 인계할 때는 마지막 완료 기록을 대조합니다.'],
-  community:['동아리 운영','약 20명으로 시작해 회원 약 50명 규모로 키웠습니다. 동아리원들이 개발 현장을 볼 수 있도록 네오플과 NC 탐방을 주선했습니다.'],
+  cafe:['모두의 카페','손님과 대화해 주문을 파악하고 음료를 만드는 게임입니다. 대답이 엉뚱하면 주문을 추리할 수 없어, 실제 메뉴 정보를 바탕으로 답하도록 구현했습니다.'],
+  hub:['AI Hub','PC나 AI를 바꿔도 이전 결정을 찾을 수 있도록 개인 앱과 공유 저장소를 연결했습니다. Codex·Claude·Antigravity 간 작업을 인계합니다.'],
+  community:['동아리 운영','창립 당시 약 20명이던 회원이 약 50명으로 늘었습니다. 동아리원들이 개발 현장을 볼 수 있도록 네오플과 NC 탐방을 주선했습니다.'],
   events:['현업 교류','학생들이 현업 개발자에게 게임 제작 경험을 직접 들을 수 있도록 연사를 섭외하고 온라인 컨퍼런스 ID_con을 열었습니다.'],
   creating:['멘토링','C++ 멘토링에서는 짧은 코드를 함께 읽고 실행 결과를 먼저 예측한 뒤, 실제로 값이 어떻게 바뀌는지 확인합니다.'],
   foundation:['동아리 창립','함께 게임을 만들 동료를 찾던 학생 약 20명과 게임 개발 동아리 IDIOTS를 세웠습니다.'],
@@ -164,15 +174,25 @@ const tree={
 };
 // Keep the role separate from the one example in the reading area.
 const context={
+  profile:'게임 클라이언트 개발 · Jun1188',
+  action:'C++ · OpenGL / Unity · C#',
+  lead:'DevRel · 동아리 창립 및 행사 주최',
+  cup:'행사 총괄 · 대외 커뮤니케이션',
+  tech:'게임 AI · 대화 생성과 행동 트리',
+  orders:'모두의 카페 · 주문 데이터 기반 답변',
+  enemy:'Chaos Tank Arena · 행동 트리',
+  flow:'윷토체스 · 게임 AI의 행동 트리를 UI에 응용',
+  collab:'Claude · Codex · 개발 로그',
+  review:'모두의 카페 · Claude 공동 구현과 Codex 리뷰',
+  devlog:'Chaos Tank Arena · 작업 분담과 설계 근거',
+  handoff:'윷토체스 · Claude에서 Codex로',
   work:'클라이언트 프로그래밍 · 게임 기획',
-  ai:'게임 대화 · AI 개발 도구',
-  lead:'DevRel · IDIOTS 창립자·회장',
+  ai:'게임 기술 · 협업 기록 · 개인 도구',
   'chaos-tank-arena':'C++ · OpenGL · 120Hz 물리 시뮬레이션',
   coredawn:'Unity · C# · 팀장 겸 개발자',
   yutochess:'Python · Pico2D · 게임 기획',
   cafe:'게임인재원 AI 해커톤 · 캐릭터 대화 구현',
-  hub:'Windows · Electron · 디버깅 도구',
-  queue:'Python · 분산 작업 관리',
+  hub:'개인 개발 도구 · Electron · MCP',
   community:'IDIOTS · 게임 개발 동아리 창립자·회장',
   events:'IDIOTS · 컨퍼런스 기획 및 연사 섭외',
   creating:'C++ · 수학 멘토',
@@ -180,28 +200,56 @@ const context={
   network:'2025 · UNIDEV'
 };
 const details={
+  orders:'주문한 음료의 온도·재료·당도를 프롬프트에 넣었습니다. 생성한 답에 음료 특징이 빠지면 게임 데이터에서 직접 답을 고릅니다. 이때 ‘커피’보다 ‘달아요’를 먼저 확인합니다.',
+  enemy:'순찰 중인 전차는 시야각과 거리로 플레이어를 감지합니다. 공격을 받으면 경계 상태로 바뀝니다. 판단 순서를 JSON 행동 트리로 분리했습니다.',
+  flow:'게임 AI에서 쓰는 행동 트리를 입력 처리에 적용했습니다. 우선순위가 높은 팝업이 입력을 처리하면 보드 이동이나 배경 단축키로 같은 입력이 전달되지 않습니다.',
+  review:'Codex가 “이 커피 달아요?”에 재료로 답하는 문제를 짚었습니다. Claude와 조건 순서를 고치고, 재현 문장과 원인을 커밋에 남겨 전후를 대조할 수 있게 했습니다.',
+  devlog:'점프로 맵을 벗어나지 않도록 최대 점프 높이와 외벽 높이를 로그에 함께 적었습니다. Codex가 맡은 맵 생성과 성능 경고, 실행이 막힌 작업도 따로 기록했습니다.',
+  handoff:'규칙이 자주 바뀌어 예전 지시만으로는 현재 동작을 알기 어려웠습니다. Claude와 새 인계 문서를 작성하고, 이전 문서에서도 최신 규칙과 미확인 항목을 찾도록 연결했습니다.',
   'chaos-tank-arena':'물리 연산을 초당 120번으로 고정했습니다. 회전한 두 물체의 충돌은 15개 축에 투영해 판정하고, 마우스 좌표를 역투영해 조준점을 구했습니다.',
-  cafe:'“이 커피 달아요?”에 “커피가 들어가요”라고 답하던 오류를 고쳤습니다. 재료명보다 ‘달아요’를 먼저 감지해 주문한 음료의 당도를 조회합니다.',
+  cafe:'손님의 말이 음료를 만드는 단서입니다. “이 커피 달아요?”에 정확히 답하도록 주문 정보를 언어 모델에 전달하고, 단맛 설명이 빠지면 메뉴 데이터에서 당도를 읽어 답하게 했습니다.',
   community:'약 50명의 회원이 활동하는 게임 개발 동아리입니다. 졸업생을 포함한 약 80명이 Discord에서 교류하고, 대학 연합 UNIDEV에도 합류했습니다.',
   coredawn:'낮에 캔 광물로 공장을 확장하고 방어선을 세웁니다. 채굴과 전투를 구현하면서 팀 일정과 회의를 맡아 두 달 만에 Unicon 시연까지 진행했습니다.',
   yutochess:'말의 위치와 스킬 덱, 라운드 보상을 데이터로 분리했습니다. Python 게임과 HTML 버전이 같은 규칙을 읽도록 구현했습니다.',
-  queue:'작업을 진행하는 PC만 점유 기한을 연장합니다. 다른 PC가 이어받을 때 인계 버전과 완료 기록을 대조해 이미 끝낸 일을 걸러 냅니다.',
   creating:'매 학기 C++ 멘토로 참여했습니다. AI가 작성한 코드도 학생이 직접 오류를 찾고 검토할 수 있도록 실습 자료를 만들었습니다.',
   events:'게임 개발자들을 연사로 초청해 온라인 컨퍼런스 ID_con을 열었습니다. UniJam과 PlayX4에서는 스태프로, GXG에서는 인솔과 안내를 맡았습니다.',
-  hub:'RenderDoc으로 한 프레임이 그려진 과정을 확인하고, PresentMon으로 프레임 사이의 지연을 찾습니다. AI 작업도 대기 중인지 완료됐는지 구분해 표시합니다.'
+  hub:'개인 앱에서 AI 간 요청과 결과를 연결합니다. 공유 저장소에는 검토한 지식과 작업 인계 기록을 남깁니다. 보안을 위해 두 저장소의 일부만 공개했습니다.'
 };
 const source={
   'chaos-tank-arena':'Chaos_Tank_Arena_OpenGL/commit/d75890aef',
-  coredawn:'CoreDawn',yutochess:'2DGP26_TermProj-Yutochess/commit/6d5df6f47',
-  cafe:'ai-hack-gameJam/commit/96c373f4e',hub:'ai-hub-public',queue:'shared-context-public'
+  coredawn:'CoreDawn',yutochess:'2DGP26_TermProj-Yutochess/commit/f0b40d00b'
 };
-const parent={activity:'contact',record:'activity',contact:'about'};
+const caseLinks={
+  orders:[['대화 구현 ↗','ai-hack-gameJam/commit/ef61202fe'],['예외 처리 ↗','ai-hack-gameJam/commit/96c373f4e'],['게임 보기','#cafe']],
+  enemy:[['판단 코드 ↗','Chaos_Tank_Arena_OpenGL/commit/9dd8e09fe'],['게임 보기','#chaos-tank-arena']],
+  flow:[['행동 트리 ↗','2DGP26_TermProj-Yutochess/blob/f0b40d00b/run-test/flow_bt.py'],['게임 보기','#yutochess']],
+  review:[['공동 구현 ↗','ai-hack-gameJam/commit/ef61202fe'],['리뷰 반영 ↗','ai-hack-gameJam/commit/96c373f4e'],['수정 사례','#cafe']],
+  devlog:[['개발 로그 ↗','Chaos_Tank_Arena_OpenGL/blob/main/docs/junDevLog-2026-12-05.md'],['구현 커밋 ↗','Chaos_Tank_Arena_OpenGL/commit/fa2277d80']],
+  handoff:[['인계 문서 ↗','2DGP26_TermProj-Yutochess/blob/8d3e1b00a/docs/handoff-codex-2026-12-07.md'],['작성 커밋 ↗','2DGP26_TermProj-Yutochess/commit/8d3e1b00a']],
+  profile:[['활동 이력','#record'],['개발 기록','#activity'],['관련 링크','#contact']],
+  cafe:[['기술 문서','projects/cafe.html'],['AI 설계','#orders']],
+  cup:[['다른 행사 경험','#events']],
+  community:[['대학 연합 활동','#network']],
+  hub:[['기술 문서','projects/ai-hub.html'],['공유 메모리','projects/ai-hub.html#memory']]
+};
+const parent={profile:'about',activity:'contact',record:'activity',contact:'about'};
+const trailKeys=[];
 for(const [id,row] of Object.entries(tree)) {
   for(const child of row.slice(2)) parent[child]??=id;
 }
 const hubPoint=$('.focus-star');
 // Line marks stay legible when the star behind them dims.
 const marks={
+  action:'M16 3 28 10v12l-12 7-12-7V10Z M4 10l12 7 12-7M16 17v12',
+  cup:'M8 4h16v7a8 9 0 0 1-16 0Z M8 7H3q0 10 8 10m13-10h5q0 10-8 10M16 20v7m-6 1h12',
+  tech:'M3 10h26v15h-9l-4-4-4 4H3Z M7 16h6m-3-3v6m12-4v1m3 2v1M16 10V4',
+  collab:'M20 5H5v16l5-5h10Z M23 12h5v16l-6-5H12v-4',
+  orders:'M4 4h24v18H15l-7 6v-6H4Z M10 10h12m-12 6h8',
+  enemy:'M2 16Q16-4 30 16 16 36 2 16Z M10 16a6 6 0 1 0 12 0 6 6 0 1 0-12 0',
+  flow:'M16 3v11H6v10m10-10h10v10m-10-7v9M3 24h6v5H3ZM23 24h6v5h-6Z',
+  review:'M4 16l8 8L28 7M17 4H4v24h24V17',
+  devlog:'M6 3h20v26H6Z M11 10h10m-10 6h10m-10 6h6',
+  handoff:'M3 10h24l-6-6M29 22H5l6 6',
   work:'M2 16 16 2 30 16 16 30Z M8 16h5m-2.5-2.5v5 M21 14v1m2 2v1',
   ai:'M16 2 29 24H3Z M16 29 3 8h26Z',
   lead:'M16 3 3 16 16 29 29 16Z M9 17l7-7 7 7-7 6Z',
@@ -210,7 +258,6 @@ const marks={
   yutochess:'M2 16 16 2 30 16 16 30Z M9 9l14 14m0-14L9 23',
   cafe:'M4 13h20v5a10 9 0 0 1-20 0Z M24 14h2a4 4 0 0 1-3 8 M10 9q4-2 0-6m7 6q4-2 0-6',
   hub:'M5 16 16 5l11 11-11 11Z M2 12V4h8m12 0h8v8M2 20v8h8m12 0h8v-8',
-  queue:'M2 10 16 3 30 10 16 17Z M2 16l14 7 14-7M2 22l14 7 14-7',
   community:'M16 3 3 24h26Z M16 3v13L3 24m13-8 13 8',
   events:'M3 13h7l14-9v24l-14-9H3Z M10 13v6l3 8H8l-3-8m23-8q4 5 0 10',
   creating:'M16 10Q9 5 2 7v17q7-2 14 3 7-5 14-3V7q-7-2-14 3v17'
@@ -230,7 +277,7 @@ const path=$('.orbit-path');
 // One square viewBox. All positions and both ends of the arc share its radius.
 const radius=Number($('.orbit-track').getAttribute('r'));
 function layout(id,count) {
-  const upper=id==='atlas'||id==='record';
+  const upper=['atlas','record','action','tech','collab'].includes(id);
   const [cx,cy]=count<2?[50,50]:upper?[18,17]:[18,83];
   const pointAt=angle=>{
     const rad=angle*Math.PI/180;
@@ -270,9 +317,13 @@ function describe(id) {
   if(context[id]) caption.prepend(element('small',context[id]));
   if (key==='about') {
     caption.append(element('small','별을 눌러 시작'));
+    putLink('프로필 보기','#profile');
+    putLink('GitHub ↗','https://github.com/Jun1188');
   } else if(!cards.length) {
-    if(source[id]) putLink('구현 코드 ↗','https://github.com/Jun1188/'+source[id]);
-    if(id==='chaos-tank-arena') putLink('기술 문서','projects/chaos-tank-arena.html');
+    if(source[id]){
+      putLink('기술 문서','projects/'+id+'.html');
+      putLink('구현 코드 ↗','https://github.com/Jun1188/'+source[id]);
+    }
     if(id==='activity') {
       putLink('활동 이력','#record');
       let index=0;
@@ -295,7 +346,9 @@ function describe(id) {
       putLink('IDIOTS ↗','https://jun1188.github.io/idiots/');
       putLink('GitHub 기여','#activity');
     }
-    if(id==='community') putLink('대학 연합 활동','#network');
+    for(const [label,target] of caseLinks[id]||[]) {
+      putLink(label,target.startsWith('#')||target.startsWith('projects/')?target:'https://github.com/Jun1188/'+target);
+    }
     if(['events','network','foundation','community'].includes(id)) putLink('동아리 기록 ↗','https://jun1188.github.io/idiots/');
   }
   if (moving) caption.animate([{opacity:.15,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:320,easing:ease});
@@ -307,6 +360,10 @@ function point(node) {
 function renderOrbit(initial=false) {
   if(location.hash==='#main' && key) return;
   const [hash,previewKey]=location.hash.slice(1).split('/');
+  if(hash==='queue') {
+    location.replace('projects/ai-hub.html#queue');
+    return;
+  }
   const next=Object.hasOwn(tree,hash)?hash:(['games','knowledge'].includes(hash)?'work':hash==='tools'?'ai':'about');
   const previous=key;
   const incoming=cards.find(b=>b.dataset.key===next);
@@ -343,13 +400,18 @@ function renderOrbit(initial=false) {
   document.body.dataset.view=entry?'arrival':branches.length?'selection':'detail';
   orbit.dataset.layout=entry?'start':branches.length?'branch':'end';
   back.hidden=entry;
-  if(previous && (tree[previous].slice(2).includes(key) || (previous==='community'&&key==='network'))) parent[key]=previous;
-  back.href='#'+(parent[key]||'about');
+  // Cross-links return to the actual entry point without changing the canonical tree.
+  const index=trailKeys.indexOf(key);
+  if(entry) trailKeys.length=0;
+  else if(index>=0) trailKeys.length=index;
+  else if(previous && previous!==key && key!==parent[previous]) trailKeys.push(previous);
+  back.href='#'+(trailKeys.at(-1)||parent[key]||'about');
   $('.fast-about').hidden=entry||key==='contact';
   const label=tree[key][0];
   const oldPhoto=hubPoint.querySelector('img');
   if(oldPhoto) oldPhoto.remove();
-  const photo=figures.get(key)?.querySelector('img');
+  const example={orders:'cafe',review:'cafe',enemy:'chaos-tank-arena',devlog:'chaos-tank-arena',flow:'yutochess',handoff:'yutochess'};
+  const photo=figures.get(example[key]||key)?.querySelector('img');
   if(photo) {
     const img=photo.cloneNode();
     img.loading='eager';
@@ -374,6 +436,7 @@ function renderOrbit(initial=false) {
     star.className='orbit-choice';
     star.dataset.key=child;
     star.href='#'+child;
+    if(entry) star.setAttribute('aria-label','프로젝트와 활동 보기');
     star.style.left=x+'%';
     star.style.top=y+'%';
     star.style.setProperty('--phase',(-1.2*i)+'s');
@@ -384,18 +447,18 @@ function renderOrbit(initial=false) {
     const preview=()=>{if(revision===tick&&!entry) describe(child);};
     star.onpointermove=e=>{if(e.pointerType!=='touch')preview();};
     star.onfocus=preview;
-    if(moving&&!entry) {
+    if(moving&&branches.length>1) {
       star.animate([
         {opacity:0,transform:'scale(.42)'},{opacity:1,transform:'scale(1.06)',offset:.72},
         {opacity:1,transform:'scale(1)'}
-      ],{delay:(initial?0:160)+130+i*245,duration:380,easing:ease,fill:'backwards'});
+      ],{delay:(initial?0:160)+130+i*490/(branches.length-1),duration:380,easing:ease,fill:'backwards'});
     }
   }
   const selected=[previewKey,previous].find(id=>branches.includes(id));
   describe(entry?key:selected||branches[0]||key);
   if(!branches.length && figures.get(key)) {
     const fig=figures.get(key);
-    const trigger=element('button',key==='cafe'?'수정 전후 비교':'시연 보기');
+    const trigger=element('button',key==='cafe'?'수정 전후 비교':key==='hub'?'디버깅 예시':'시연 보기');
     trigger.onclick=()=>{
       expandedDemo=true;
       caption.hidden=true;

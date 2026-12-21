@@ -1,0 +1,56 @@
+﻿*{box-sizing:border-box}
+:root{color-scheme:dark;--accent:#a9e5ff;--text:#eef5ff;--faint:#b5c7df;--line:#a1c9fd36;font:16px/1.76 "Pretendard","Malgun Gothic",system-ui,sans-serif}
+body{margin:0;background:#050d1c;color:var(--text);word-break:keep-all;overflow-wrap:anywhere}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(125deg,#031327a6,#050a17f5 74%),url(../assets/starlight-nebula.jpg) center/cover}
+header,main,footer{width:min(1100px,90%);margin:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 0;font-size:14px;color:var(--faint)}
+header{border-bottom:1px solid var(--line)}
+footer{margin-top:60px;border-top:1px solid var(--line)}
+a{color:var(--accent);text-underline-offset:5px}
+header a,footer a{text-decoration:none;padding:6px 0}
+a:hover{color:white}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+h1,h2,h3,p,figure,ol{margin:0}
+h1,h2,h3{letter-spacing:-.04em;line-height:1.3;text-wrap:balance}
+h1{font-size:clamp(38px,5.4vw,76px);margin:.15em 0 .22em}
+h2{font-size:clamp(24px,2.5vw,36px)}
+.intro{display:grid;grid-template-columns:1.1fr 1fr;gap:6%;align-items:center;padding:clamp(40px,6vw,80px) 0}
+.intro img{width:100%;max-height:360px;object-fit:contain;filter:drop-shadow(0 14px 32px #0007)}
+.intro p{font-size:clamp(17px,1.52vw,21px);line-height:1.65}
+p{color:#d4e0f3;max-width:40em}
+small,.label,summary:after{color:var(--accent);font-size:14px;font-weight:600;letter-spacing:.03em}
+.credit{margin-top:22px;padding-left:16px;border-left:2px solid var(--accent);color:var(--faint)}
+.credit b{display:block;color:var(--accent)}
+section{padding:44px 0;border-top:1px solid var(--line)}
+h2+p{margin-top:12px}
+ol{display:grid;grid-template-columns:repeat(4,1fr);padding:0;list-style:none;margin-top:36px}
+li{position:relative;padding:23px 20px 0 0;border-top:1px solid var(--line)}
+li:before{content:"";position:absolute;top:-5px;left:0;width:9px;height:9px;background:var(--accent);box-shadow:0 0 15px var(--accent);border-radius:50%;animation:glow 5s infinite ease-in-out}
+li:nth-child(2):before{animation-delay:.6s}li:nth-child(3):before{animation-delay:1.2s}li:nth-child(4):before{animation-delay:1.8s}
+li b{color:var(--accent);font-size:17px}
+li p{margin-top:6px;font-size:15px}
+details{border-bottom:1px solid var(--line);padding:20px 0}
+details:last-child{border:0;padding-bottom:0}
+summary{font-size:clamp(19px,1.7vw,23px);letter-spacing:-.02em;cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center;font-weight:650;line-height:1.55}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'＋';font-size:22px}
+details[open] summary:after{content:'−'}
+details[open]>div{animation:appear .35s both}
+.decision{display:grid;grid-template-columns:1fr 1fr;gap:5%;margin-top:19px}
+.decision p,.end p{margin-top:6px}
+.sources{display:flex;flex-wrap:wrap;gap:12px 24px;margin:24px 0 0;font-size:15px}
+.sources a{padding:7px 0}
+.end{display:grid;grid-template-columns:1fr 2fr;gap:5%}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}}
+@keyframes glow{0%,36%,100%{opacity:.7}15%{opacity:1;transform:scale(1.45)}}
+@media(max-width:760px){
+ .intro,.end,.decision{display:flex;flex-direction:column;align-items:stretch;gap:20px}
+ .intro img{max-height:210px}
+ ol{display:block;margin:24px 0 0 6px}
+ li{border:0;border-left:1px solid var(--line);padding:0 0 25px 24px}
+ li:last-child{padding-bottom:0}
+ li:before{top:10px;left:-5px}
+ section{padding:32px 0}
+ header,footer{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}

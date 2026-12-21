@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="UTF-8">
@@ -972,6 +972,11 @@ footer {
   body { background: #fff; color: #111; }
   .card, .tech-card, .case-card { break-inside: avoid; }
 }
+.review-notes{padding:20px 0;margin:20px 0;border-block:1px solid var(--border-strong);max-width:72ch;position:relative;z-index:1}
+.review-notes h2{font-size:clamp(20px,2vw,25px);line-height:1.5}
+.review-notes p{margin:12px 0;color:var(--text-muted)}
+.review-notes summary{cursor:pointer;font-weight:600;padding:7px 0}
+.review-notes a{color:var(--amber);display:inline-block;margin-right:18px;padding:5px 0}
 </style>
 </head>
 <body>
@@ -1043,10 +1048,30 @@ footer {
       <div class="hero-kicker">2026-2 COMPUTER GRAPHICS TERM PROJECT · TEAM IDIOTs (변준영 · 박재성)</div>
       <h1>Chaos Tank Arena <span>기술 종합 정리</span></h1>
       <p class="hero-desc">
-        과장된 강체 물리(TABS식 코믹 반동)와 공중 트릭샷 슬로우·메가탄을 결합한 OpenGL 3D 탱크 액션 게임입니다.
-        Git 커밋 이력과 정적 지식 그래프(<code>graphify</code>), 직접 기록한 개발·성능 로그를 교차 대조해
-        <strong>코드베이스 아키텍처</strong>, <strong>120Hz 시뮬레이션과 6패스 GPU 파이프라인(직접 손댄 렌더 단계 포함)</strong>,
-        <strong>22개 구현 기술</strong>, 그리고 <strong>12건의 핵심 트러블슈팅</strong>을 정리했습니다.
+        회전 점프로 떠오른 전차가 슬로 모션으로 표적을 겨누는 3D 액션 게임입니다.
+        <strong>제가 맡은 핵심은 공중에서도 조준과 충돌을 일관되게 유지하는 일</strong>이었습니다.
+        물리와 적 AI를 구현하고, 팀원이 만든 렌더 라이브러리에 전장과 셰이더를 연결했습니다.
+      </p>
+      <div class="review-notes">
+        <h2>교전 중 프레임이 밀리면 물리를 어디까지 계산할까?</h2>
+        <p>전차 18대와 폭발 효과가 한꺼번에 나오면 프레임이 길어졌습니다. 밀린 물리를 모두 따라잡으려다 다음 프레임까지 늦어지는 상황이 성능 로그에 남았습니다.</p>
+        <details open>
+          <summary>물리는 120Hz로 고정하고, 화면에는 중간 자세를 그렸습니다.</summary>
+          <p>화면이 그려지는 간격을 그대로 쓰면 같은 속도의 포탄도 한 번에 검사할 이동 거리가 달라집니다. 물리는 1/120초 단위로 계산하고 전차의 직전 자세와 현재 자세를 보간해 화면에 보이는 움직임을 부드럽게 했습니다.</p>
+          <p>한 프레임에서 처리하는 물리 계산을 최대 30회에서 6회로 줄였습니다. 한 번에 따라잡을 수 있는 시간은 50ms로 줄지만, 그만큼 다음 화면과 입력 처리가 물리 계산을 기다리는 부담을 줄입니다.</p>
+        </details>
+        <details>
+          <summary>그래픽스 파이프라인에서 줄인 비용</summary>
+          <p>조준선과 디버그 선을 각각 전송하면 선이 늘어날 때마다 그리기 호출도 늘어납니다. 정점을 한 번에 전송하고 같은 색끼리 묶어 그렸습니다. 바닥도 반복 배치한 모델을 하나의 평면으로 바꿔 반복 호출을 줄였습니다.</p>
+          <p>그림자 맵과 HDR 장면에 데칼·파티클을 합성하고, 블룸과 톤 매핑, 렌즈 효과를 거쳐 마지막에 조준 UI를 그립니다. <a href="#sub-gpu-passes">여섯 렌더 단계 보기</a></p>
+        </details>
+        <p><strong>회고</strong>　평균 FPS만으로는 느린 프레임에서 무슨 일이 겹쳤는지 놓치기 쉽습니다. 다음에는 같은 교전 장면에서 틱 상한과 선 묶기만 각각 바꿔 프레임 시간의 상위 5%와 조작 지연을 비교하겠습니다.</p>
+        <a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/commit/b8346de9e">성능 개선 커밋 ↗</a>
+        <a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/blob/main/docs/junDevLog-2026-12-05.md">위임 범위와 개발 로그 ↗</a>
+      </div>
+      <p class="hero-desc">
+        Git 커밋 이력, 정적 지식 그래프(<code>graphify</code>), 개발·성능 로그를 바탕으로
+        코드 구조와 6패스 GPU 파이프라인, 구현 기술 22개와 문제 해결 사례 12건을 정리했습니다.
       </p>
       <div class="meta-strip">
         <span class="meta-chip"><strong>팀원</strong> 변준영(게임 로직·물리·AI·도구·에셋·실씬 렌더/최적화) · 박재성(렌더 라이브러리 코어)</span>
