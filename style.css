@@ -21,8 +21,8 @@ h1,h2,p{margin:0}
 .map h2,h1{font-size:clamp(25px,3vw,39px);font-weight:550;letter-spacing:-.04em}
 .map p{color:#dceafa;font-size:clamp(14px,1.6vw,17px);margin-top:6px;text-wrap:balance}
 #home{overflow:clip;padding:0;min-height:max(480px,calc(100svh - 76px))}
-#home h1,#home p{position:absolute;left:0;right:0}
-#home h1{top:71%;letter-spacing:.16em;padding-left:.16em}
+#home h2,#home p{position:absolute;left:0;right:0}
+#home h2{top:71%;letter-spacing:.16em;padding-left:.16em}
 #home p{top:calc(71% + clamp(45px,5.2vw,66px));letter-spacing:.04em}
 nav{position:relative;width:min(780px,96vw);height:clamp(320px,55svh,570px);--size:clamp(90px,16vmin,155px);touch-action:pan-y}
 #home nav{position:absolute;inset:0;margin:auto;width:100%;height:100%;--size:clamp(160px,34vmin,344px)}
@@ -311,50 +311,9 @@ body:has(#games:not([hidden]),#tools:not([hidden])) .space{transform:scale(1.12)
 #creating pre strong{display:inline-block;animation:result-in .32s var(--ease)}
 @keyframes result-in{from{transform:translateY(-4px);color:#fff}}
 
-/* Profile dial and its reading pane */
+
 .fast-about{margin-left:auto}
 .fast-about:not([hidden])+#motion{margin-left:0}
-.profile{width:min(92%,1100px);padding:clamp(10px,3vh,44px) 0 68px;position:relative}
-body:has(.profile:not([hidden])) .space{opacity:.42;transform:scale(1.06)}
-.identity{text-align:center}
-.identity small,.reading small{font-size:12px;color:#ffe2ad;letter-spacing:.18em}
-.identity h2{font-size:clamp(32px,4vw,46px);line-height:1.25;letter-spacing:.05em;margin:6px 0}
-.identity p{color:#e5efff;font-size:15px;margin:6px auto;max-width:64ch;text-wrap:balance}
-.identity p+p{color:#c0d6eb}
-.orbits{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:6%;margin:10px 0}
-.dial{position:relative;width:min(100%,max(335px,57svh));aspect-ratio:1;margin:auto}
-.dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:#afdcff50;stroke-width:1}
-.dial svg>circle:first-of-type{transform-origin:center;animation:turn 88s linear infinite}
-.dial svg>circle:nth-of-type(3){transform-origin:center;animation:turn 60s linear infinite reverse}
-.dial .pointer{transform-origin:center;transform:rotate(var(--angle,0deg));stroke:#ffdc92;stroke-width:1.4;transition:transform .68s var(--ease);filter:drop-shadow(0 0 4px #ffbb59)}
-.dial button{
-  position:absolute;top:var(--y);left:var(--x);translate:-50% -50%;margin:0;
-  line-height:1.4;width:max-content;min-width:54px;font-size:clamp(14px,1.32vw,17px);
-  padding:8px 5px;text-shadow:0 1px 5px #020819,0 0 9px #020819;transition:color .28s;
-}
-.dial button:before{
-  content:"";display:block;width:14px;height:14px;background:#d4edff;
-  margin:0 auto 8px;rotate:45deg;box-shadow:0 0 14px #9adfff,0 0 0 5px #96d5ff22;
-  transition:scale .38s var(--ease),rotate .55s var(--ease),background .3s
-}
-.dial button:is(.selected,:hover,:focus-visible){color:var(--gold)}
-.dial button.selected:before{scale:1.22;rotate:135deg;background:#ffeeac;box-shadow:0 0 19px #ffc360,0 0 0 4px #ffcc6333}
-.dial button[aria-expanded=true]:before{rotate:225deg;outline:1px solid #ffde9e;outline-offset:5px}
-.reading{min-height:400px;display:grid;align-content:center;position:relative;isolation:isolate}
-.reading:before{content:"";position:absolute;inset:-6% 0;background:radial-gradient(ellipse,#010719ab,transparent 70%);z-index:-1}
-.reading h3{font-size:clamp(24px,2.4vw,34px);line-height:1.32;margin:12px 0;letter-spacing:-.04em;text-wrap:balance}
-.reading p{font-size:16px;line-height:1.83;color:#d3e4f6}
-.reading .unfold{margin:18px 0 0;min-height:44px;color:var(--gold);border-bottom:1px solid #efc89065}
-.unfold:after{content:" ＋"}
-.expanded .unfold{display:none}
-.evidence{margin-top:16px}
-.evidence a{display:block;position:relative;padding:10px 26px 10px 0;border-top:1px solid #a2cee83b;font-size:14px;color:#c3dcf7;line-height:1.55}
-.evidence b{display:block;font-size:16px;color:#fff}
-.evidence a:after{content:"→";position:absolute;top:15px;right:3px}
-.evidence a:is(:hover,:focus-visible) b{color:var(--gold)}
-.profile-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 4vw;border-top:1px solid #accbf738;padding-top:14px}
-.profile-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--sky)}
-.profile-links a:hover{color:var(--gold)}
 #activity,#contact{padding-top:clamp(12px,4vw,48px)}
 .year-picks{display:flex;gap:18px;flex-wrap:wrap}
 .year-picks button{margin:0;color:#c9d8ed;min-height:44px;font-size:17px}
@@ -374,15 +333,6 @@ body:has(.profile:not([hidden])) .space{opacity:.42;transform:scale(1.06)}
 #contact details a:is(:hover,:focus-visible){color:var(--gold)}
 @media(max-width:760px){
   header{gap:12px}
-  .profile{padding-top:8px}
-  .orbits{display:block}
-  .dial{width:min(100%,330px)}
-  .dial button{font-size:13px}
-  .dial button:before{width:10px;height:10px;margin-bottom:6px}
-  .identity p,.reading p{font-size:14px}
-  .reading{min-height:0;display:block;margin:6px 0 16px}
-  .reading h3{font-size:23px}
-  .profile-links a{font-size:14px}
   .commit-list a{grid-template-columns:1fr auto;gap:5px}
   .commit-list b{grid-column:1/-1;grid-row:2;font-size:15px}
   .commit-list code{grid-column:2;grid-row:1}
@@ -391,7 +341,7 @@ body:has(.profile:not([hidden])) .space{opacity:.42;transform:scale(1.06)}
   header{font-size:12px;gap:9px;padding:0 3vw}
   .brand{gap:4px;font-size:12px;letter-spacing:.08em}
   .brand i{font-size:20px}
-  .identity p+p{font-size:13px}
+
 }
 
 .chronicle{grid-column:1/-1;grid-row:4;width:100%;text-align:left;padding-top:32px;order:3}
@@ -405,4 +355,38 @@ body:has(.profile:not([hidden])) .space{opacity:.42;transform:scale(1.06)}
   .chronicle span{grid-column:2}
   .chronicle b{font-size:15px}
   .chronicle time{font-size:13px}
+}
+
+/* Reading view */
+body:has(.profile:not([hidden])){background:#0b111c}
+body:has(.profile:not([hidden])) :is(canvas,#motion,.fast-about){display:none}
+body:has(.profile:not([hidden])) .space{opacity:.10;mask-image:linear-gradient(120deg,black,transparent 63%)}
+body:has(.profile:not([hidden])) header{width:min(90%,1080px);padding:0;margin:auto;border-bottom:1px solid #a0b6ce30}
+.browse-stars{margin-left:auto;color:#bdcde2}
+.profile{width:min(90%,1080px);display:grid;grid-template-columns:32% 1fr;gap:9%;align-items:start;padding:clamp(38px,7vh,88px) 0 80px}
+.profile h1{font-size:clamp(46px,5vw,72px);line-height:1.2;letter-spacing:-.065em;margin:12px 0}
+.profile h2{color:#a9c9ed;font-weight:600;font-size:16px;letter-spacing:.03em;margin-bottom:12px}
+.profile small{font-size:14px;letter-spacing:0;color:#a8b9cf}
+.identity small{color:#ffdfaa;font-size:18px;font-weight:600}
+.identity p:first-of-type{font-size:15px;color:#c6d3e3;margin:0 0 26px}
+.profile p{margin:10px 0;line-height:1.82;color:#d5dfec;text-wrap:pretty}
+.profile b{margin-right:6px;color:#fff}
+.profile a{display:inline-block;color:#acd7ff;font-size:15px;text-decoration:underline;text-decoration-color:#8fc2ef60;text-underline-offset:5px}
+.profile a:is(:hover,:focus-visible){color:var(--gold)}
+.identity>a,.resume article>a,.profile-links a{padding:10px 0;margin-right:18px}
+.resume article{border-top:1px solid #849cb845;padding:20px 0 25px}
+.resume h3{font:600 clamp(26px,3vw,38px)/1.18 system-ui,sans-serif;letter-spacing:-.04em;margin:6px 0 15px}
+.resume details{border-top:1px solid #849cb845}
+.resume summary{color:#e4edf8;border:0;padding:15px 0;margin:0;font-weight:600}
+.resume details[open]{padding-bottom:18px}
+.resume details p,.resume details a{font-size:15px}
+.profile-links{padding-top:12px;border-top:1px solid #849cb845}
+@media(min-width:821px){.identity{position:sticky;top:44px}}
+@media(max-width:820px){
+ .profile{display:block;max-width:600px;padding-top:26px}
+ .identity{margin-bottom:28px}
+ .identity p:first-of-type{margin-bottom:12px}
+ .profile p{font-size:15px}
+ .profile h1{margin:5px 0}
+ .resume article>a,.profile-links a{margin-right:10px;font-size:14px}
 }

@@ -4,7 +4,7 @@ const back = $('#back');
 const pages = [...document.querySelectorAll('main > section')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const ease = 'cubic-bezier(.18,.76,.22,1)';
-let current = $('#home');
+let current = $('#about');
 let moving;
 let origin;
 
@@ -114,7 +114,7 @@ function draw(now) {
     ctx.lineTo(b.x,b.y);
     ctx.stroke();
   }
-  if (moving && !document.hidden) frame=requestAnimationFrame(draw);
+  if (moving && !document.hidden && current.id!=='about') frame=requestAnimationFrame(draw);
 }
 function setMotion(enabled) {
   moving=enabled;
@@ -243,13 +243,10 @@ function previewFor(page) {
   const block=element('div');
   const title=page.querySelector('h2').textContent;
   if (page.id==='about') {
-    block.append(element('h3','변준영'),element('p',page.querySelector('.identity p').textContent));
-    for (const [i,button] of topics.entries()) {
-      const link=element('a');
-      link.href='#about/'+panels[i].id.slice('experience-'.length);
-      const text=element('span',button.textContent);
-      text.append(element('small',panels[i].querySelector('h3').textContent));
-      link.append(text);
+    block.append(element('h3','변준영'),element('p','게임 클라이언트 개발 · 한국공학대학교 게임공학과'));
+    for (const [name,key] of [['대표 프로젝트와 담당 업무','about'],['활동 이력','record'],['GitHub 개발 기록','activity']]) {
+      const link=element('a',name);
+      link.href='#'+key;
       block.append(link);
     }
     return block;
@@ -343,76 +340,11 @@ function addPreviews(map) {
   });
   activate(nav.querySelector('.star'));
 }
-// One dial, two levels of detail. Keep a selected topic open while reading its links.
 const profile=$('#about');
-const dial=profile.querySelector('.dial');
-const topics=[...dial.querySelectorAll('button')];
-const panels=topics.map(button=>document.getElementById(button.getAttribute('aria-controls')));
-let selected=0, expanded=false, dialAngle=0;
-function revealTopic(index,open,remember=false) {
-  if (index<0 || index>=topics.length) return;
-  const delta=(index-selected)*60;
-  dialAngle+=delta>180 ? delta-360 : delta< -180 ? delta+360 : delta;
-  dial.style.setProperty('--angle',dialAngle+'deg');
-  selected=index;
-  expanded=open;
-  if (remember) {
-    const suffix=open ? '/'+panels[index].id.slice('experience-'.length) : '';
-    history.replaceState(history.state,'','#about'+suffix);
-  }
-  for (const [i,button] of topics.entries()) {
-    const active=i===index;
-    button.classList.toggle('selected',active);
-    button.setAttribute('aria-expanded',String(active && open));
-    button.setAttribute('aria-pressed',String(active));
-    panels[i].hidden=!active;
-    panels[i].querySelector('.evidence').hidden=!active || !open;
-  }
-  profile.classList.toggle('expanded',open);
-  const panel=panels[index];
-  if (moving && !profile.hidden) {
-    const target=open ? panel.querySelector('.evidence') : panel;
-    target.animate([{opacity:.35,transform:'translateY(8px)'},{opacity:1,transform:'none'}],
-      {duration:340,easing:ease});
-  }
-}
-for (const [i,button] of topics.entries()) {
-  const panel=panels[i];
-  const more=element('button','관련 경험 펼치기');
-  more.className='unfold';
-  panel.append(more);
-  const toggle=()=>{
-    const open=i!==selected || !expanded;
-    revealTopic(i,open,true);
-    if (open && innerWidth<761 && panel.getBoundingClientRect().bottom>innerHeight) {
-      panel.scrollIntoView({block:'nearest',behavior:moving?'smooth':'instant'});
-    }
-  };
-  button.onclick=toggle;
-  more.onclick=()=>{
-    toggle();
-    panel.querySelector('a').focus({preventScroll:true});
-  };
-  function preview() {
-    if (!expanded && i!==selected && !profile.querySelector('.unfold:focus')) revealTopic(i,false);
-  }
-  button.onpointermove=event=>{if (event.pointerType==='mouse') preview();};
-  button.onfocus=preview;
-  button.onkeydown=event=>{
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const step={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const next=(i+step+topics.length)%topics.length;
-    revealTopic(next,expanded,expanded);
-    topics[next].focus();
-  };
-}
-revealTopic(0,false);
 profile.addEventListener('click',event=>{
   const link=event.target.closest('a[href^="#"]');
   if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-    shortcut={from:location.hash.slice(1),to:link.hash};
+    shortcut={from:'about',to:link.hash};
   }
 });
 
@@ -421,12 +353,9 @@ for (const map of document.querySelectorAll('.map[data-parent]')) addPreviews(ma
 function show(initial=false) {
   if (location.hash==='#main') { $('#main').focus(); return; }
   const key=location.hash==='#knowledge' ? 'work' : location.hash.slice(1);
-  const [section,topic]=key.split('/');
-  const next=pages.find(p=>p.id===section) || $('#home');
-  if (next===profile) {
-    const index=panels.findIndex(p=>p.id==='experience-'+topic);
-    revealTopic(index<0 ? selected : index,index>=0);
-  }
+  const section=key.split('/')[0];
+  const next=pages.find(p=>p.id===section) || profile;
+  $('.browse-stars').hidden=next!==profile;
   $('.fast-about').hidden=next===profile;
   const from=origin?.hash===location.hash ? origin : {x:w/2,y:h/2};
   origin=null;
@@ -436,6 +365,7 @@ function show(initial=false) {
   current.hidden=true;
   current=next;
   current.hidden=false;
+  draw(performance.now());
   back.hidden=!next.dataset.parent;
   if (shortcut?.to===location.hash) {
     history.replaceState({fromMap:shortcut.from},'');
@@ -443,9 +373,8 @@ function show(initial=false) {
   shortcut=null;
   const fromMap=history.state?.fromMap;
   const previous=pages.find(page=>page.id===fromMap && page.classList.contains('map'));
-  const fromProfile=fromMap==='about' || panels.some(p=>fromMap==='about/'+p.id.slice('experience-'.length));
-  back.href='#'+(fromProfile ? fromMap : previous?.id || next.dataset.parent || 'home');
-  document.title=next.querySelector('h1,h2').textContent+' · Jun1188';
+  back.href='#'+(fromMap==='about' ? 'about' : previous?.id || next.dataset.parent || 'home');
+  document.title=next===profile ? '변준영 · 게임 클라이언트 개발' : next.querySelector('h1,h2').textContent+' · Jun1188';
   scrollTo(0,0);
   if (!initial) {
     next.tabIndex=-1;
@@ -466,9 +395,6 @@ function show(initial=false) {
 addEventListener('hashchange',()=>show());
 addEventListener('keydown',e=>{
   if (e.key!=='Escape' || back.hidden) return;
-  if (current===profile && expanded) {
-    revealTopic(selected,false,true);
-    topics[selected].focus();
-  } else back.click();
+  back.click();
 });
 show(true);

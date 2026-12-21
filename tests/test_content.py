@@ -16,8 +16,8 @@ class Content(unittest.TestCase):
  def setUpClass(cls):
   cls.text=(ROOT/'index.html').read_text();cls.doc=Document();cls.doc.feed(cls.text)
  def test_identity(self):
-  hero=self.text.split('<section id="atlas"')[0]
-  self.assertIn('게임 개발 · AI 도구 · 개발자 커뮤니티',hero);self.assertNotIn('한국공학대학교',hero)
+  self.assertIn('게임 클라이언트 개발',self.text)
+  self.assertIn('한국공학대학교 게임공학과 재학',self.text)
  def test_structure(self):
   self.assertEqual(1,self.doc.h1);self.assertEqual(len(self.doc.ids),len(set(self.doc.ids)))
   for href in self.doc.links:
@@ -51,13 +51,10 @@ class Content(unittest.TestCase):
  def test_profile(self):
   import re
   section=self.text.split('<section id="about"')[1].split('</section>')[0]
-  controls=re.findall(r'aria-controls="(experience-[a-z]+)"',section)
-  self.assertEqual(len(set(controls)),6)
-  for target in controls:
-   self.assertIn('id="'+target+'"',section)
-  for key in ['record','activity','contact']:
+  self.assertEqual(section.count('<article>'),2)
+  for key in ['record','activity','contact','coredawn','chaos-tank-arena']:
    self.assertIn('href="#'+key+'"',section)
-  for keyword in ['PlayX4','UniJam','GXG','게임 기획','DevRel','AI Native','한국공학대학교 게임공학과']:
+  for keyword in ['PlayX4','UniJam','GXG','게임 기획','AI 활용','개발자 커뮤니티','한국공학대학교 게임공학과']:
    self.assertIn(keyword,section)
  def test_recent_public_examples_and_rendering(self):
   import json
