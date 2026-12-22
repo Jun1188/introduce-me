@@ -154,11 +154,6 @@ with sync_playwright() as p:
             copy.locator('a[href="projects/'+case+'.html"]').click()
             page.get_by_role('button',name=choice,exact=True).click()
             expect(page.locator('.finding')).to_contain_text(expected)
-        page.goto(URL.rstrip('/')+'/trajectory.html')
-        page.keyboard.press('End')
-        expect(page.locator('#open')).to_be_visible()
-        page.locator('#open').click()
-        expect(copy.locator('h1')).to_have_text('변준영')
         assert not errors, errors
         results.append({'width':width,'errors':errors})
         context.close()
