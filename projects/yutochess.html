@@ -22,6 +22,13 @@
 </div>
 
 <div class="study">
+<section class="engineering evidence">
+<small>회귀 검사 · 도착 칸 더블클릭</small><h2>칸 설명이 이동 입력을 가로채던 오류</h2>
+<div class="outcome"><span>이동 실패</span><span aria-hidden="true">→</span><strong>이동 성공</strong></div>
+<p>도착 칸과 설명 버튼이 같은 좌표를 사용했습니다. 이동 단계에서 경로를 먼저 등록하고, 설명 버튼은 뽑기·선택·재투척 단계에서만 등록했습니다. 같은 더블클릭을 재현한 검사가 수정 전 실패에서 수정 후 통과로 바뀌었습니다.</p>
+<details><summary>입력 규칙을 UI 네 곳에서 공유한 이유</summary><p>칸마다 우선순위를 고치는 방식으로는 창을 열었을 때 손패와 보드가 따로 반응할 수 있습니다. 후속 작업에서 프레임마다 행동 트리를 한 번 평가하고 보드·베팅 대상·칸 설명·손패가 같은 판정을 읽도록 했습니다.</p></details>
+<p>수정 당시 312/312 통과. 후속 구조 변경 때 검사 4개를 추가해 316/316 통과했습니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/8ab6b0fee">커밋과 변경 내역 ↗</a>　<a href="flow.html">입력 구조와 검사 기록 →</a>
+</section>
 <div class="lab" data-lab="yutochess" hidden>
   <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">공격 배율 1 · 추가 피해 0 · 레벨 0인 카드 예시</p></div>
   <div><small>조건을 바꿔 보는 구현 예시</small><h2>같은 공격 카드의 피해가 달라지는 이유</h2>

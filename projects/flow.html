@@ -15,6 +15,13 @@
 <main class="study">
 <div class="case-head"><small>윷토체스 · 게임 속 AI</small>
 <h1>클릭 한 번에 동작도 하나만</h1><p>소지품을 확인하는 클릭이 보드 이동까지 실행하면 차례를 잃습니다. 게임 AI가 행동을 선택할 때 쓰는 행동 트리를 응용해 현재 입력을 어느 화면이 받을지 정했습니다.</p></div>
+<section class="engineering evidence">
+<small>개발 기록 · 입력 우선순위</small><h2>UI 네 곳이 같은 클릭을 다르게 해석하지 않도록</h2>
+<div class="outcome"><span>검사 312개</span><span aria-hidden="true">→</span><strong>316개 통과</strong></div>
+<p>키 입력의 중첩 조건을 모달과 플레이 단계별 트리로 분리했습니다. 보드 입력은 View를 만들 때 한 번 평가합니다. 결과를 공유하는 네 곳 모두 같은 잠금 상태를 보므로 팝업 아래의 보드가 따로 활성화되지 않습니다.</p>
+<details><summary>구조 변경 후 무엇을 확인했나</summary><p>행동 트리의 기본 동작, 모달 우선순위, 보드와 손패의 입력 조건, 키 격리에 검사 4개를 추가했습니다. 68줄은 기존 키 분기의 규모이고 1회는 보드 판정 주기입니다.</p></details>
+<p>기존 312개에서 316개로 검사 범위를 늘렸습니다. 정적 64장면과 시뮬레이션 30판에서 보고된 문제는 각각 0건입니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/521100ae99">커밋과 변경 내역 ↗</a>
+</section>
 <div class="lab" data-lab="flow" hidden>
   <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">BOARD_INPUT_TREE · MOVE 단계의 세 가지 분기</p></div>
   <div><small>조건을 바꿔 보는 구현 예시</small><h2>이동 차례에 창이 겹치면?</h2>

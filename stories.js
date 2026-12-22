@@ -27,9 +27,6 @@ function storyFigure(id,rows,animate) {
   };
   const stock={
     cafe:['cafe',1,'재료보다 질문의 속성을 먼저 확인한 결과'],
-    coredawn:['coredawn',1,'보급이 끊긴 포탑은 즉시 공격 대신 대기합니다.'],
-    yutochess:['yutochess',1,'공격력 40 · 레벨 0인 카드의 피해 예시',40],
-    hub:['hub',2,'PC A가 점유를 반납한 뒤 PC B가 작업을 인계받습니다.'],
     orders:['orders',1,'주문 단어가 있어도 질문에 맞는 답은 아닐 수 있습니다.'],
     enemy:['enemy',1,'25m · 오른쪽 정면에서 60°인 표적을 경계 상태에서 감지',60,25],
     flow:['flow',1,'소지품 창이 열린 동안 이동 입력은 차단됩니다.']
@@ -42,7 +39,25 @@ function storyFigure(id,rows,animate) {
     handoff:['인계 문서','기존 문서에서 최신 판단 근거로 연결']
   };
   let body='',note='';
-  if(stock[id]){
+  if(id==='coredawn'){
+    body=text(220,35,'자동 실행 · 입력 예외')+
+      text(111,115,'67,656건','big')+text(341,115,'0건','big')+
+      path('M43 148H180M276 148H406')+path('M192 108H247l-10 -9m10 9-10 9','flux')+
+      text(111,191,'장치 접근')+text(341,191,'장치 확인 후 반환');
+    note='FactoryTest.Update · 입력 장치가 없을 때';
+  } else if(id==='yutochess'){
+    body=text(220,38,'도착 칸 더블클릭','big')+
+      path('M220 57V93H109V132')+path('M220 57V93H331V132','flux')+
+      circle(109,151,13,'dim')+circle(331,151,13,'hot')+
+      text(109,201,'이전 · 설명 열림')+text(331,201,'수정 · 이동 성공','correct');
+    note='같은 입력으로 수정 전 실패와 수정 후 통과 확인';
+  } else if(id==='hub'){
+    body=many(4,i=>circle(58,46+i*52,9,'shine')+path('M68 '+(46+i*52)+'L210 124','flux'))+
+      circle(220,124,51,'hot')+text(220,129,'작업 큐','reply')+
+      path('M271 124H376','flux')+circle(377,124,10,'shine')+
+      text(68,240,'요청 4건')+text(368,240,'알림 1건');
+    note='같은 수신자에게 보낸 동시 요청 · 격리 검사';
+  } else if(stock[id]){
     const [model,phase,label,...args]=stock[id];
     body=window.studyModels[model].draw(phase,...args)[0];
     note=label;

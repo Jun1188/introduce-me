@@ -22,6 +22,13 @@
 </div>
 
 <div class="study">
+<section class="engineering evidence">
+<small>실행 로그 · Unity 배치 모드</small><h2>마우스가 없을 때 매 프레임 쌓이던 예외</h2>
+<div class="outcome"><span>67,656건</span><span aria-hidden="true">→</span><strong>0건</strong></div>
+<p>FactoryTest.Update가 입력 장치가 없는 환경에서도 매 프레임 마우스 버튼을 읽었습니다. Mouse.current가 비어 있으면 입력 처리에서 바로 반환하도록 바꿨습니다. 이 수치는 해당 자동 실행에서 기록한 예외 횟수입니다.</p>
+<details><summary>건물 철거 후에도 칸이 막히던 문제</summary><p>씬 오브젝트와 공장 시뮬레이션의 건물 데이터가 따로 남을 수 있었습니다. 시뮬레이션이 건물을 지우면 Removed 이벤트로 화면과 연결 정보를 정리하고, 화면에서 먼저 파괴하면 OnDestroy에서 그리드 점유를 해제합니다. 씬 종료 시에는 새 아이템이 생성되지 않도록 이 경로를 건너뜁니다.</p></details>
+<p>씬 통합 22/22 · 헤드리스 시뮬레이션 10/10 통과. 양방향 제거를 별도 사례로 확인했습니다.</p><a href="https://github.com/Jun1188/CoreDawn/commit/11a63ca20">커밋과 변경 내역 ↗</a>
+</section>
 <div class="lab" data-lab="coredawn" hidden>
   <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">BattleTower.cs · 발사 직전의 세 가지 상태</p></div>
   <div><small>조건을 바꿔 보는 구현 예시</small><h2>보급이 끊겨도 쏠 수 있을까?</h2>

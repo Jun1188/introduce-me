@@ -8,3 +8,13 @@
 .engineering summary{cursor:pointer;padding:.5rem 0}
 .engineering details p{margin:1em 0}
 .engineering tbody tr:hover{background:#83ceff0c}
+
+.evidence{margin:0;padding:clamp(26px,4vw,52px) 0}
+.evidence h2{margin:.35em 0;font-size:clamp(23px,2.5vw,36px);line-height:1.32}
+.evidence small,.evidence a{color:#a7dbff}
+.evidence p{margin:.8em 0;max-width:68ch;color:#dae6f4;line-height:1.75}
+.evidence .outcome{display:flex;align-items:center;gap:.55em;color:#b8dff9;font-size:clamp(18px,3.3vw,44px);letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.25;margin:.8em 0}
+.outcome strong{color:#ffda93}
+.evidence a{display:inline-block;padding:.4em 0}
+@media(prefers-reduced-motion:no-preference){.outcome strong{animation:result-in .65s ease-out both}}
+@keyframes result-in{from{opacity:.25;transform:translateX(-.3em)}}
