@@ -559,7 +559,7 @@ body:has(.journey:not([hidden])) .space{
  .reading-light :is(button,a){margin:0 8px}
 }
 
-.journey{isolation:isolate;clip-path:inset(0 -5vw);overflow:clip;overflow-clip-margin:4vw}
+.journey{isolation:isolate;clip-path:inset(0 -5vw);overflow:clip;overflow-clip-margin:0}
 body:has(.journey:not([hidden])){overflow-x:clip}
 .orbit-demo.scene figure>img{display:none}
 .focus-star img{position:absolute;inset:21%;width:58%;height:58%;object-fit:cover;border-radius:50%;z-index:1;box-shadow:0 0 0 1px #ffe8b8,0 0 25px #ffcd8461}
@@ -631,7 +631,7 @@ body[data-view=detail] .journey:has(.orbit-demo:not([hidden])) .focus-star{top:5
 body[data-view=detail] .reading-light h1{font-size:clamp(32px,3.85vw,56px)}
 body[data-view=detail] .reading-light p{line-height:1.61;margin:14px 0}
 body[data-view=detail] .reading-light{isolation:isolate}
-body[data-view=detail] .reading-light:before{content:"";position:absolute;z-index:-1;inset:-24% -15%;background:radial-gradient(ellipse,#030d21d9,transparent 74%);pointer-events:none}
+body[data-view=detail] .reading-light:before{content:"";position:absolute;z-index:-1;inset:-20% 0;background:radial-gradient(ellipse,#030d21d9,transparent 74%);pointer-events:none}
 @media(max-width:820px){
  .reading-light.peek-copy p{margin:10px auto 16px}
  .reading-light.peek-copy .insight{max-width:min(92%,410px)}
