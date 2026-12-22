@@ -524,8 +524,12 @@ function renderOrbit(initial=false) {
     plane.append(star);
     cards.push(star);
     const preview=()=>{if(revision===tick&&!entry) describe(child);};
-    star.onpointermove=e=>{if(e.pointerType!=='touch')preview();};
-    star.onfocus=preview;
+    star.onpointermove=e=>{if(e.pointerType!=='touch'&&!touching)preview();};
+    // A touch-generated focus can reflow the caption before the browser sends click.
+    let touching=false;
+    star.onpointerdown=e=>{touching=e.pointerType==='touch';};
+    star.onpointercancel=star.onblur=()=>{touching=false;};
+    star.onfocus=()=>{if(!touching)preview();};
     if(moving&&branches.length>1) {
       star.animate([
         {opacity:0,transform:'scale(.42)'},{opacity:1,transform:'scale(1.06)',offset:.72},
