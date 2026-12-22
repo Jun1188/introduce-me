@@ -6,6 +6,8 @@
 <title>모두의 카페 · 기술 문서 · 변준영</title>
 <link rel="icon" href="../favicon.svg">
 <link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="lab.css">
+<script defer src="lab.js"></script>
 </head>
 <body style="--accent:#ffd098">
 <header><a href="../index.html#cafe">← 포트폴리오</a><span>변준영 · 기술 문서</span></header>
@@ -19,6 +21,12 @@
 </div>
 
 <div class="study">
+<div class="lab" data-lab="cafe" hidden>
+  <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">OrderFactReply · 당도 1인 커피의 대체 답변</p></div>
+  <div><small>조건을 바꿔 보는 구현 예시</small><h2>재료를 묻는 걸까, 맛을 묻는 걸까?</h2>
+  <div class="controls" role="group" aria-label="재료를 묻는 걸까, 맛을 묻는 걸까?"></div>
+  <div class="finding" aria-live="polite"><strong></strong><p></p></div><a href="orders.html">생성 대사의 관련성 검사 →</a></div>
+</div>
 <section><small>그래픽스 파이프라인</small>
 <h2>주문 한 건이 대화창에 나오기까지</h2><p>Unity가 카페 장면을 그리고 대화 UI가 현재 손님과 대화 기록을 표시합니다. 제가 고친 부분은 대화창에 전달할 답을 결정하는 과정입니다.</p>
 <ol><li><b>시점과 장면</b><p>1인칭 카메라로 손님과 카운터를 보여 줍니다.</p></li>
@@ -31,11 +39,11 @@
   <details open>
     <summary>잡담은 자유롭게, 주문은 메뉴에 맞게</summary>
     <div class="decision"><div><span class="label">문제와 대안</span><p>최근 대화만 따라가면 잡담 직후의 주문 질문도 잡담으로 이어집니다. 반대로 모든 질문에 고정 대사를 쓰려면 손님별 표현과 메뉴 조합을 일일이 작성해야 합니다.</p></div>
-    <div><span class="label">선택과 그 이유</span><p>주문 관련 질문일 때만 잡담 예시를 제외하고 방금 주문한 음료의 온도·우유·단맛·탄산 등을 프롬프트에 넣었습니다. 캐릭터의 말투는 유지하면서 메뉴가 바뀔 때 수정할 정보를 한곳에 모았습니다.</p></div></div>
+    <div><span class="label">선택과 그 이유</span><p>주문한 음료의 온도·우유·단맛·탄산 등을 프롬프트에 넣고 메뉴명은 가렸습니다. 주문 관련 질문일 때는 잡담 예시를 제외했습니다. 캐릭터의 말투는 유지하면서 메뉴가 바뀔 때 수정할 정보를 한곳에 모았습니다.</p></div></div>
   </details>
   <details>
     <summary>“이 커피 달아요?”에 왜 “커피가 들어가요”라고 했을까</summary>
-    <div class="decision"><div><span class="label">문제와 대안</span><p>생성한 답에 음료 특징이 빠지면 게임 데이터로 답합니다. 그런데 이 대체 규칙에서 ‘커피’를 먼저 검사해 단맛 질문을 재료 확인으로 해석했습니다. Codex 리뷰가 이 반례를 찾았습니다.</p></div>
+    <div class="decision"><div><span class="label">문제와 대안</span><p>생성한 답에서 주문 단서가 전혀 잡히지 않으면 게임 데이터로 답합니다. 그런데 이 대체 규칙에서 ‘커피’를 먼저 검사해 단맛 질문을 재료 확인으로 해석했습니다. Codex 리뷰가 이 반례를 찾았습니다.</p></div>
     <div><span class="label">선택과 그 이유</span><p>‘달아요’ 같은 속성 표현을 먼저 판정하고 당도 값으로 답하게 했습니다. 당도 값이 1이면 “살짝 달아요”입니다. 같은 질문을 모델에 다시 보내지 않고 이미 가진 데이터로 처리합니다.</p></div></div>
   </details>
 </section>

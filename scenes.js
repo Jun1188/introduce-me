@@ -135,15 +135,6 @@
       label(351,32,'PC A')+label(351,93,'PC B')+(i===1?path('M283 22a21 21 0 1 0 10 -13',true):''));
   });
 
-  choices('creating','C++ · 호출 후 원본 값 비교',[
-    ['값 전달','복사본만 바뀝니다. 원본 n은 3입니다.'],
-    ['참조 전달','매개변수가 원본을 가리키므로 n이 4가 됩니다.']
-  ],(view,i)=>{
-    const code=node('pre');
-    code.append('void add(int'+(i?'&':'')+' x) { ++x; }\nint n = 3;\nadd(n);  ',node('strong','// n = '+(i?4:3)));
-    view.replaceChildren(code);
-  });
-
   choices('foundation','창립 멤버 약 20명 · 활동 구성 예시',[
     ['한 동아리','한 점은 한 명을 뜻합니다. 약 20명이 함께 시작했습니다.'],
     ['소규모 팀','스터디에서 만난 학생들이 제작 팀을 만드는 과정을 표현한 예시입니다.']

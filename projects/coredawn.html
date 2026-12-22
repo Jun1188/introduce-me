@@ -6,6 +6,8 @@
 <title>CoreDawn · 기술 문서 · 변준영</title>
 <link rel="icon" href="../favicon.svg">
 <link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="lab.css">
+<script defer src="lab.js"></script>
 </head>
 <body style="--accent:#ffc378">
 <header><a href="../index.html#coredawn">← 포트폴리오</a><span>변준영 · 기술 문서</span></header>
@@ -19,6 +21,12 @@
 </div>
 
 <div class="study">
+<div class="lab" data-lab="coredawn" hidden>
+  <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">BattleTower.cs · 발사 직전의 세 가지 상태</p></div>
+  <div><small>조건을 바꿔 보는 구현 예시</small><h2>보급이 끊겨도 쏠 수 있을까?</h2>
+  <div class="controls" role="group" aria-label="보급이 끊겨도 쏠 수 있을까?"></div>
+  <div class="finding" aria-live="polite"><strong></strong><p></p></div></div>
+</div>
 <section><small>그래픽스 파이프라인</small>
 <h2>채굴 지점이 월드 맵에 표시되기까지</h2><p>게임 상태를 3D 월드와 2D 지도에 각각 어떻게 보여 주는지 정리했습니다. 제 작업은 노드 배치와 지도 표시입니다.</p>
 <ol><li><b>자원 배치</b><p>WorldPopulator에서 광물의 위치와 점유 크기를 정합니다.</p></li>
@@ -30,8 +38,8 @@
 <section><h2>설계에서 내린 결정</h2>
   <details open>
     <summary>탄약이 없는데도 포탑이 공격한 이유</summary>
-    <div class="decision"><div><span class="label">문제와 대안</span><p>기존에는 탄약을 구하지 못해도 탄 정의가 없는 경우와 똑같이 처리했습니다. 탄이 없을 때 발동하는 즉시 공격 경로가 보급 부족까지 가려 버렸습니다.</p></div>
-    <div><span class="label">선택과 그 이유</span><p>NextRound의 성공 여부와 탄 데이터 값을 분리했습니다. 탄 소모에 실패하면 Starved 상태로 멈춥니다. 기존 즉시 공격은 유지하면서 발사 직전에 한 번만 보급 여부를 판단합니다.</p></div></div>
+    <div class="decision"><div><span class="label">문제와 대안</span><p>기존에는 탄약을 구하지 못해도 탄 정의가 없는 경우와 똑같이 처리했습니다. 보급 모듈이 있는 포탑과 테스트 장면에 바로 둔 포탑 모두 같은 null 값을 돌려줬기 때문입니다.</p></div>
+    <div><span class="label">선택과 그 이유</span><p>NextRound의 성공 여부와 탄 데이터 값을 분리했습니다. 탄 소모에 실패하면 Starved 상태로 멈춥니다. 보급 모듈이 있으면 HasAmmo와 TryConsumeRound가 모두 성공해야 합니다. 직접 배치한 포탑은 기본 탄을 쓰므로 기존 장면을 고칠 필요가 없습니다. 오라 타워에도 같은 검사를 적용했습니다.</p></div></div>
   </details>
   <details>
     <summary>광물의 크기를 생성할 때 맞춘 이유</summary>

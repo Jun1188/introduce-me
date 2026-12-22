@@ -7,9 +7,9 @@
 <title>변준영 · 게임 클라이언트 개발</title>
 <meta name="description" content="변준영의 게임 개발과 기획, AI 도구, 개발자 커뮤니티와 행사 운영 기록">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=sky-07">
-<script defer src="scenes.js?v=sky-07"></script>
-<script defer src="app.js?v=sky-07"></script>
+<link rel="stylesheet" href="style.css?v=sky-08">
+<script defer src="scenes.js?v=sky-08"></script>
+<script defer src="app.js?v=sky-08"></script>
 <style>@media (scripting: enabled){#main:not([hidden]){animation:wait-for-sky 1.5s step-end}@keyframes wait-for-sky{from{visibility:hidden}to{visibility:visible}}}</style>
 <noscript><style>
 #motion,canvas{display:none}
@@ -93,7 +93,7 @@ main .map[hidden] nav{margin:auto}
         <span class="action">펼치기</span>
       </summary>
       <div class="evidence">
-<p><a href="#yutochess">윷토체스</a>에서 이동 거리가 정해진 뒤 스킬 세 장 중 하나를 고르고 상점에서 덱을 편집하는 규칙을 설계했습니다.</p>
+<p><a href="#yutochess">윷토체스</a>는 AI와 협업해 기획부터 구현까지 100% 혼자 담당한 개인 프로젝트입니다. 이동과 덱 전투를 연결했습니다.</p>
       <p>게임인재원 AI 해커톤에서 만든 <a href="#cafe">모두의 카페</a>에서는 “이 커피 달아요?”라는 질문에 재료 이름보다 음료 속성을 먼저 확인하도록 답변 로직을 고쳤습니다.</p>
       <p>Claude와 구현한 대화를 Codex가 검토했습니다. <a href="https://github.com/Jun1188/ai-hack-gameJam/commit/96c373f4e">오류를 재현한 커밋</a>과 탱크 게임의 <a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/blob/main/docs/junDevLog-2026-12-05.md">개발 로그</a>에 작업 근거를 남겼습니다.</p>
       <p><a href="projects/ai-hub.html">AI Hub와 공유 저장소</a>로 여러 PC에서 AI 작업을 이어갑니다. 보안을 위해 공개한 코드는 원본의 일부입니다.</p>
@@ -104,14 +104,14 @@ main .map[hidden] nav{margin:auto}
         <i class="beacon" aria-hidden="true"></i>
         <span class="sequence" aria-hidden="true">03</span>
         <strong>개발자 커뮤니티와 행사 운영 · DevRel</strong>
-        <span class="abstract">게임 개발 동아리 IDIOTS를 세우고 ID CUP의 기획부터 연사 섭외, 주최까지 맡았습니다.</span>
+        <span class="abstract">게임 개발 동아리 IDIOTS를 창립하고 ID CUP과 온라인 컨퍼런스 ID_con을 기획하고 주최했습니다.</span>
         <span class="action">펼치기</span>
       </summary>
       <div class="evidence">
 <p>ID CUP에 블루 아카이브 총괄 PD, 2K 서버 프로그래머, 인디 게임 개발사 대표, 게임 기획 교수님을 직접 초빙했습니다.</p>
 <p><a href="#community">IDIOTS</a>의 UNIDEV 합류를 주선했습니다. 학교 대표자와 행사팀 임원으로 Unicon과 UniJam 기획에 참여했습니다.</p>
-      <p><a href="#events">ID_con</a>은 직접 현업 개발자를 섭외해 주관했습니다. UniJam에서는 게임잼 운영, PlayX4에서는 연합 부스 운영, GXG에서는 스태프 인솔과 안내를 맡았습니다.</p>
-      <p>학과에서 <a href="#creating">C++와 수학 멘토</a>로 참여하고 AI 개발 도구의 활용과 코드 리뷰를 다루는 교육 자료를 만들었습니다.</p>
+      <p><a href="#conference">ID_con</a>은 직접 현업 개발자를 섭외해 주관했습니다. UniJam에서는 게임잼 운영, PlayX4에서는 연합 부스 운영, GXG에서는 스태프 인솔과 안내를 맡았습니다.</p>
+      <p>학과에서 <a href="#creating">C++와 수학 멘토</a>로 선형대수학·이산수학·대학수학을 다루고 AI 개발 도구의 활용과 코드 리뷰를 다루는 교육 자료를 만들었습니다.</p>
       </div>
     </details>
     <div class="profile-links"><a href="#record">활동 이력</a><a href="#activity">GitHub 개발 기록</a><a href="#contact">관련 링크</a></div>
@@ -151,10 +151,16 @@ main .map[hidden] nav{margin:auto}
 <section id="lead" class="map" data-parent="atlas" hidden>
 <h2>기획·섭외</h2>
 <nav aria-label="기획·섭외">
+  <a class="star" style="--x:50%;--y:16%" href="#programs"><i></i><span>행사 기획</span></a>
   <a class="star" style="--x:23%;--y:58%" href="#community"><i></i><span>IDIOTS</span></a>
   <a class="star" style="--x:77%;--y:32%" href="#creating"><i></i><span>멘토링</span></a>
 <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="23,58 77,32"/></svg></nav>
 </section>
+<section id="programs" class="detail" hidden><div>
+<h2>행사 기획</h2>
+<h3 id="cup">ID CUP</h3><p>기획부터 주최까지 맡아 블루 아카이브 총괄 PD, 2K 서버 프로그래머, 인디 게임 개발사 대표, 게임 기획 교수님께 직접 연락해 초빙했습니다.</p>
+<h3 id="conference">ID_con</h3><p>현업 개발자의 게임 제작 경험을 학생들에게 전하기 위해 연사를 직접 섭외하고 온라인 컨퍼런스를 열었습니다.</p>
+</div></section>
 <section id="record" class="map" data-parent="about" hidden>
 <h2>활동 이력</h2>
 <nav aria-label="활동 이력">
@@ -165,7 +171,7 @@ main .map[hidden] nav{margin:auto}
 <div class="chronicle">
   <h3>주요 활동</h3>
   <a href="#foundation"><time>2024</time><b>IDIOTS 창립</b><span>스터디와 팀 제작 기획</span></a>
-  <a href="#creating"><time>2025–2026</time><b>전공·수학 멘토링</b><span>C++ 예제와 AI 활용 교육 자료 제작</span></a>
+  <a href="#creating"><time>2025–2026</time><b>전공·수학 멘토링</b><span>C++ · 선형대수학 · 이산수학 · 대학수학</span></a>
   <a href="#network"><time>2025.12</time><b>UNIDEV 합류</b><span>학교 대표자 · 행사팀 임원</span></a>
   <a href="#events"><time>2026 여름</time><b>ID_con · Unicon</b><span>온라인 컨퍼런스 주관 · CoreDawn 시연</span></a>
   <a href="#cafe"><time>2026.11</time><b>게임인재원 AI 해커톤</b><span>모두의 카페 · 주문 대화 로직</span></a>
@@ -182,15 +188,18 @@ main .map[hidden] nav{margin:auto}
 <img loading="lazy" src="assets/cafe-mainmenu.png" alt="모두의 카페 시작 화면" width="1344" height="756"><div><small>2026.11.05–06 · AI 해커톤</small><h2>모두의 카페</h2><strong class="role">대화를 단서로 주문을 파악하고 음료를 만드는 카페 게임</strong>
 <p>게임인재원 AI 해커톤에서 김다니엘·김선웅·하준호와 이틀 동안 제작했습니다. “이 커피 달아요?”에 커피가 들어 있다고 답하는 오류가 있었습니다. 재료명보다 단맛을 묻는 표현을 먼저 확인하고, 주문한 음료의 당도에 맞춰 답하도록 바꿨습니다.</p><p><b>버전 관리</b> 기능별 브랜치에서 작업하고 dev에서 프로토타입을 합치는 방식으로 안정 버전인 main을 분리했습니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam">GitHub 소스 ↗</a> 
 <a href="projects/cafe.html">기술 문서 →</a>
+<a href="projects/orders.html">주문 대화 분석 →</a>
 </div></section>
 <section id="yutochess" class="detail" data-parent="games" hidden>
-<img loading="lazy" src="assets/yutochess-combat.png" alt="윷토체스 말과 도깨비 유닛" width="1344" height="756"><div><small>PYTHON · PICO2D · HTML</small><h2>윷토체스</h2><strong class="role">윷놀이와 덱 전투를 연결한 2D 보드게임</strong>
+<img loading="lazy" src="assets/yutochess-combat.png" alt="윷토체스 말과 도깨비 유닛" width="1344" height="756"><div><small>개인 프로젝트 100% · AI 협업 · Python · Pico2D</small><h2>윷토체스</h2><strong class="role">윷놀이와 덱 전투를 연결한 2D 보드게임</strong>
 <p>윷을 던져 말을 옮기고 보드 위에서 싸웁니다. 세 장 중 하나를 골라 스킬을 쓰고, 라운드 보상으로 상점에서 다음 덱을 준비합니다.</p><p><b>자료구조와 알고리즘</b> 말의 위치와 덱, 보상을 규칙 데이터로 표현해 Python과 HTML에서 같은 규칙을 읽도록 했습니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess">GitHub 소스 ↗</a> 
 <a href="projects/yutochess.html">기술 문서 →</a>
+<a href="projects/flow.html">입력 처리 분석 →</a>
 </div></section>
 <section id="chaos-tank-arena" class="detail" data-parent="games" hidden>
 <img loading="lazy" src="assets/chaos-tank-arena.jpg" alt="탱크와 아레나 대표 일러스트" width="1344" height="756"><div><small>C++23 · OPENGL · XAUDIO2</small><h2>Chaos Tank Arena</h2><strong class="role">120Hz 물리와 적 AI를 구현한 3D 탱크 액션</strong>
 <p>회전 점프로 공중에 뜬 탱크가 슬로 모션으로 다음 포탄을 조준합니다.</p><p><b>물리와 게임 AI</b> 120Hz 고정 틱에서 15개 축으로 상자 충돌을 판정하고, JSON 행동 트리로 적을 제어했습니다. <b>렌더링 파이프라인</b> 화면 좌표를 역투영해 조준점을 구하고 게임 장면을 팀의 렌더러에 연결했습니다.</p><a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL">GitHub 소스 ↗</a> <a href="projects/chaos-tank-arena.html">기술 상세 ↗</a>
+<a href="projects/enemy.html">적 시야 판정 분석 →</a>
 </div></section>
 <section id="hub" class="detail" data-parent="tools" hidden>
 <img loading="lazy" src="assets/ai-hub-icon.png" alt="AI Hub 앱 아이콘" width="1344" height="756"><div><small>WINDOWS · ELECTRON · NODE</small><h2>AI Hub</h2><strong class="role">AI 도구 사이에서 작업과 기억을 이어 주는 개인 앱</strong><p>공유 저장소와 연동해 승인한 지식과 작업 기록을 찾습니다. 보안을 위해 원본 중 일부만 공개했습니다.</p>
@@ -206,11 +215,11 @@ main .map[hidden] nav{margin:auto}
 <div><small>2024 — 현재 · 창립자 · 회장</small><h2>IDIOTS</h2><strong class="role">약 20명으로 시작해 회원 약 50명으로 성장한 게임 개발 동아리</strong>
 <p>게임을 함께 만들 동료를 모아 동아리를 세웠습니다. 스터디와 멘토링을 운영하고 네오플·NC 탐방과 현업 개발자 교류를 주선했습니다.</p>
 <dl><div><dt>창립</dt><dd>20명</dd></div><div><dt>회원</dt><dd>약 50명</dd></div><div><dt>졸업생 포함 Discord</dt><dd>약 80명</dd></div></dl>
-<a href="https://jun1188.github.io/idiots/">활동 아카이브 ↗</a> <a href="#events">ID_con 기획 →</a>
+<a href="https://jun1188.github.io/idiots/">활동 아카이브 ↗</a> <a href="#conference">ID_con 기획 →</a>
 </div></section>
 <section id="creating" class="detail" data-parent="lead" hidden>
 <div><small>2025 — 2026 · 전공과 AI</small><h2>멘토링</h2><strong class="role">C++·수학 멘토링과 AI 코드 리뷰 교육 자료 제작</strong>
-<p>매 학기 C++ 전공 멘토로, 매년 수학 멘토로 참여했습니다. 익숙하지 않은 개념은 짧은 예제를 함께 읽고 실행 결과를 예상하는 방식으로 설명합니다.</p><p><b>AI 활용</b> 언어 모델의 기초와 Codex·Claude Code 활용법을 멘토링 자료로 구성합니다. 생성한 코드를 직접 디버깅하고 리뷰하는 과정까지 다룹니다.</p>
+<p>매 학기 C++ 전공 멘토로, 매년 선형대수학·이산수학·대학수학 멘토로 참여했습니다. 익숙하지 않은 개념은 짧은 예제를 함께 읽고 실행 결과를 예상하는 방식으로 설명합니다.</p><p><b>AI 활용</b> 언어 모델의 기초와 Codex·Claude Code 활용법을 멘토링 자료로 구성합니다. 생성한 코드를 직접 디버깅하고 리뷰하는 과정까지 다룹니다.</p>
 </div></section>
 <section id="foundation" class="detail" data-parent="record" hidden>
 <div><small>2024</small><h2>동아리 창립</h2><strong class="role">게임 개발 동아리 IDIOTS 설립</strong>

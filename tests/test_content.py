@@ -41,7 +41,7 @@ class Content(unittest.TestCase):
   for key,expected in {
    'atlas':['work','lead','about'],
    'work':['games','tools'], 'games':['coredawn','cafe','yutochess','chaos-tank-arena'],
-   'tools':['hub','queue'], 'lead':['community','creating'],
+   'tools':['hub','queue'], 'lead':['programs','community','creating'],
    'record':['foundation','network','events']
   }.items():
    section=self.text.split('<section id="'+key+'"')[1].split('</section>')[0]

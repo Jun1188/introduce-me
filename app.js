@@ -156,7 +156,9 @@ const tree={
   review:['교차 검토','Claude와 함께 주문 대화를 구현했습니다. Codex가 “이 커피 달아요?”라는 반례를 찾았고, 답변 규칙을 바꾼 이유를 커밋에 남겼습니다.'],
   devlog:['개발 로그','던전 생성과 성능 경고 기록을 Codex에 맡겼습니다. 맵의 벽 높이를 정한 근거와 위임한 범위, 실행하지 못한 항목을 개발 로그에 구분해 적었습니다.'],
   handoff:['작업 인계','Claude와 함께 Codex용 인계 문서를 썼습니다. 바뀐 전투 규칙, 관련 코드와 커밋, 직접 플레이해 봐야 할 항목을 한 문서에 모았습니다.'],
-  lead:['기획·섭외','게임 개발 동아리 IDIOTS를 창립했습니다. ID CUP은 기획부터 주최까지 맡아 게임사와 대학의 연사를 직접 섭외했습니다.','cup','community','creating'],
+  lead:['기획·섭외','게임 개발 동아리 IDIOTS를 창립하고 ID CUP과 ID_con을 기획했습니다. 기업과 대학에 직접 연락해 연사를 섭외했습니다.','programs','community','creating'],
+  programs:['행사 기획','ID CUP은 기획부터 주최까지 총괄했습니다. ID_con은 학생들이 현업 개발자에게 제작 경험을 듣는 온라인 컨퍼런스로 기획했습니다.','cup','conference'],
+  conference:['ID_con','게임을 처음 만드는 학생들도 현업 개발자의 제작 경험을 들을 수 있도록 직접 연사를 섭외해 온라인 컨퍼런스를 열었습니다.'],
   cup:['ID CUP','기획부터 주최까지 맡았습니다. 블루 아카이브 총괄 PD, 2K 서버 프로그래머, 인디 게임 개발사 대표, 게임 기획 교수님께 직접 연락해 초빙했습니다.'],
   'chaos-tank-arena':['Chaos Tank Arena','회전 점프로 뛰어오른 탱크가 공중에서 다음 표적을 조준합니다. 마우스 위치를 3D 공간의 조준점으로 변환했습니다.'],
   coredawn:['CoreDawn','낮에 광물을 캐고 새벽까지 공장을 지키는 게임입니다. 채굴과 전투를 구현하고 두 달간 팀을 이끌어 Unicon에 출품했습니다.'],
@@ -164,8 +166,8 @@ const tree={
   cafe:['모두의 카페','손님과 대화해 주문을 파악하고 음료를 만드는 게임입니다. 대답이 엉뚱하면 주문을 추리할 수 없어, 실제 메뉴 정보를 바탕으로 답하도록 구현했습니다.'],
   hub:['AI Hub','PC나 AI를 바꿔도 이전 결정을 찾을 수 있도록 개인 앱과 공유 저장소를 연결했습니다. Codex·Claude·Antigravity 간 작업을 인계합니다.'],
   community:['동아리 운영','창립 당시 약 20명이던 회원이 약 50명으로 늘었습니다. 동아리원들이 개발 현장을 볼 수 있도록 네오플과 NC 탐방을 주선했습니다.'],
-  events:['현업 교류','학생들이 현업 개발자에게 게임 제작 경험을 직접 들을 수 있도록 연사를 섭외하고 온라인 컨퍼런스 ID_con을 열었습니다.'],
-  creating:['멘토링','C++ 멘토링에서는 짧은 코드를 함께 읽고 실행 결과를 먼저 예측한 뒤, 실제로 값이 어떻게 바뀌는지 확인합니다.'],
+  events:['행사 운영','UniJam과 PlayX4에서 현장 운영을 맡고 GXG에서는 스태프를 인솔했습니다.'],
+  creating:['멘토링','매 학기 C++ 전공 멘토로 참여했습니다. 수학 멘토링에서는 선형대수학·이산수학·대학수학을 다뤘습니다.'],
   foundation:['동아리 창립','함께 게임을 만들 동료를 찾던 학생 약 20명과 게임 개발 동아리 IDIOTS를 세웠습니다.'],
   network:['대학 연합','IDIOTS의 UNIDEV 합류를 주선했습니다. 학교 대표와 행사팀 임원으로 대학 연합 게임잼 UniJam과 전시회 Unicon을 기획했습니다.'],
   record:['활동 이력','동아리 창립과 대학 연합 활동, 행사 운영','foundation','network','events'],
@@ -190,29 +192,31 @@ const context={
   ai:'게임 기술 · 협업 기록 · 개인 도구',
   'chaos-tank-arena':'C++ · OpenGL · 120Hz 물리 시뮬레이션',
   coredawn:'Unity · C# · 팀장 겸 개발자',
-  yutochess:'Python · Pico2D · 게임 기획',
+  yutochess:'개인 프로젝트 100% · AI 협업',
   cafe:'게임인재원 AI 해커톤 · 캐릭터 대화 구현',
   hub:'개인 개발 도구 · Electron · MCP',
   community:'IDIOTS · 게임 개발 동아리 창립자·회장',
-  events:'IDIOTS · 컨퍼런스 기획 및 연사 섭외',
-  creating:'C++ · 수학 멘토',
+  events:'게임잼 · 전시 현장 운영',
+  creating:'전공·수학 멘토 · AI 코드 리뷰 교육',
+  programs:'IDIOTS · 행사 총괄과 연사 섭외',
+  conference:'온라인 게임 개발 컨퍼런스 · 기획 및 주관',
   foundation:'2024 · 한국공학대학교',
   network:'2025 · UNIDEV'
 };
 const details={
-  orders:'주문한 음료의 온도·재료·당도를 프롬프트에 넣었습니다. 생성한 답에 음료 특징이 빠지면 게임 데이터에서 직접 답을 고릅니다. 이때 ‘커피’보다 ‘달아요’를 먼저 확인합니다.',
-  enemy:'순찰 중인 전차는 시야각과 거리로 플레이어를 감지합니다. 공격을 받으면 경계 상태로 바뀝니다. 판단 순서를 JSON 행동 트리로 분리했습니다.',
-  flow:'게임 AI에서 쓰는 행동 트리를 입력 처리에 적용했습니다. 우선순위가 높은 팝업이 입력을 처리하면 보드 이동이나 배경 단축키로 같은 입력이 전달되지 않습니다.',
+  orders:'주문 질문에 엉뚱한 대사가 나오면 음료 데이터로 답합니다. ‘커피’라는 단어가 왜 단맛 질문의 답을 바꿨는지 확인할 수 있습니다.',
+  enemy:'순찰 중 시야는 90°입니다. 피격 후에는 200°까지 넓어집니다. 표적의 위치와 벽을 바꾸며 적이 언제 플레이어를 놓치는지 살펴보세요.',
+  flow:'이동할 차례에 소지품 창을 열면 보드 클릭을 막습니다. 행동 트리가 한 프레임에서 입력 대상을 하나로 정합니다.',
   review:'Codex가 “이 커피 달아요?”에 재료로 답하는 문제를 짚었습니다. Claude와 조건 순서를 고치고, 재현 문장과 원인을 커밋에 남겨 전후를 대조할 수 있게 했습니다.',
   devlog:'점프로 맵을 벗어나지 않도록 최대 점프 높이와 외벽 높이를 로그에 함께 적었습니다. Codex가 맡은 맵 생성과 성능 경고, 실행이 막힌 작업도 따로 기록했습니다.',
   handoff:'규칙이 자주 바뀌어 예전 지시만으로는 현재 동작을 알기 어려웠습니다. Claude와 새 인계 문서를 작성하고, 이전 문서에서도 최신 규칙과 미확인 항목을 찾도록 연결했습니다.',
   'chaos-tank-arena':'물리 연산을 초당 120번으로 고정했습니다. 회전한 두 물체의 충돌은 15개 축에 투영해 판정하고, 마우스 좌표를 역투영해 조준점을 구했습니다.',
-  cafe:'손님의 말이 음료를 만드는 단서입니다. “이 커피 달아요?”에 정확히 답하도록 주문 정보를 언어 모델에 전달하고, 단맛 설명이 빠지면 메뉴 데이터에서 당도를 읽어 답하게 했습니다.',
+  cafe:'손님의 말이 음료를 만드는 단서입니다. “이 커피 달아요?”에 정확히 답하도록 주문 정보를 언어 모델에 전달하고, 주문 단서가 없는 답은 메뉴 데이터로 대체했습니다.',
   community:'약 50명의 회원이 활동하는 게임 개발 동아리입니다. 졸업생을 포함한 약 80명이 Discord에서 교류하고, 대학 연합 UNIDEV에도 합류했습니다.',
   coredawn:'낮에 캔 광물로 공장을 확장하고 방어선을 세웁니다. 채굴과 전투를 구현하면서 팀 일정과 회의를 맡아 두 달 만에 Unicon 시연까지 진행했습니다.',
-  yutochess:'말의 위치와 스킬 덱, 라운드 보상을 데이터로 분리했습니다. Python 게임과 HTML 버전이 같은 규칙을 읽도록 구현했습니다.',
-  creating:'매 학기 C++ 멘토로 참여했습니다. AI가 작성한 코드도 학생이 직접 오류를 찾고 검토할 수 있도록 실습 자료를 만들었습니다.',
-  events:'게임 개발자들을 연사로 초청해 온라인 컨퍼런스 ID_con을 열었습니다. UniJam과 PlayX4에서는 스태프로, GXG에서는 인솔과 안내를 맡았습니다.',
+  yutochess:'기획부터 구현까지 혼자 맡고 AI와 협업했습니다. 윷을 던진 뒤 세 장 중 한 장을 고르는 전투, 덱 편집과 입력 처리까지 설계하고 만들었습니다.',
+  creating:'C++은 짧은 코드를 함께 읽고 실행 결과를 예측하도록 가르쳤습니다. 선형대수학·이산수학·대학수학 멘토로도 참여했고, AI가 작성한 코드의 오류를 찾는 실습 자료를 만들었습니다.',
+  events:'UniJam에서는 게임잼을 진행하고 PlayX4에서는 연합 부스를 운영했습니다. GXG에서는 스태프 인솔과 현장 안내를 맡았습니다.',
   hub:'개인 앱에서 AI 간 요청과 결과를 연결합니다. 공유 저장소에는 검토한 지식과 작업 인계 기록을 남깁니다. 보안을 위해 두 저장소의 일부만 공개했습니다.'
 };
 const source={
@@ -220,15 +224,15 @@ const source={
   coredawn:'CoreDawn',yutochess:'2DGP26_TermProj-Yutochess/commit/f0b40d00b'
 };
 const caseLinks={
-  orders:[['대화 구현 ↗','ai-hack-gameJam/commit/ef61202fe'],['예외 처리 ↗','ai-hack-gameJam/commit/96c373f4e'],['게임 보기','#cafe']],
-  enemy:[['판단 코드 ↗','Chaos_Tank_Arena_OpenGL/commit/9dd8e09fe'],['게임 보기','#chaos-tank-arena']],
-  flow:[['행동 트리 ↗','2DGP26_TermProj-Yutochess/blob/f0b40d00b/run-test/flow_bt.py'],['게임 보기','#yutochess']],
+  orders:[['주문 대화 분석','projects/orders.html'],['게임 보기','#cafe']],
+  enemy:[['시야 판정 분석','projects/enemy.html'],['게임 보기','#chaos-tank-arena']],
+  flow:[['입력 처리 분석','projects/flow.html'],['게임 보기','#yutochess']],
   review:[['공동 구현 ↗','ai-hack-gameJam/commit/ef61202fe'],['리뷰 반영 ↗','ai-hack-gameJam/commit/96c373f4e'],['수정 사례','#cafe']],
   devlog:[['개발 로그 ↗','Chaos_Tank_Arena_OpenGL/blob/main/docs/junDevLog-2026-12-05.md'],['구현 커밋 ↗','Chaos_Tank_Arena_OpenGL/commit/fa2277d80']],
   handoff:[['인계 문서 ↗','2DGP26_TermProj-Yutochess/blob/8d3e1b00a/docs/handoff-codex-2026-12-07.md'],['작성 커밋 ↗','2DGP26_TermProj-Yutochess/commit/8d3e1b00a']],
   profile:[['활동 이력','#record'],['개발 기록','#activity'],['관련 링크','#contact']],
   cafe:[['기술 문서','projects/cafe.html'],['AI 설계','#orders']],
-  cup:[['다른 행사 경험','#events']],
+  conference:[['행사 운영 기록','#events']],
   community:[['대학 연합 활동','#network']],
   hub:[['기술 문서','projects/ai-hub.html'],['공유 메모리','projects/ai-hub.html#memory']]
 };
@@ -241,6 +245,8 @@ const hubPoint=$('.focus-star');
 // Line marks stay legible when the star behind them dims.
 const marks={
   action:'M16 3 28 10v12l-12 7-12-7V10Z M4 10l12 7 12-7M16 17v12',
+  programs:'M4 7h24v21H4Z M4 13h24M10 4v6m12-6v6M10 19h4m4 0h4m-12 5h4',
+  conference:'M5 6h22v16H5Z M12 27h8m-4-5v5M13 10l7 4-7 4Z',
   cup:'M8 4h16v7a8 9 0 0 1-16 0Z M8 7H3q0 10 8 10m13-10h5q0 10-8 10M16 20v7m-6 1h12',
   tech:'M3 10h26v15h-9l-4-4-4 4H3Z M7 16h6m-3-3v6m12-4v1m3 2v1M16 10V4',
   collab:'M20 5H5v16l5-5h10Z M23 12h5v16l-6-5H12v-4',
@@ -277,7 +283,7 @@ const path=$('.orbit-path');
 // One square viewBox. All positions and both ends of the arc share its radius.
 const radius=Number($('.orbit-track').getAttribute('r'));
 function layout(id,count) {
-  const upper=['atlas','record','action','tech','collab'].includes(id);
+  const upper=['atlas','record','action','tech','collab','programs'].includes(id);
   const [cx,cy]=count<2?[50,50]:upper?[18,17]:[18,83];
   const pointAt=angle=>{
     const rad=angle*Math.PI/180;

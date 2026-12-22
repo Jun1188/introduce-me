@@ -62,6 +62,8 @@ main .credit b{color:var(--gold)}
 #queue{scroll-margin-top:1rem}
 @media(max-width:830px){main{padding-bottom:20px}main article{min-height:0}}
 </style>
+<link rel="stylesheet" href="lab.css">
+<script defer src="lab.js"></script>
 </head>
 <body>
 <header><a href="../index.html#hub">← 포트폴리오</a><a href="https://github.com/Jun1188/ai-hub-public">앱 소스 · 보안상 일부 공개 ↗</a></header>
@@ -114,6 +116,12 @@ main .credit b{color:var(--gold)}
 
 
 <div class="study">
+<div class="lab" data-lab="hub" hidden>
+  <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">작업 한 건의 점유와 인계 예시</p></div>
+  <div><small>조건을 바꿔 보는 구현 예시</small><h2>두 PC가 한 작업을 요청하면?</h2>
+  <div class="controls" role="group" aria-label="두 PC가 한 작업을 요청하면?"></div>
+  <div class="finding" aria-live="polite"><strong></strong><p></p></div></div>
+</div>
 <section><small>UI와 데이터 흐름</small>
 <h2>작업 상태가 화면에 표시되기까지</h2><p>화면은 Electron의 웹 UI로 그립니다. 앱은 현재 PC의 상태를 보여 주고, 공유 저장소는 여러 PC에서 참고할 지식과 진행 기록을 관리합니다.</p>
 <ol><li><b>요청</b><p>AI 도구가 MCP를 통해 검토 요청이나 자료 검색을 보냅니다.</p></li>
