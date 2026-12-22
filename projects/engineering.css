@@ -123,20 +123,9 @@ main.console{display:block;min-height:0;width:min(91%,1100px);padding:clamp(24px
 
 .rsi-case b{white-space:nowrap}
 .rsi-case span{text-align:right}
-.trial h2{margin:.4em 0 .8em}
-.trial-nav{display:flex;gap:1.4rem}
-.trial-nav button{cursor:pointer;font:inherit;font-size:.94rem;background:none;border:0;border-bottom:2px solid transparent;padding:9px 0;color:#bdd0eb}
-.trial-nav button[aria-pressed=true]{color:#ffda93;border-color:currentColor}
-.trial table{margin-top:.7em;font-variant-numeric:tabular-nums}
-.trial tr>:not(:first-child){text-align:right}
-.trial tr>:nth-child(2){color:#a0e2ff}
-.trial tr>:last-child{color:#ffda93}
-.trial-bars i{display:block;height:6px;background:#a0e2ff;margin:.5em 0;border-radius:3px;transition:width .3s}
-.trial-bars i+i{background:#ffda93;width:94.84%}
-.console .trial p{font-size:15px}
 .gate-body{display:grid;grid-template-columns:1fr 1fr;gap:4%;align-items:center;margin-top:1em}
-@media(max-width:830px){.gate-body{grid-template-columns:1fr;gap:0}.trial-nav{gap:1rem}}
-@media(prefers-reduced-motion:reduce){.trial-bars i{transition:none}}
+@media(max-width:830px){.gate-body{grid-template-columns:1fr;gap:0}}
+
 
 .console .upkeep{padding:1.2rem 0 2rem}
 .console .upkeep>p{max-width:54em}
@@ -149,3 +138,11 @@ main.console{display:block;min-height:0;width:min(91%,1100px);padding:clamp(24px
 .maintenance b{display:block;color:#fff;margin-bottom:.2em}
 .console .upkeep .scope-note{color:#b5cada;font-size:14px}
 @media(max-width:740px){.maintenance{grid-template-columns:1fr;gap:1rem}.console .maintenance p{font-size:15px}}
+
+.rsi-work{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding:1.2rem 0 2.3rem}
+.rsi-work div{position:relative;border-top:1px solid #8cc8ec80;padding-top:1rem}
+.rsi-work div:before{content:"";position:absolute;top:-5px;left:0;width:9px;height:9px;border-radius:50%;background:#a0e2ff;box-shadow:0 0 10px #8cc8ec}
+.rsi-work div:is(:first-child,:last-child):before{background:#ffda93}
+.rsi-work div:is(:first-child,:last-child) small{color:#ffda93}
+.rsi-work b{display:block}
+@media(max-width:700px){.rsi-work{grid-template-columns:1fr;gap:0}.rsi-work div{border-top:0;border-left:1px solid #8cc8ec80;padding:.4rem 1rem;display:grid;grid-template-columns:5em 1fr}.rsi-work div:before{top:1rem;left:-5px}}
