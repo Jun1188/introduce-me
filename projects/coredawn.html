@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="lab.css">
 <script defer src="lab.js"></script>
-<link rel="stylesheet" href="engineering.css?v=15">
+<link rel="stylesheet" href="engineering.css?v=17">
 </head>
 <body style="--accent:#ffc378">
 <header><a href="../index.html#coredawn">← 포트폴리오</a><span>변준영 · 기술 문서</span></header>
@@ -30,7 +30,7 @@
 <div class="study">
 <section class="engineering evidence" id="navigation">
 <div class="compare-fleet"><div>
-<small>경로 탐색 · 적 100마리 가정</small>
+<small>예상 · 적 100마리 가정</small>
 <h2>정기 A* 호출 <strong id="saving">90% 감소</strong></h2>
 <p>기지로 향하는 적은 Flow Field를 공유합니다. 플레이어를 추격하는 적만 0.5초마다 경로를 다시 찾습니다.</p>
 <label for="pursuers">추격하는 적 <output id="load-count" for="pursuers">10마리</output></label>
@@ -103,6 +103,7 @@
 </section>
 <section class="engineering">
 <h2>지도는 한 번 굽고 위치만 갱신합니다</h2>
+<p><strong>정기 호출 83.3% 감소 예상</strong>　60fps에서 매 프레임 마커를 옮기면 초당 60회, 100ms마다 옮기면 초당 10회입니다. 크기 변경에 따른 추가 갱신은 제외했습니다.</p>
 <p>지도 창을 열 때 지형을 RGBA32 텍스처로 변환하고 SetPixels32로 올립니다. 이후 UI Toolkit은 플레이어의 월드 좌표를 패널 좌표로 바꿔 마커만 옮깁니다. Point 필터로 셀 경계를 유지합니다.</p>
 <table aria-label="지도는 한 번 굽고 위치만 갱신합니다"><thead><tr><th scope="col">지도 갱신 방식</th><th scope="col">매 프레임 방식 가정</th><th scope="col">구현</th></tr></thead><tbody><tr><th scope="row">위치 계산 주기</th><td>60Hz 가정</td><td>100ms 간격</td></tr><tr><th scope="row">정기 호출 수</th><td>초당 60회</td><td>초당 10회</td></tr><tr><th scope="row">지형 픽셀 생성</th><td>매번 재생성 가정</td><td>바인딩 시 1회</td></tr></tbody></table>
 <details><summary>메모리와 반응성</summary><p>256×256 지도를 예로 들면 픽셀 원본은 256×256×4바이트로 256KiB입니다. 위치만 바뀔 때 이 데이터를 다시 만들 필요가 없습니다. 패널 크기가 바뀌면 예약 주기와 별도로 좌표를 갱신합니다. 지형 자체가 바뀌면 텍스처를 다시 구워야 합니다. 호출 수는 설계 비교용 계산입니다.</p><a href="https://github.com/Jun1188/CoreDawn/commit/a63f4f44c">구현 근거 ↗</a></details>

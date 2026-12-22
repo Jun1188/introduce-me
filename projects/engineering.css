@@ -82,3 +82,28 @@ main.console{display:block;min-height:0;width:min(91%,1100px);padding:clamp(24px
  .console .more{min-width:0}
 }
 @media(prefers-reduced-motion:reduce){.console .map path,.graph i,.console article{animation:none}.rates i{transition:none}}
+
+.impact{--ice:#a0e2ff;--sun:#ffda93;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem 1rem;padding:1.25rem 0;margin:1rem 0;border-block:1px solid #97cff735;align-items:center;font:500 16px/1.5 system-ui;color:#e8f4ff;font-variant-numeric:tabular-nums;word-break:keep-all}
+.impact>small,.impact>.rate-row,.impact>label,.impact>.assumption{grid-column:1/-1}
+.impact>small{color:var(--ice);font-size:14px}
+.impact h3{margin:0;font-size:clamp(17px,1.55vw,22px);color:#f3f7ff}
+.impact .delta{font-size:clamp(21px,2.1vw,32px);font-weight:700;color:var(--sun)}
+.rate-row{display:grid;grid-template-columns:1fr auto;gap:.24rem;margin-top:.4rem}
+.rate-row i{grid-column:1/-1;height:8px;background:var(--ice);border-radius:0 6px 6px 0;transition:width .25s}
+.rate-row+.rate-row i{background:var(--sun)}
+.impact>label{margin-top:.65rem;font-size:14px;display:block;color:#d2e2f7}
+.impact output{float:right;color:var(--sun);font-weight:700}
+.impact input[type=range]{display:block;width:100%;margin:.35rem 0 0;accent-color:var(--sun);cursor:pointer}
+.impact p.assumption,.console .impact p.assumption{font-size:14px;line-height:1.6;margin:.3rem 0;color:#b7cbe1;max-width:64em}
+.console .more>.impact{grid-template-columns:minmax(0,1fr) auto;column-gap:1.5rem}
+.console .visual:has(.impact){background:none}
+.console .reading h2{margin:.4rem 0}
+@media(max-width:540px){.impact{grid-template-columns:1fr!important}.impact .delta{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.rate-row i{transition:none}}
+
+.console .reading .impact h3{font-size:16px}
+.console .reading .impact{margin:1em 0 0}
+.console .reading .impact .delta{font-size:clamp(22px,2.3vw,31px)}
+.console .reading .impact p{max-width:none}
+.console .visual .impact{padding:1.2em 0}
+@media(max-width:830px){.console .reading .impact{margin-bottom:0}.console .visual .map{max-height:210px}}

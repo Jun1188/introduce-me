@@ -8,14 +8,17 @@
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="lab.css">
 <script defer src="lab.js"></script>
-<link rel="stylesheet" href="engineering.css">
+<link rel="stylesheet" href="engineering.css?v=17">
+<script defer src="impact.js"></script>
 </head>
 <body style="--accent:#9ce6ff">
 <header><a href="../index.html#enemy">← 게임 속 AI</a><a href="chaos-tank-arena.html">Chaos Tank Arena 기술 문서 →</a></header>
 <main class="study">
 <div class="case-head"><small>Chaos Tank Arena · 게임 속 AI</small>
 <h1>적 전차는 언제 나를 놓칠까?</h1><p>시야에서 사라지는 순간 적이 멈추면 추격이 끊깁니다. 반대로 계속 내 위치를 알면 벽 뒤로 숨을 이유가 없습니다. 그래서 적이 지금 보는 위치와 마지막으로 본 위치를 분리했습니다.</p></div>
-<div class="lab" data-lab="enemy" hidden>
+<div class="impact" data-base="10" data-after="4" data-edit="after" data-unit="개">
+<small>예상 · 가정에 따른 계산</small><h3>벽 가림 검사 후보</h3><strong class="delta">60% 감소</strong><div class="rate-row"><span>전체 표적 검사</span><b>10개</b><i style="width:100.0%"></i></div><div class="rate-row"><span>거리·시야 먼저</span><b>4개</b><i style="width:40.0%"></i></div>
+<label>거리·시야를 통과한 표적 수 <output>4</output><input type="range" min="0" max="10" value="4" aria-label="거리·시야를 통과한 표적 수"></label><p class="assumption">표적 10개 중 거리와 시야를 모두 통과한 수를 바꿔 보세요. 먼저 탈락한 표적에는 벽 가림 검사가 필요 없습니다.</p></div><div class="lab" data-lab="enemy" hidden>
   <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">target_visible · 평면에서 본 거리와 각도 판정 예시</p></div>
   <div><small>조건을 바꿔 보는 구현 예시</small><h2>포신의 정면은 오른쪽입니다</h2>
   <div class="controls" role="group" aria-label="포신의 정면은 오른쪽입니다"></div>
