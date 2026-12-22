@@ -18,3 +18,13 @@
 .evidence a{display:inline-block;padding:.4em 0}
 @media(prefers-reduced-motion:no-preference){.outcome strong{animation:result-in .65s ease-out both}}
 @keyframes result-in{from{opacity:.25;transform:translateX(-.3em)}}
+
+.chapters details,.minor-case{border-top:1px solid #8ac8fa38;padding:.55rem 0}
+.chapters summary b{color:#b7e4ff}
+.chapters details[open]{padding-bottom:1.35rem}
+.minor-case summary{cursor:pointer;color:#b7e4ff}
+.fleet{margin:1.6rem 0;padding:1.25rem 0;border-block:1px solid #8ac8fa38}
+.fleet input{display:block;width:100%;margin:1.2rem 0;accent-color:#fbd698}
+.fleet-track{height:10px;background:linear-gradient(90deg,#9fe1ff var(--share,90%),#ffcf87 0);border-radius:6px;margin-bottom:1rem}
+.fleet output{font-size:clamp(18px,2.3vw,30px);font-weight:650;color:#fff}
+.fleet p{color:#ffda93}
