@@ -59,7 +59,7 @@ main .credit b{color:var(--gold)}
 </style>
 <link rel="stylesheet" href="lab.css">
 <script defer src="lab.js"></script>
-<link rel="stylesheet" href="engineering.css?v=17">
+<link rel="stylesheet" href="engineering.css?v=18">
 <script defer src="impact.js"></script>
 </head>
 <body>
@@ -74,9 +74,41 @@ main .credit b{color:var(--gold)}
 <article id="skills" class="skills"><div class="reading"><small>스킬 평가</small><h2>자주 쓴 스킬보다 작업에 맞는 스킬을 먼저</h2><p>기존 조회의 56%가 상위 3개에 몰렸습니다. 결과 품질과 검색 적합성, 사용자 반응으로 평가 기준을 바꿨습니다.</p></div><div class="visual"><div class="impact" data-base="5" data-after="3" data-edit="after" data-unit="개">
 <small>예상 · 가정에 따른 계산</small><h3>필요한 스킬까지 읽는 후보 수</h3><strong class="delta">40% 감소</strong><div class="rate-row"><span>조회 수 순</span><b>5개</b><i style="width:100.0%"></i></div><div class="rate-row"><span>품질 반영 순</span><b>3개</b><i style="width:60.0%"></i></div>
 <label>품질 반영 후 예상 순위 <output>3</output><input type="range" min="1" max="8" value="3" aria-label="품질 반영 후 예상 순위"></label><p class="assumption">기존 순위를 5위로 가정하고 위에서부터 한 개씩 읽습니다. 새 순위는 실측값이 아닌 입력값입니다.</p></div></div><div class="more"><p>변경 전 스킬 43개 중 23개는 조회 0회</p><details><summary>구현과 판단 근거</summary><p>스킬 43개 중 상위 3개에 조회의 56%가 몰렸고 23개는 한 번도 읽히지 않았습니다. 사용 횟수를 그대로 순위에 반영하면 이전 선택이 다음 선택을 결정합니다.</p><p>결과 품질, 검색 적합성, 사용자 반응으로 순위를 평가합니다. 사용량은 탐색 기회와 정리 후보 판단에 활용하고 압축·병합·폐기는 검토용 초안으로 남깁니다. 56%는 도입 전 관측값입니다.</p></details></div></article>
-<article id="rsi" class="rsi"><div class="reading"><small>RSI</small><h2>평가가 바뀔 때만 다시 검토</h2><p>결과물이 나쁘면 산출물, 평가 기준, 개선 절차 중 어디에 문제가 있는지 나눠 검토합니다.</p><div class="impact" data-base="7" data-after="2" data-edit="after" data-unit="회">
+<article id="rsi" class="rsi">
+<div class="reading">
+<small>RSI · AI Hub 자체 개선</small>
+<h2>근거가 부족할 때는<br>개선 제안도 멈춥니다</h2>
+<p>스킬을 두 번 검색한 기록만으로 AI가 개선안 세 개를 냈습니다. 세 번째 제안은 근거가 약했습니다. 그래서 제안의 개수보다 먼저, 판단할 기록이 충분한지 확인하도록 Hub를 바꿨습니다.</p>
+<div class="rsi-case"><small>같은 검색 기록 2회 기준</small>
+<div><span>변경 전 · 관측</span><b>제안 3개</b></div>
+<div><span>변경 후 · 코드 판정</span><b>AI 호출 보류</b></div></div>
+</div>
+<div class="visual rsi-meter">
+<small>검색 기록에 따른 제안 조건</small>
+<svg viewBox="0 0 380 172" role="img" aria-label="최근 30일간 검색이 20회 이상일 때만 AI 제안 요청 가능">
+<g stroke="#8cc8ec" stroke-width="1" opacity=".42"><path d="M24 90H356M24 84v12M356 84v12"/></g>
+<path id="sample-line" d="M24 90H40.6" stroke="#a0e2ff" stroke-width="6" stroke-linecap="round"/>
+<path stroke="#ffda93" stroke-dasharray="3 4" d="M190 45V111"/>
+<circle id="sample-point" cx="40.6" cy="90" r="7" fill="#fff"/>
+<text x="190" y="30" style="fill:#ffda93">20회 기준</text>
+<text x="99" y="136">기록 수집</text><text x="279" y="136">요청 가능</text>
+</svg>
+<label for="sample-count">최근 30일 스킬 검색 <output for="sample-count">2회</output></label>
+<input type="range" id="sample-count" min="0" max="40" value="2">
+<p id="sample-state" aria-live="polite">18회 더 필요 · AI 호출 0회</p>
+</div>
+<div class="more">
+<h3>Hub가 스스로 점검하는 세 가지</h3>
+<div class="rsi-loops">
+<div><small>01　도구</small><h3>무엇을 바꿀까?</h3><p>스킬 설명과 검색 색인, 도구 선택 규칙을 모듈별로 비교합니다. 유망한 조합을 다시 평가하고 이득이 불분명하면 기존 구성을 유지합니다.</p></div>
+<div><small>02　평가기</small><h3>판정을 믿을 수 있을까?</h3><p>같은 결과물에 대한 규칙 검사와 AI 평가를 대조합니다. 판정이 반복해도 일관적인지, 확신도와 실제 결과가 맞는지 확인합니다.</p></div>
+<div><small>03　개선 절차</small><h3>제안 방식도 바꿔야 할까?</h3><p>사용 기록과 감사 결과에서 개선 후보를 찾습니다. 검토 에이전트가 추천한 변경은 사람의 승인을 기다립니다.</p></div>
+</div>
+<details><summary>검색 기록 20회가 되면 무엇이 달라질까?</summary><p>스킬 참조 지표를 바탕으로 AI 제안을 요청할 수 있습니다. 요청할 때 최대 세 개의 제안을 검토 목록에 넣습니다. 기준에 도달해도 코드를 자동으로 변경하지 않습니다. 20회는 표본이 지나치게 적을 때 호출을 막는 운영 기준이며 제안 품질을 보장하지 않습니다.</p></details>
+<details class="wake-estimate"><summary>평가기를 매일 실행할 때와 변경 시에만 실행할 때의 차이</summary><p>평가 결과의 지문이 바뀌거나 Hub 버전이 갱신되면 평가기를 다시 검토합니다. 비교할 판정 쌍이 부족하면 표본을 더 모은 뒤 새 쌍이 생겼을 때만 재검토합니다.</p><div class="impact" data-base="7" data-after="2" data-edit="after" data-unit="회">
 <small>예상 · 가정에 따른 계산</small><h3>평가기 재검토 횟수</h3><strong class="delta">71.43% 감소</strong><div class="rate-row"><span>주기 검사</span><b>7회</b><i style="width:100.0%"></i></div><div class="rate-row"><span>변경 시 검사</span><b>2회</b><i style="width:28.57142857142857%"></i></div>
-<label>주간 변경 이벤트 수 <output>2</output><input type="range" min="0" max="10" value="2" aria-label="주간 변경 이벤트 수"></label><p class="assumption">매일 한 번 검사하는 방식과 새 평가 결과나 버전 변경이 있을 때만 실행하는 방식을 일주일 기준으로 비교합니다. 평가기 검토 단계만 셉니다.</p></div></div><div class="visual"><svg class="map" viewBox="0 0 400 260" aria-hidden="true"><ellipse cx="200" cy="130" rx="137" ry="94"/><path d="M200 130L200.0 36.0"/><circle cx="200.0" cy="36.0" r="5"/><text x="200.0" y="20.0">산출물</text><path d="M200 130L318.6454803184681 177.0"/><circle cx="318.6454803184681" cy="177.0" r="5"/><text x="318.6454803184681" y="203.0">평가기</text><path d="M200 130L81.35451968153193 177.00000000000003"/><circle cx="81.35451968153193" cy="177.00000000000003" r="5"/><text x="81.35451968153193" y="203.00000000000003">개선 절차</text><circle class="heart" cx="200" cy="130" r="48"/><text x="200" y="136">사람 검토</text></svg></div><div class="more"><details><summary>구현과 판단 근거</summary><p>결과물만 고치면 잘못된 채점 기준이 다음 작업에도 남습니다. 첫 단계는 산출물과 모듈을 비교하고, 두 번째는 평가기 자체를 다시 평가합니다. 세 번째는 연구·감사 결과에서 개선 절차의 변경을 제안합니다.</p><p>새 평가 결과나 버전 변경이 있을 때 평가기를 다시 검토합니다. 표본이 부족하면 수집을 먼저 요청하고 각 단계의 기록 전에 사람의 검토를 거칩니다.</p></details></div></article>
+<label>주간 변경 이벤트 수 <output>2</output><input type="range" min="0" max="10" value="2" aria-label="주간 변경 이벤트 수"></label><p class="assumption">매일 한 번 검사하는 방식과 새 평가 결과나 버전 변경이 있을 때만 실행하는 방식을 일주일 기준으로 비교합니다. 평가기 검토 단계만 셉니다.</p></div></details>
+</div></article>
 <article id="rea" class="rea"><div class="reading">
 <small>REA · 코드 분석</small>
 <h2>네이티브 파일의 분석 결과를 재사용</h2>
@@ -115,6 +147,17 @@ main .credit b{color:var(--gold)}
 <footer><span>변준영 · AI Hub</span><a href="../index.html#hub">프로젝트로 돌아가기 ↑</a></footer>
 
 <script>
+const sample=document.getElementById('sample-count');
+function showGate(){
+ const n=Number(sample.value);
+ const x=24+332*n/40;
+ document.getElementById('sample-line').setAttribute('d','M24 90H'+x);
+ document.getElementById('sample-point').setAttribute('cx',x);
+ document.querySelector('.rsi-meter output').textContent=n+'회';
+ document.getElementById('sample-state').textContent=n<20?(20-n)+'회 더 필요 · AI 호출 0회':'요청 가능 · 개선안 최대 3개 검토';
+}
+sample.addEventListener('input',showGate);
+showGate();
 const root=document.querySelector('.console');
 const links=[...root.querySelectorAll('nav a')];
 function selectPanel(){

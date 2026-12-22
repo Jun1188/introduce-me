@@ -155,6 +155,13 @@ with sync_playwright() as p:
                     active = page.locator('article#'+panel)
                     expect(active).to_be_visible()
                     expect(active.locator('.impact')).to_have_count(1)
+                    if panel == 'rsi':
+                        gate = active.locator('#sample-count')
+                        gate.press('Home')
+                        expect(active.locator('#sample-state')).to_contain_text('AI 호출 0회')
+                        gate.press('End')
+                        expect(active.locator('#sample-state')).to_contain_text('요청 가능')
+                        active.locator('.wake-estimate summary').click()
                     slider = active.locator('.impact input')
                     slider.press('End')
                     expect(active.locator('.impact output')).to_have_text(slider.get_attribute('max'))

@@ -107,3 +107,16 @@ main.console{display:block;min-height:0;width:min(91%,1100px);padding:clamp(24px
 .console .reading .impact p{max-width:none}
 .console .visual .impact{padding:1.2em 0}
 @media(max-width:830px){.console .reading .impact{margin-bottom:0}.console .visual .map{max-height:210px}}
+
+.rsi-case{border-left:2px solid #89c9ec;padding-left:1.2rem;margin:1.5rem 0}
+.rsi-case div{display:flex;justify-content:space-between;gap:.8em;max-width:25em;margin:.45em 0;color:#cbddf2}
+.rsi-case div:last-child b,.rsi-meter output,.console #sample-state{color:#ffda93}
+.rsi-meter{padding:clamp(10px,2vw,28px)}
+.rsi-meter svg{max-width:440px;margin:auto}
+.rsi-meter input{display:block;width:100%;margin:1em 0;accent-color:#a0e2ff}
+.rsi-meter output{float:right;font-weight:bold}
+.rsi-loops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%;margin:1.3em 0 2em}
+.rsi-loops>div{border-top:1px solid #8fd6ff66;padding-top:1em}
+.rsi-loops h3{margin-top:.5em}
+.rsi-loops p{font-size:16px}
+@media(max-width:830px){.rsi-loops{grid-template-columns:1fr;gap:1em}}
