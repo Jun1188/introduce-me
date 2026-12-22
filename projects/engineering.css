@@ -1,0 +1,10 @@
+﻿.engineering{margin:2.5rem 0;word-break:keep-all;overflow-wrap:anywhere;line-height:1.75}
+.engineering table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:clamp(.81rem,1.6vw,1rem);margin:1.5rem 0}
+.engineering th,.engineering td{text-align:left;padding:.75em .45em;border-bottom:1px solid #8ac8fa38;white-space:normal}
+.engineering th:first-child{width:40%}
+.engineering thead th{color:#9cdbff}
+.engineering tbody th{font-weight:500}
+.engineering tbody td:last-child,.engineering summary{color:#ffdc9c}
+.engineering summary{cursor:pointer;padding:.5rem 0}
+.engineering details p{margin:1em 0}
+.engineering tbody tr:hover{background:#83ceff0c}

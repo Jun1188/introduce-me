@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="lab.css">
 <script defer src="lab.js"></script>
+<link rel="stylesheet" href="engineering.css">
 </head>
 <body style="--accent:#ffd098">
 <header><a href="../index.html#cafe">← 포트폴리오</a><span>변준영 · 기술 문서</span></header>
@@ -46,6 +47,12 @@
     <div class="decision"><div><span class="label">문제와 대안</span><p>생성한 답에서 주문 단서가 전혀 잡히지 않으면 게임 데이터로 답합니다. 그런데 이 대체 규칙에서 ‘커피’를 먼저 검사해 단맛 질문을 재료 확인으로 해석했습니다. Codex 리뷰가 이 반례를 찾았습니다.</p></div>
     <div><span class="label">선택과 그 이유</span><p>‘달아요’ 같은 속성 표현을 먼저 판정하고 당도 값으로 답하게 했습니다. 당도 값이 1이면 “살짝 달아요”입니다. 같은 질문을 모델에 다시 보내지 않고 이미 가진 데이터로 처리합니다.</p></div></div>
   </details>
+</section>
+<section class="engineering">
+<h2>주문 정보가 대사로 바뀌는 과정</h2>
+<p>CafeSession에서 손님과 주문을 고정합니다. CafeConversation은 최근 대화 8개에서 같은 손님의 일반 대사를 골라 모델에 전달합니다. 주문 질문에 단서가 빠지면 메뉴 데이터로 답을 만듭니다.</p>
+<table aria-label="주문 정보가 대사로 바뀌는 과정"><thead><tr><th scope="col">단맛 질문의 대체 답변</th><th scope="col">sweetness</th><th scope="col">판정</th></tr></thead><tbody><tr><th scope="row">무가당 음료</th><td>0</td><td>달지 않음</td></tr><tr><th scope="row">약한 단맛</th><td>1</td><td>살짝 달콤함</td></tr><tr><th scope="row">강한 단맛</th><td>2 이상</td><td>달콤함</td></tr></tbody></table>
+<details><summary>대화 판정과 화면 출력의 경계</summary><p>손님이 재료를 추리해야 하므로 주문명은 가리고 맛과 색을 단서로 남겼습니다. CafeHud.Conversations의 DrawConversationPanel은 대화 기록을 받아 DrawConversationThread와 GUI.Label로 그립니다. 화면을 다시 그릴 때 주문을 재판정하면 같은 질문에도 단서가 달라질 수 있어 판정과 표시를 분리했습니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam/commit/96c373f4e">구현 근거 ↗</a></details>
 </section>
 <section class="end"><h2>회고</h2><div><p>대체 답변도 별도의 오류를 만들 수 있었습니다. 속성 단어 하나로 판정하면 우유와 단맛을 한꺼번에 묻는 경우가 남습니다. 다음에는 복합 질문과 손님별 말투까지 예문에 넣고, 사실과 표현을 나눠 검토하겠습니다.</p></div></section>
 <section><h2>구현 기록</h2>

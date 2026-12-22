@@ -978,6 +978,7 @@ footer {
 .review-notes summary{cursor:pointer;font-weight:600;padding:7px 0}
 .review-notes a{color:var(--amber);display:inline-block;margin-right:18px;padding:5px 0}
 </style>
+<link rel="stylesheet" href="engineering.css">
 </head>
 <body>
 <div class="scroll-progress" id="scrollProgress"></div>
@@ -1052,7 +1053,13 @@ footer {
         <strong>제가 맡은 핵심은 공중에서도 조준과 충돌을 일관되게 유지하는 일</strong>이었습니다.
         물리와 적 AI를 구현하고, 팀원이 만든 렌더 라이브러리에 전장과 셰이더를 연결했습니다.
       </p>
-      <div class="review-notes">
+      <section class="engineering">
+<h2>바닥 드로우 콜 99.75% 감소</h2>
+<p>타일 204개를 메인 패스와 그림자 패스에서 각각 그렸습니다. 바닥을 삼각형 두 개로 합치고 그림자를 드리우는 목록에서 뺐습니다. 바닥이 그림자를 받는 계산은 메인 패스에 남습니다.</p>
+<table aria-label="바닥 한 장이 줄인 렌더링 비용"><thead><tr><th scope="col">바닥 제출 횟수와 물리 처리 상한</th><th scope="col">변경 전</th><th scope="col">변경 후</th></tr></thead><tbody><tr><th scope="row">메인 패스</th><td>204회</td><td>1회</td></tr><tr><th scope="row">그림자 패스</th><td>204회</td><td>0회</td></tr><tr><th scope="row">바닥 합계</th><td>408회</td><td>1회</td></tr><tr><th scope="row">프레임당 최대 물리 스텝</th><td>30회</td><td>6회</td></tr></tbody></table>
+<p><strong>프레임당 물리 스텝 상한 80% 감소</strong>　밀린 물리를 한꺼번에 처리하면 다음 입력도 대기합니다. 한 프레임에 따라잡을 시뮬레이션 시간을 250ms에서 50ms로 제한했습니다.</p><p><strong>실측 19.84~58.32 FPS</strong>　한 실행에서 기록한 범위입니다. p95 프레임 시간이 36.28~100.13ms여서 느린 프레임이 남아 있습니다. 동일 장면의 변경 전후 측정이 있어야 FPS 개선율을 구할 수 있습니다.</p><details><summary>프레임이 밀릴 때의 한계</summary><p>실제 프레임 시간은 픽셀 비용에도 좌우됩니다. 6m마다 반복되는 바닥은 시차 가림 매핑에 8~32단계를 사용합니다. 긴 지연에는 물리가 늦게 따라올 수 있습니다.</p><a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/commit/1c3694f">구현 근거 ↗</a></details>
+</section>
+<div class="review-notes">
         <a href="enemy.html">적 전차의 시야와 추적 실험 →</a>
         <h2>교전 중 프레임이 밀리면 물리를 어디까지 계산할까?</h2>
         <p>전차 18대와 폭발 효과가 한꺼번에 나오면 프레임이 길어졌습니다. 밀린 물리를 모두 따라잡으려다 다음 프레임까지 늦어지는 상황이 성능 로그에 남았습니다.</p>

@@ -64,6 +64,7 @@ main .credit b{color:var(--gold)}
 </style>
 <link rel="stylesheet" href="lab.css">
 <script defer src="lab.js"></script>
+<link rel="stylesheet" href="engineering.css">
 </head>
 <body>
 <header><a href="../index.html#hub">← 포트폴리오</a><a href="https://github.com/Jun1188/ai-hub-public">앱 소스 · 보안상 일부 공개 ↗</a></header>
@@ -146,6 +147,12 @@ main .credit b{color:var(--gold)}
     <div class="decision"><div><span class="label">문제와 대안</span><p>먼저 등록한 순서로만 꺼내면 긴 작업 뒤에 짧은 작업이 밀립니다. 담당자만 적어 두면 작업이 중단됐을 때 어디서 이어받을지도 알기 어렵습니다.</p></div>
     <div><span class="label">선택과 그 이유</span><p>작업 큐는 우선순위와 가중 누적 실행 시간을 고려합니다. 작업자는 기한이 있는 담당 권한을 얻고 사용 중에 갱신합니다. 인계 버전과 완료 기록을 대조해, 이전 상태로 새 작업을 덮어쓰지 않도록 했습니다.</p></div></div>
   </details>
+</section>
+<section class="engineering">
+<h2>기억을 찾는 일과 작업을 배정하는 일</h2>
+<p>개인 도구 AI Hub는 로컬 기억에서 키워드나 벡터 유사도로 후보를 찾습니다. 공유 저장소에서는 기억·로그·스킬·문서를 검색합니다. 검색 결과는 인계에 쓰고 실제 작업 소유권은 별도 큐에서 관리합니다.</p>
+<table aria-label="기억을 찾는 일과 작업을 배정하는 일"><thead><tr><th scope="col">구현 기준</th><th scope="col">설정값</th><th scope="col">적용 범위</th></tr></thead><tbody><tr><th scope="row">로컬 검색</th><td>기본 6건</td><td>후보 상한</td></tr><tr><th scope="row">공유 저장소 검색</th><td>기본 8건</td><td>4개 자료 유형</td></tr><tr><th scope="row">기억 통합</th><td>유사도 0.92 초과</td><td>중복 후보</td></tr></tbody></table>
+<details><summary>같은 30초 작업의 가상 마감 계산</summary><p>가상 실행 시간에 요청 초 × 1024 ÷ 가중치를 더합니다. 시작점이 같다면 가중치 1024일 때 30, 2048일 때 15가 더해집니다. 이는 큐의 순서 계산 예시입니다. 실제 실행 시간은 작업에 따라 다릅니다. 보안을 위해 아래 Queue Core 링크에는 전체 시스템 중 일부만 공개했습니다.</p></details>
 </section>
 <section class="end"><h2>회고</h2><div><p>도구를 연결해 두어도 언제 기록을 찾아야 하는지 모르면 같은 설명을 반복했습니다. 시작할 때 필요한 작업과 수신함만 요약하고, 자세한 근거는 요청할 때 찾도록 바꿨습니다. 다음에는 인계 후 같은 질문이 얼마나 반복되는지 비교하려 합니다.</p></div></section>
 <section><h2>공개 범위와 코드</h2>

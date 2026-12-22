@@ -109,7 +109,7 @@ const modes={
     }
   }
 };
-if(!lab)return;
+if(!lab){window.studyModels=modes;return;}
 const mode=modes[lab.dataset.lab];
 const controls=lab.querySelector('.controls');
 const graphic=lab.querySelector('svg');
