@@ -210,7 +210,7 @@ const details={
   'chaos-tank-arena':'교전 중 물리 계산이 밀려 입력까지 늦어지는 문제를 줄이기 위해 한 프레임의 물리 처리 상한을 80% 낮췄습니다.',
   cafe:'“이 커피 달아요?”에 재료로 답하던 오류를 고쳤습니다. 손님이 레시피 단서를 주도록 음료 이름보다 질문 속성을 먼저 읽습니다.',
   community:'스터디에서 만난 동료들이 게임 제작 팀을 꾸리도록 도왔습니다. 졸업생을 포함한 Discord 인원은 약 80명입니다.',
-  coredawn:'기지로 진격할 때는 방향 지도를 공유하고 추격할 때만 A*를 씁니다. 적 100마리 중 10마리가 추격하는 예시입니다.',
+  coredawn:'100마리 중 10마리만 추격하면 정기 A* 호출이 90% 줄어듭니다. 나머지 90마리는 방향 지도를 공유합니다.',
   yutochess:'도착 가능한 길을 검증한 보드를 만들고, 이동 경로에 맞춰 이벤트를 배치했습니다. 전투에서는 윷 결과에 따른 카드 효과를 미리 보여줍니다.',
   creating:'매 학기 C++과 매년 수학 멘토링에 참여했습니다. AI가 작성한 코드의 오류를 찾는 실습 자료도 만들었습니다.',
   events:'UniJam에서는 게임잼을 진행하고 PlayX4에서는 연합 부스를 운영했습니다. GXG에서는 스태프 인솔과 현장 안내를 맡았습니다.',
@@ -231,7 +231,7 @@ const caseLinks={
   cafe:[['기술 문서','projects/cafe.html'],['AI 설계','#orders']],
   conference:[['행사 운영 기록','#events']],
   community:[['대학 연합 활동','#network']],
-  hub:[['기술 문서','projects/ai-hub.html'],['공유 메모리','projects/ai-hub.html#memory']]
+  hub:[['기술 문서','projects/ai-hub.html'],['협업과 인계','projects/ai-hub.html#queue']]
 };
 const parent={profile:'about',activity:'contact',record:'activity',contact:'about'};
 const trailKeys=[];
@@ -338,7 +338,7 @@ const expandedGraphics={
   review:['path','Claude|공동 구현','Codex|반례 발견','조건 수정|단맛 우선'],
   community:['bars','창립 당시|약 20명|20','현재 회원|약 50명|50'],
   creating:['route','전공|C++','수학|선형대수학','수학|이산수학','수학|대학수학'],
-  coredawn:['bars','전원 A* · 정기 탐색|초당 200회|200','10마리만 추격|초당 20회|20'],
+  coredawn:['bars','계산 예시 · 전원 A*|초당 200회|200','10마리만 추격|초당 20회|20'],
   yutochess:['path','맵 생성|0-1 BFS','상황 판정|행동 트리','전투 선택|스킬 덱'],
   enemy:['bars','순찰 거리 · 시야 90°|30m|30','경계 거리 · 시야 200°|40.5m|40.5'],
   flow:['path','이동|경로 선택','소지품 열기|이동 차단','창 닫기|선택 재개'],
