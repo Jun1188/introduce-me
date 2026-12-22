@@ -22,6 +22,13 @@
 </div>
 
 <div class="study">
+<section class="engineering evidence">
+<small>커밋에 남은 반례 · “이 커피 달아요?”</small><h2>음료 이름이 질문의 의도를 가렸습니다</h2>
+<div class="outcome"><span>커피 포함 여부</span><span aria-hidden="true">→</span><strong>단맛 답변</strong></div>
+<p>플레이어가 손님의 말에서 레시피를 추리하는 게임입니다. 대체 답변에서 ‘커피’를 먼저 찾으면 단맛을 물어도 재료만 알려 줍니다. Codex가 지적한 반례를 바탕으로 Claude와 함께 단맛·탄산을 우유·커피보다 먼저 판정하도록 바꿨습니다.</p>
+<details><summary>모델의 말투와 주문 사실을 분리한 이유</summary><p>주문 대사와 잡담이 섞이면 플레이어가 필요한 단서를 놓칩니다. 설명·온도·커피·우유·단맛·탄산·색 7개 속성을 주문 정보로 제공하고, 생성한 답에 단서가 빠지면 게임 데이터로 답합니다.</p></details>
+<p>리뷰에 기록된 오답 1건을 수정했습니다. 아래 분석에서는 같은 원인이 적용되는 조건을 따로 비교합니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam/commit/96c373f4e">커밋과 변경 내역 ↗</a>　<a href="orders.html">조건 4개 비교 →</a>
+</section>
 <div class="lab" data-lab="cafe" hidden>
   <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">OrderFactReply · 당도 1인 커피의 대체 답변</p></div>
   <div><small>조건을 바꿔 보는 구현 예시</small><h2>재료를 묻는 걸까, 맛을 묻는 걸까?</h2>

@@ -27,9 +27,6 @@ function storyFigure(id,rows,animate) {
   };
   const stock={
     cafe:['cafe',1,'재료보다 질문의 속성을 먼저 확인한 결과'],
-    coredawn:['coredawn',1,'보급이 끊긴 포탑은 즉시 공격 대신 대기합니다.'],
-    yutochess:['yutochess',1,'공격력 40 · 레벨 0인 카드의 피해 예시',40],
-    hub:['hub',2,'PC A가 점유를 반납한 뒤 PC B가 작업을 인계받습니다.'],
     orders:['orders',1,'주문 단어가 있어도 질문에 맞는 답은 아닐 수 있습니다.'],
     enemy:['enemy',1,'25m · 오른쪽 정면에서 60°인 표적을 경계 상태에서 감지',60,25],
     flow:['flow',1,'소지품 창이 열린 동안 이동 입력은 차단됩니다.']
@@ -42,7 +39,62 @@ function storyFigure(id,rows,animate) {
     handoff:['인계 문서','기존 문서에서 최신 판단 근거로 연결']
   };
   let body='',note='';
-  if(stock[id]){
+  if(id==='coredawn'){
+    const field=many(9,i=>{
+      const x=46+i%3*44,y=84+Math.floor(i/3)*34;
+      return path('M'+(x-10)+' '+y+'h18m-5 -4l5 4-5 4','wire');
+    });
+    const herd=[[54,99],[76,136],[112,98],[124,138]].map(([x,y])=>circle(x,y,4.5,'hot')).join('');
+    body='<rect x="18" y="56" width="144" height="124" rx="10" class="dim"/>'+field+herd+
+      path('M162 118h26m-6 -5l6 5-6 5','wire')+
+      circle(206,138,16,'wire')+circle(206,138,5.5,'shine')+
+      '<rect x="242" y="102" width="24" height="52" rx="4" class="dim"/>'+
+      path('M246 108l16 40M262 108l-16 40','wire')+
+      path('M212 138H228V82H290V118H344m-8 -6l8 6-8 6','flux')+
+      circle(228,82,3,'shine')+circle(290,82,3,'shine')+circle(290,118,3,'shine')+
+      circle(378,118,28,'wire')+circle(378,118,14,'hot')+circle(378,118,5,'shine')+
+      path('M378 86v8m0 48v8M346 118h8m48 0h8','hot')+
+      text(90,34,'Flow Field')+text(254,34,'감지 · A*')+text(378,34,'공격','correct')+
+      text(90,214,'공유 진격')+text(254,214,'개별 추격')+text(378,214,'표적 교전','correct');
+    note='추격 경로는 0.5초마다 갱신합니다.';
+  } else if(id==='yutochess'){
+    const sticks=many(4,i=>{
+      const x=26+i*26,flat=i<3;
+      return '<rect x="'+x+'" y="72" width="18" height="84" rx="9" class="'+(flat?'hot':'dim')+'"/>'+
+        (flat?path('M'+(x+5)+' 96l8 8m0-8-8 8M'+(x+5)+' 124l8 8m0-8-8 8','wire'):'');
+    });
+    const cards=[[184,74,68,100,'dim','카드 1','M206 108l24 24m0-24-24 24'],
+      [268,56,72,108,'hot','선택','M304 90l14 16-14 16-14-16Z'],
+      [356,74,68,100,'dim','카드 3','M378 106h24v16q-12 12-24 0Z']].map(([x,y,w,h,c,label,icon],i)=>{
+      const cx=x+w/2,pick=i===1;
+      return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="9" class="'+c+'"/>'+
+        (pick?circle(cx,y+18,4.5,'shine'):'')+
+        path(icon,pick?'hot':'wire')+
+        text(cx,y+h-16,label,pick?'reply correct':'minor');
+    }).join('');
+    body=sticks+path('M132 114H174l-8 -7m8 7-8 7','flux')+cards+
+      path('M304 170v20','flux')+circle(304,193,4,'shine')+
+      text(74,34,'윷 확정')+text(304,34,'스킬 카드 3장')+
+      text(74,222,'걸 확정')+text(304,222,'1장 선택','correct');
+    note='족보와 맞는 기술은 선택 전에 효과를 표시합니다.';
+  } else if(id==='hub'){
+    const nodes=[
+      [82,46,112,'REA',133,59],
+      [358,46,112,'RSI',307,59],
+      [68,130,112,'디버깅',124,130],
+      [372,130,112,'스킬',316,130],
+      [82,214,134,'공유 메모리',144,201],
+      [358,214,134,'리소스 작업실',296,201]
+    ];
+    const spokes=nodes.map(([,,,,ax,ay])=>path('M220 130L'+ax+' '+ay,'flux')).join('');
+    const pills=nodes.map(([x,y,w,label,ax,ay])=>
+      '<rect x="'+(x-w/2)+'" y="'+(y-18)+'" width="'+w+'" height="36" rx="18" class="dim"/>'+
+      circle(ax,ay,3.5,'shine')+text(x,y+5,label)
+    ).join('');
+    body=path('M82 46L358 46L372 130L358 214L82 214L68 130Z','wire')+spokes+
+      circle(220,130,44,'wire')+circle(220,130,36,'hot')+text(220,136,'AI Hub','reply correct')+pills;
+    note='분석 결과와 제작 기록을 다음 작업에서 다시 씁니다.';
+  } else if(stock[id]){
     const [model,phase,label,...args]=stock[id];
     body=window.studyModels[model].draw(phase,...args)[0];
     note=label;

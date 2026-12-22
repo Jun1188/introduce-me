@@ -15,6 +15,13 @@
 <main class="study">
 <div class="case-head"><small>모두의 카페 · 게임 속 AI</small>
 <h1>“이 커피 달아요?”에 답하는 법</h1><p>손님이 다른 얘기를 하다가도 직원이 주문을 물으면 방금 시킨 음료를 기준으로 답해야 합니다. 언어 모델이 말투를 만들고, 게임이 주문 정보와 대체 답변을 제공합니다.</p></div>
+<section class="engineering evidence">
+<small>코드 대조 · 대체 답변에 한정</small><h2>재료명과 속성이 겹칠 때 잘못 선택되는 분기</h2>
+<div class="outcome"><span>4개 조합</span><span aria-hidden="true">→</span><strong>0개 조합</strong></div>
+<p>메뉴 데이터가 있고 이미 OrderFactReply에 들어온 상황을 가정했습니다. 재료명 두 개와 속성 두 개를 조합해 어느 조건이 먼저 반환하는지 두 버전의 코드를 대조했습니다.</p><table aria-label="질문별 대체 답변의 판정"><thead><tr><th>질문</th><th>기존 응답 주제</th><th>수정 후</th></tr></thead><tbody><tr><th scope="row">이 커피 달아요?</th><td>커피</td><td>단맛</td></tr><tr><th scope="row">이 우유 달아요?</th><td>우유</td><td>단맛</td></tr><tr><th scope="row">이 커피에 탄산 있나요?</th><td>커피</td><td>탄산</td></tr><tr><th scope="row">이 우유에 탄산 있나요?</th><td>우유</td><td>탄산</td></tr></tbody></table>
+<details><summary>비교 범위와 한계</summary><p>첫 질문은 리뷰 원문이고 나머지 세 질문은 같은 조건을 설명하기 위해 구성했습니다. 음료 이름을 주어로 보고 질문 끝의 속성을 의도로 정했습니다. 실제 대화나 언어 모델의 응답을 실행해 얻은 정확도는 아닙니다.</p></details>
+<p>주문 의도 분류가 실패하거나 모델 답변이 이미 채택된 경우에는 이 함수가 호출되지 않습니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam/commit/96c373f4e">커밋과 변경 내역 ↗</a>
+</section>
 <div class="lab" data-lab="orders" hidden>
   <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">AnswersInput · 당도 1인 커피에 대한 관련성 검사 예시</p></div>
   <div><small>조건을 바꿔 보는 구현 예시</small><h2>어떤 답을 걸러낼 수 있을까?</h2>

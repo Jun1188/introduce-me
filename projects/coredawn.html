@@ -8,20 +8,73 @@
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="lab.css">
 <script defer src="lab.js"></script>
-<link rel="stylesheet" href="engineering.css">
+<link rel="stylesheet" href="engineering.css?v=15">
 </head>
 <body style="--accent:#ffc378">
 <header><a href="../index.html#coredawn">← 포트폴리오</a><span>변준영 · 기술 문서</span></header>
-<main>
+<main class="dawn">
 <div class="intro">
 <div><small>Unity 6 · C# · URP</small>
 <h1>CoreDawn</h1>
-<p>낮에 광물을 캐고 공장을 키워 밤마다 밀려오는 적을 막는 1인칭 디펜스입니다. 채굴한 자원이 방어력으로 이어지려면 보급이 끊겼을 때 포탑도 멈춰야 합니다.</p>
-<div class="credit"><b>내 기여</b>채굴과 전투를 구현하고 포탑의 탄약 처리와 월드 맵 표시를 수정했습니다. 두 달간 팀 일정과 회의를 맡아 Unicon에서 시연했습니다.</div></div>
-<img src="../assets/coredawn-icon.png" alt="CoreDawn 게임 아이콘">
+<p>낮에 광물을 캐고 공장을 키워 밤마다 밀려오는 적을 막는 1인칭 디펜스입니다. </p>
+<div class="credit"><b>내 기여</b>Flow Field와 A*를 연결하고 둥지·웨이브·전투와 채굴 시스템을 구현했습니다. 두 달간 팀 일정과 회의를 맡아 Unicon에서 시연했습니다.</div></div>
+<div class="scoreboard">
+<small>실행 기록　/　입력 장치가 없는 Unity 배치 모드</small>
+<h2>반복 입력 예외</h2>
+<div class="bigstat">67,656건 <i>→</i> <strong>0건</strong></div>
+<p>마우스가 없으면 버튼을 읽기 전에 반환합니다.</p>
+<a href="#batch">씬 통합 22/22 · 시뮬레이션 10/10 통과 ↗</a>
+</div>
 </div>
 
 <div class="study">
+<section class="engineering evidence" id="navigation">
+<div class="compare-fleet"><div>
+<small>경로 탐색 · 적 100마리 가정</small>
+<h2>정기 A* 호출 <strong id="saving">90% 감소</strong></h2>
+<p>기지로 향하는 적은 Flow Field를 공유합니다. 플레이어를 추격하는 적만 0.5초마다 경로를 다시 찾습니다.</p>
+<label for="pursuers">추격하는 적 <output id="load-count" for="pursuers">10마리</output></label>
+<input id="pursuers" type="range" min="0" max="100" value="10">
+</div><div class="rates">
+<small>계산 예시 · 초당 개별 탐색 횟수</small>
+<div>전원 A* <b>200회</b></div><i></i>
+<div>Flow Field + A* <b id="search-count">20회</b></div><i id="variable"></i>
+<small id="formula">10마리 × 초당 2회 = 20회</small></div></div>
+<details><summary>계산 조건과 실제 비용</summary><p>추적 갱신 간격 0.5초를 기준으로 적 수 × 2를 계산한 예시입니다. 진입 직후의 탐색, 길이 막혔을 때의 재탐색, 공격 중단과 필드 생성 비용은 제외했습니다. 공유 필드 생성도 비용이 들고 전원이 추격하면 개별 탐색 절감은 사라집니다. CPU 시간과 FPS는 별도 측정이 필요합니다.</p></details>
+<table><thead><tr><th>상황</th><th>판정 방식</th><th>갱신 시점</th></tr></thead><tbody>
+<tr><th scope="row">야간 진격</th><td>코어와 포탑에서 역방향으로 다중 시작점 다익스트라 탐색</td><td>밤 시작, 건물 변경, 기본 2초 주기</td></tr>
+<tr><th scope="row">이동 중</th><td>적마다 현재 셀의 방향을 읽어 이동</td><td>매 프레임</td></tr>
+<tr><th scope="row">센서 감지</th><td>추격 상태로 바꾸고 A*로 우회로 계산</td><td>진입 즉시, 이후 0.5초 간격</td></tr>
+<tr><th scope="row">근접·이탈</th><td>사거리 안에서는 공격, 감지 해제 시 진격 복귀</td><td>대상과 센서 상태에 따라 전환</td></tr>
+</tbody></table>
+<p>두 이동 방식 모두 직선 비용 10, 대각선 비용 14와 모서리 통과 제한을 사용합니다. 경로를 바꿔도 같은 장애물을 통과할 수 있는지에 대한 판정이 일치합니다.</p>
+<a href="https://github.com/Jun1188/CoreDawn/blob/57999859e/Assets/Scripts/Test/Entity/FlowField.cs">비용 필드 ↗</a>　<a href="https://github.com/Jun1188/CoreDawn/blob/57999859e/Assets/Scripts/Test/Entity/State/ChaseState.cs">A* 추격 ↗</a>　<a href="https://github.com/Jun1188/CoreDawn/blob/57999859e/Assets/Scripts/Test/Entity/Monster.cs">센서와 상태 전환 ↗</a>
+</section>
+<script>
+{
+ const slider=document.getElementById('pursuers');
+ function updateSearchLoad(){
+   const n=Number(slider.value);
+   document.getElementById('variable').style.width=n+'%';
+   document.getElementById('saving').textContent=n===100?'동일':(100-n)+'% 감소';
+   document.getElementById('load-count').textContent=n+'마리';
+   document.getElementById('search-count').textContent=2*n+'회';
+   document.getElementById('formula').textContent=n+'마리 × 초당 2회 = '+2*n+'회';
+ }
+ slider.addEventListener('input',updateSearchLoad);
+ updateSearchLoad();
+}
+</script>
+<section class="engineering evidence">
+<small>적 생성과 전투 · 낮과 밤의 규칙</small><h2>마지막 적을 처치해야 끝나는 밤</h2>
+<p>낮에는 둥지를 지키는 비선공 보스와 주변 몬스터가 각자의 구역에서 움직입니다. 밤에는 웨이브가 기지로 진격합니다. 시간이 지나도 적이 남는 상황을 처리하려고 낮은 시간으로, 물량 웨이브는 생성과 생존 상태로 종료를 판정했습니다.</p>
+<table><thead><tr><th>문제</th><th>변경</th><th>동작 차이</th></tr></thead><tbody>
+<tr><th scope="row">웨이브 도중 아침이 됨</th><td>목표 생성 수와 생존 목록을 함께 추적</td><td>생성 완료와 생존 0마리 모두 필요</td></tr>
+<tr><th scope="row">보스전 중 원인 모를 체력 감소</th><td>플레이어의 숨은 근접 자동 반격 추적·수정</td><td>1.5m 안에서 2초마다 발생하던 무표시 피해 제거</td></tr>
+<tr><th scope="row">탄약이 떨어져도 포탑이 공격</th><td>탄약 확보 성공 여부와 탄종을 별도로 반환</td><td>보급 실패 시 발사 0회, 직접 배치형은 기존 동작 유지</td></tr>
+</tbody></table><a href="https://github.com/Jun1188/CoreDawn/commit/f6ad49aed">둥지와 추적 ↗</a>　<a href="https://github.com/Jun1188/CoreDawn/commit/57999859e">웨이브와 보스전 ↗</a>　<a href="https://github.com/Jun1188/CoreDawn/commit/17b1cdf83">포탑 보급 ↗</a>
+</section>
+
 <div class="lab" data-lab="coredawn" hidden>
   <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">BattleTower.cs · 발사 직전의 세 가지 상태</p></div>
   <div><small>조건을 바꿔 보는 구현 예시</small><h2>보급이 끊겨도 쏠 수 있을까?</h2>
@@ -53,6 +106,13 @@
 <p>지도 창을 열 때 지형을 RGBA32 텍스처로 변환하고 SetPixels32로 올립니다. 이후 UI Toolkit은 플레이어의 월드 좌표를 패널 좌표로 바꿔 마커만 옮깁니다. Point 필터로 셀 경계를 유지합니다.</p>
 <table aria-label="지도는 한 번 굽고 위치만 갱신합니다"><thead><tr><th scope="col">지도 갱신 방식</th><th scope="col">매 프레임 방식 가정</th><th scope="col">구현</th></tr></thead><tbody><tr><th scope="row">위치 계산 주기</th><td>60Hz 가정</td><td>100ms 간격</td></tr><tr><th scope="row">정기 호출 수</th><td>초당 60회</td><td>초당 10회</td></tr><tr><th scope="row">지형 픽셀 생성</th><td>매번 재생성 가정</td><td>바인딩 시 1회</td></tr></tbody></table>
 <details><summary>메모리와 반응성</summary><p>256×256 지도를 예로 들면 픽셀 원본은 256×256×4바이트로 256KiB입니다. 위치만 바뀔 때 이 데이터를 다시 만들 필요가 없습니다. 패널 크기가 바뀌면 예약 주기와 별도로 좌표를 갱신합니다. 지형 자체가 바뀌면 텍스처를 다시 구워야 합니다. 호출 수는 설계 비교용 계산입니다.</p><a href="https://github.com/Jun1188/CoreDawn/commit/a63f4f44c">구현 근거 ↗</a></details>
+</section>
+<section id="batch" class="engineering evidence">
+<small>실행 로그 · Unity 배치 모드</small><h2>마우스가 없을 때 매 프레임 쌓이던 예외</h2>
+<div class="outcome"><span>67,656건</span><span aria-hidden="true">→</span><strong>0건</strong></div>
+<p>FactoryTest.Update가 입력 장치가 없는 환경에서도 매 프레임 마우스 버튼을 읽었습니다. Mouse.current가 비어 있으면 입력 처리에서 바로 반환하도록 바꿨습니다. 이 수치는 해당 자동 실행에서 기록한 예외 횟수입니다.</p>
+<details><summary>건물 철거 후에도 칸이 막히던 문제</summary><p>씬 오브젝트와 공장 시뮬레이션의 건물 데이터가 따로 남을 수 있었습니다. 시뮬레이션이 건물을 지우면 Removed 이벤트로 화면과 연결 정보를 정리하고, 화면에서 먼저 파괴하면 OnDestroy에서 그리드 점유를 해제합니다. 씬 종료 시에는 새 아이템이 생성되지 않도록 이 경로를 건너뜁니다.</p></details>
+<p>씬 통합 22/22 · 헤드리스 시뮬레이션 10/10 통과. 양방향 제거를 별도 사례로 확인했습니다.</p><a href="https://github.com/Jun1188/CoreDawn/commit/11a63ca20">커밋과 변경 내역 ↗</a>
 </section>
 <section class="end"><h2>회고</h2><div><p>탄 데이터 하나로 발사 가능 여부까지 표현하면서 두 상황이 뒤섞였습니다. 다음에는 보급이 없는 테스트 장면, 탄이 바닥난 실전 포탑, 정상 발사의 세 경우를 먼저 나누고 상태 전환을 확인하겠습니다.</p></div></section>
 <section><h2>구현 기록</h2>

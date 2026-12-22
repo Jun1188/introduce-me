@@ -149,6 +149,10 @@ with sync_playwright() as p:
                 page.get_by_text('공유 메모리',exact=True).first.click()
                 expect(page.locator('article.memory')).to_be_visible()
                 expect(page.locator('.policy')).to_contain_text('일부만 공개')
+                for panel in ['skills','rsi','rea','debug','studio','queue']:
+                    page.locator('.console nav a[href="#'+panel+'"]').click()
+                    expect(page.locator('.console article:visible')).to_have_count(1)
+                    expect(page.locator('article#'+panel)).to_be_visible()
             if slug!='chaos-tank-arena':
                 lab = page.locator('[data-lab]')
                 expect(lab).to_be_visible()

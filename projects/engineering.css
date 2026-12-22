@@ -8,3 +8,77 @@
 .engineering summary{cursor:pointer;padding:.5rem 0}
 .engineering details p{margin:1em 0}
 .engineering tbody tr:hover{background:#83ceff0c}
+
+.evidence{margin:0;padding:clamp(26px,4vw,52px) 0}
+.evidence h2{margin:.35em 0;font-size:clamp(23px,2.5vw,36px);line-height:1.32}
+.evidence small,.evidence a{color:#a7dbff}
+.evidence p{margin:.8em 0;max-width:68ch;color:#dae6f4;line-height:1.75}
+.evidence .outcome{display:flex;align-items:center;gap:.55em;color:#b8dff9;font-size:clamp(18px,3.3vw,44px);letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.25;margin:.8em 0}
+.outcome strong{color:#ffda93}
+.evidence a{display:inline-block;padding:.4em 0}
+@media(prefers-reduced-motion:no-preference){.outcome strong{animation:result-in .65s ease-out both}}
+@keyframes result-in{from{opacity:.25;transform:translateX(-.3em)}}
+
+.chapters details,.minor-case{border-top:1px solid #8ac8fa38;padding:.55rem 0}
+.chapters summary b{color:#b7e4ff}
+.chapters details[open]{padding-bottom:1.35rem}
+.minor-case summary{cursor:pointer;color:#b7e4ff}
+.fleet{margin:1.6rem 0;padding:1.25rem 0;border-block:1px solid #8ac8fa38}
+.fleet input{display:block;width:100%;margin:1.2rem 0;accent-color:#fbd698}
+.fleet-track{height:10px;background:linear-gradient(90deg,#9fe1ff var(--share,90%),#ffcf87 0);border-radius:6px;margin-bottom:1rem}
+.fleet output{font-size:clamp(18px,2.3vw,30px);font-weight:650;color:#fff}
+.fleet p{color:#ffda93}
+
+.dawn .intro{padding:clamp(24px,4vw,52px) 0;gap:4%}
+.dawn .intro h1{font-size:clamp(38px,5vw,64px)}
+.scoreboard{border-left:1px solid var(--line);padding:1em 0 1em 8%}
+.scoreboard h2{font-size:22px;margin-top:.8em}
+.bigstat,.rates b,.console strong,.compare-fleet strong{font-variant-numeric:tabular-nums;color:#ffda95}
+.bigstat{font-size:clamp(26px,3.6vw,48px);color:#cdf0ff;letter-spacing:-.055em;font-weight:650}
+.bigstat strong{color:#ffda95}
+.bigstat i{font-style:normal;color:#749ac1}
+.scoreboard a{display:inline-block;margin-top:1em;font-size:14px}
+.compare-fleet{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7%;margin-bottom:18px}
+.compare-fleet input{width:100%;display:block;accent-color:#ffda95;cursor:pointer;margin:1em 0}
+.compare-fleet output,.rates b,.graph b{float:right;font-weight:650}
+.rates div{margin-top:14px}
+.rates i,.graph i{display:block;height:9px;border-radius:8px;background:#9ce2ff;margin:.55rem 0 1.1rem;transition:width .24s ease-out}
+.rates #variable{background:#ffda95;width:10%}
+.rates div:first-of-type b{color:#9ce2ff}
+main.console{display:block;min-height:0;width:min(91%,1100px);padding:clamp(24px,4vw,56px) 0 20px}
+.console h1{font-size:clamp(44px,5vw,64px);margin:4px 0}
+.console>p{max-width:50em}
+.console nav{display:flex;gap:.2em clamp(16px,3vw,40px);flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:24px}
+.console nav a{font-size:clamp(14px,1.35vw,18px);text-decoration:none;padding:12px 0;color:#b9cee7;border-bottom:2px solid transparent}
+.console nav a:is([aria-current=true],:hover){border-color:var(--gold);color:var(--gold)}
+.console article{display:grid;grid-template-columns:1fr 1fr;gap:0 6%;align-items:center;padding:18px 0;scroll-margin-top:290px;animation:in .45s ease-out}
+.console article[hidden]{display:none}
+.console h2 strong{display:block;font-size:clamp(38px,5vw,64px);line-height:1.25;margin:.12em 0;letter-spacing:-.05em}
+.console .reading p{max-width:26em}
+.console .visual{background:radial-gradient(ellipse,#1b52734a,transparent 70%)}
+.console .map{width:min(100%,470px);margin:auto;fill:none;stroke:#84d4ff66}
+.console .map circle{fill:var(--gold);stroke:none}
+.console .map .heart{fill:#102841;stroke:var(--sky)}
+.console .map text{stroke:none;font:600 15px system-ui;fill:#deefff}
+.console .map path{stroke-dasharray:3 5;animation:signal 28s linear infinite}
+.console .more{grid-column:1/-1;min-width:0}.console .more details p{max-width:56em}.console .reading{min-width:0}
+.console .more>p{font-size:14px;color:var(--sky);max-width:none}
+.console details{border-top:1px solid var(--line);padding:12px 0}
+.console summary{color:var(--gold);cursor:pointer}
+.console details p{max-width:58em}
+.console table{width:100%;text-align:left;table-layout:fixed;font-size:.92rem}
+.console td,.console th{padding:8px 0;border-bottom:1px solid var(--line)}
+.graph{padding:28px 4%}
+.graph i{width:var(--rate);transform-origin:left;animation:revealbar .65s ease-out}
+.graph div:first-child i{background:var(--gold)}
+@keyframes revealbar{from{transform:scaleX(0)}}
+@media(max-width:830px){
+ .dawn .intro,.compare-fleet,.console article{grid-template-columns:1fr;gap:16px}
+ .scoreboard{border-left:0;padding:1em 0;border-top:1px solid var(--line)}
+ .console .map{max-width:355px}
+ .console .graph{padding:8px 0}
+ .console nav{gap:0 18px}
+ .console article{scroll-margin-top:370px}
+ .console .more{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){.console .map path,.graph i,.console article{animation:none}.rates i{transition:none}}
