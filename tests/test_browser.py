@@ -156,6 +156,11 @@ with sync_playwright() as p:
                     expect(active).to_be_visible()
                     expect(active.locator('.impact')).to_have_count(1)
                     if panel == 'rsi':
+                        active.locator('.trial-nav button').last.click()
+                        expect(active.locator('#new-score')).to_have_text('0.88')
+                        active.locator('.trial-nav button').first.click()
+                        expect(active.locator('#new-cost')).to_have_text('224.3')
+                        active.locator('.gate-example summary').click()
                         gate = active.locator('#sample-count')
                         gate.press('Home')
                         expect(active.locator('#sample-state')).to_contain_text('AI 호출 0회')

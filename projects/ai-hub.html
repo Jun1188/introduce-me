@@ -59,7 +59,7 @@ main .credit b{color:var(--gold)}
 </style>
 <link rel="stylesheet" href="lab.css">
 <script defer src="lab.js"></script>
-<link rel="stylesheet" href="engineering.css?v=18">
+<link rel="stylesheet" href="engineering.css?v=20">
 <script defer src="impact.js"></script>
 </head>
 <body>
@@ -75,7 +75,52 @@ main .credit b{color:var(--gold)}
 <small>예상 · 가정에 따른 계산</small><h3>필요한 스킬까지 읽는 후보 수</h3><strong class="delta">40% 감소</strong><div class="rate-row"><span>조회 수 순</span><b>5개</b><i style="width:100.0%"></i></div><div class="rate-row"><span>품질 반영 순</span><b>3개</b><i style="width:60.0%"></i></div>
 <label>품질 반영 후 예상 순위 <output>3</output><input type="range" min="1" max="8" value="3" aria-label="품질 반영 후 예상 순위"></label><p class="assumption">기존 순위를 5위로 가정하고 위에서부터 한 개씩 읽습니다. 새 순위는 실측값이 아닌 입력값입니다.</p></div></div><div class="more"><p>변경 전 스킬 43개 중 23개는 조회 0회</p><details><summary>구현과 판단 근거</summary><p>스킬 43개 중 상위 3개에 조회의 56%가 몰렸고 23개는 한 번도 읽히지 않았습니다. 사용 횟수를 그대로 순위에 반영하면 이전 선택이 다음 선택을 결정합니다.</p><p>결과 품질, 검색 적합성, 사용자 반응으로 순위를 평가합니다. 사용량은 탐색 기회와 정리 후보 판단에 활용하고 압축·병합·폐기는 검토용 초안으로 남깁니다. 56%는 도입 전 관측값입니다.</p></details></div></article>
 <article id="rsi" class="rsi">
-<div class="reading">
+<div class="more upkeep">
+<small>RSI · AI Hub 자체 개선</small>
+<h2>AI가 바뀌어도 도구가 뒤처지지 않도록</h2>
+<p>AI 공급자가 모델이나 도구 호출 방식을 바꾸면 어제까지 잘 되던 작업도 실패할 수 있습니다. Hub는 반복되는 실패를 모아 수정할 곳을 제안하고, 기존 방식과 비교한 결과를 검토자에게 보여줍니다.</p>
+<div class="maintenance">
+<div class="manual"><h3>RSI 없이 · 수동 유지보수</h3>
+<p><b>호환성 문제</b>호출이 실패한 뒤 개발자가 공급자별 설정과 도구 지침을 대조합니다.</p>
+<p><b>효율 저하</b>결과는 나와도 검색이 길어지거나 비용이 늘어난 사실을 놓치기 쉽습니다.</p>
+<p><b>낡은 규칙 누적</b>당장 막힌 작업만 고치면 다른 스킬에 남은 옛 지침이 같은 오류를 다시 만듭니다.</p></div>
+<div class="assisted"><h3>RSI 적용 · 점검과 개선안 생성</h3>
+<p><b>실패를 원인별로 분류</b>어떤 요청에서 도구 선택이 반복해서 빗나갔는지 모아 관련 지침과 경로를 좁힙니다.</p>
+<p><b>기존 버전과 같은 과제로 비교</b>수정 후보의 성공 점수와 비용을 함께 재고 처음 보는 과제에서도 확인합니다.</p>
+<p><b>다음 작업에 쓸 규칙까지 검토</b>스킬·검색 색인·도구 선택 규칙의 변경안을 제시합니다. 적용 여부는 사람이 결정합니다.</p></div>
+</div>
+<p class="scope-note">공급자 변경은 유지보수 상황의 예시입니다. 새 API의 연결 코드 수정과 실제 호환성 확인은 개발자가 맡습니다.</p>
+</div>
+<div class="reading"><small>실제 비교 · 스킬 검색기</small><h2>같은 검색 실패가 반복되면<br>검색기 자체를 검토합니다</h2>
+<p>한국어 요청으로 영문 설명이 붙은 스킬을 찾지 못했습니다. 후보 3개를 비교해 본문을 절 단위로 검색하고 중복 결과를 합치는 방식을 골랐습니다.</p>
+<p>개선에 쓴 과제에서는 점수가 올랐지만 새 과제에서 유지된 이점은 비용 절감이었습니다.</p></div>
+<div class="visual trial">
+<small>스킬 검색기 · 오프라인 실험 / 운영 미반영</small>
+<h2 id="trial-head">같은 점수로 비용 5.2% 절감</h2>
+<div class="trial-nav" role="group" aria-label="비교할 과제">
+<button type="button" aria-pressed="true">처음 보는 과제</button>
+<button type="button" aria-pressed="false">개선에 쓴 과제</button>
+</div>
+<div aria-live="polite">
+<table aria-label="기존 검색기와 RSI 후보 비교"><thead><tr><th>과제당 평균</th><th>기존</th><th>RSI 후보</th></tr></thead>
+<tbody><tr><th>평가 점수</th><td id="old-score">0.667</td><td id="new-score">0.667</td></tr>
+<tr><th>환산 토큰</th><td id="old-cost">236.5</td><td id="new-cost">224.3</td></tr></tbody></table>
+<div class="trial-bars" aria-hidden="true"><i></i><i id="candidate-cost"></i></div>
+<p id="trial-note">새 과제에서는 점수 향상이 이어지지 않았습니다. 영어로만 작성된 스킬을 놓친 4건이 남았습니다.</p>
+</div></div>
+<div class="more">
+<details><summary>왜 본문 전체를 색인한 후보를 기각했을까?</summary>
+<p>스킬 본문 전체를 색인한 후보는 개선용 과제에서 점수가 0.84로 같고 비용이 261.6에서 271.2로 늘었습니다. 반면 본문을 절 단위로 나눠 찾고 같은 문서의 결과를 하나로 합친 후보 두 개는 0.88을 기록했습니다. 그중 하나를 골라 별도 과제로 다시 비교했습니다.</p>
+<p>2026년 10월 4일 공유 저장소의 RRSI 실험 기록입니다. 비용은 과제별 입력·출력과 검색 결과 등의 크기를 가중 평균한 환산 토큰입니다. 후보를 만드는 비용과 운영 환경의 실제 요금은 포함하지 않습니다. 실험은 적용 검토 보고서 작성까지 진행했습니다.</p>
+</details>
+
+<h3>Hub가 스스로 점검하는 세 가지</h3>
+<div class="rsi-loops">
+<div><small>01　도구</small><h3>무엇을 바꿀까?</h3><p>스킬 설명과 검색 색인, 도구 선택 규칙을 모듈별로 비교합니다. 유망한 조합을 다시 평가하고 이득이 불분명하면 기존 구성을 유지합니다.</p></div>
+<div><small>02　평가기</small><h3>판정을 믿을 수 있을까?</h3><p>같은 결과물에 대한 규칙 검사와 AI 평가를 대조합니다. 판정이 반복해도 일관적인지, 확신도와 실제 결과가 맞는지 확인합니다.</p></div>
+<div><small>03　개선 절차</small><h3>제안 방식도 바꿔야 할까?</h3><p>사용 기록과 감사 결과에서 개선 후보를 찾습니다. 검토 에이전트가 추천한 변경은 사람의 승인을 기다립니다.</p></div>
+</div>
+<details class="gate-example"><summary>개선 제안이 너무 일찍 나오는 문제는 어떻게 고쳤을까?</summary><div class="gate-body"><div class="reading">
 <small>RSI · AI Hub 자체 개선</small>
 <h2>근거가 부족할 때는<br>개선 제안도 멈춥니다</h2>
 <p>스킬을 두 번 검색한 기록만으로 AI가 개선안 세 개를 냈습니다. 세 번째 제안은 근거가 약했습니다. 그래서 제안의 개수보다 먼저, 판단할 기록이 충분한지 확인하도록 Hub를 바꿨습니다.</p>
@@ -97,14 +142,7 @@ main .credit b{color:var(--gold)}
 <input type="range" id="sample-count" min="0" max="40" value="2">
 <p id="sample-state" aria-live="polite">18회 더 필요 · AI 호출 0회</p>
 </div>
-<div class="more">
-<h3>Hub가 스스로 점검하는 세 가지</h3>
-<div class="rsi-loops">
-<div><small>01　도구</small><h3>무엇을 바꿀까?</h3><p>스킬 설명과 검색 색인, 도구 선택 규칙을 모듈별로 비교합니다. 유망한 조합을 다시 평가하고 이득이 불분명하면 기존 구성을 유지합니다.</p></div>
-<div><small>02　평가기</small><h3>판정을 믿을 수 있을까?</h3><p>같은 결과물에 대한 규칙 검사와 AI 평가를 대조합니다. 판정이 반복해도 일관적인지, 확신도와 실제 결과가 맞는지 확인합니다.</p></div>
-<div><small>03　개선 절차</small><h3>제안 방식도 바꿔야 할까?</h3><p>사용 기록과 감사 결과에서 개선 후보를 찾습니다. 검토 에이전트가 추천한 변경은 사람의 승인을 기다립니다.</p></div>
-</div>
-<details><summary>검색 기록 20회가 되면 무엇이 달라질까?</summary><p>스킬 참조 지표를 바탕으로 AI 제안을 요청할 수 있습니다. 요청할 때 최대 세 개의 제안을 검토 목록에 넣습니다. 기준에 도달해도 코드를 자동으로 변경하지 않습니다. 20회는 표본이 지나치게 적을 때 호출을 막는 운영 기준이며 제안 품질을 보장하지 않습니다.</p></details>
+</div><p>스킬 참조 지표를 바탕으로 AI 제안을 요청할 수 있습니다. 요청할 때 최대 세 개의 제안을 검토 목록에 넣습니다. 기준에 도달해도 코드를 자동으로 변경하지 않습니다. 20회는 표본이 지나치게 적을 때 호출을 막는 운영 기준이며 제안 품질을 보장하지 않습니다.</p></details>
 <details class="wake-estimate"><summary>평가기를 매일 실행할 때와 변경 시에만 실행할 때의 차이</summary><p>평가 결과의 지문이 바뀌거나 Hub 버전이 갱신되면 평가기를 다시 검토합니다. 비교할 판정 쌍이 부족하면 표본을 더 모은 뒤 새 쌍이 생겼을 때만 재검토합니다.</p><div class="impact" data-base="7" data-after="2" data-edit="after" data-unit="회">
 <small>예상 · 가정에 따른 계산</small><h3>평가기 재검토 횟수</h3><strong class="delta">71.43% 감소</strong><div class="rate-row"><span>주기 검사</span><b>7회</b><i style="width:100.0%"></i></div><div class="rate-row"><span>변경 시 검사</span><b>2회</b><i style="width:28.57142857142857%"></i></div>
 <label>주간 변경 이벤트 수 <output>2</output><input type="range" min="0" max="10" value="2" aria-label="주간 변경 이벤트 수"></label><p class="assumption">매일 한 번 검사하는 방식과 새 평가 결과나 버전 변경이 있을 때만 실행하는 방식을 일주일 기준으로 비교합니다. 평가기 검토 단계만 셉니다.</p></div></details>
@@ -147,6 +185,19 @@ main .credit b{color:var(--gold)}
 <footer><span>변준영 · AI Hub</span><a href="../index.html#hub">프로젝트로 돌아가기 ↑</a></footer>
 
 <script>
+const trialButtons=document.querySelectorAll('.trial-nav button');
+const trials=[
+ ['같은 점수로 비용 5.2% 절감','0.667','0.667',236.5,224.3,'새 과제에서는 점수 향상이 이어지지 않았습니다. 영어로만 작성된 스킬을 놓친 4건이 남았습니다.'],
+ ['점수 0.04 상승 · 비용 1.2% 증가','0.84','0.88',261.6,264.8,'개선에 쓴 과제에서는 한국어 본문을 가진 스킬을 찾았습니다. 검색 결과에 드는 비용도 소폭 늘었습니다.']
+];
+trialButtons.forEach((button,i)=>button.addEventListener('click',()=>{
+ trialButtons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ const [title,a,b,c,d,note]=trials[i];
+ for(const [key,value] of Object.entries({'trial-head':title,'old-score':a,'new-score':b,'old-cost':c,'new-cost':d,'trial-note':note}))
+   document.getElementById(key).textContent=value;
+ document.querySelector('.trial-bars i').style.width=(c/Math.max(c,d)*100)+'%';
+ document.getElementById('candidate-cost').style.width=(d/Math.max(c,d)*100)+'%';
+}));
 const sample=document.getElementById('sample-count');
 function showGate(){
  const n=Number(sample.value);
