@@ -8,7 +8,8 @@
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="lab.css">
 <script defer src="lab.js"></script>
-<link rel="stylesheet" href="engineering.css">
+<link rel="stylesheet" href="engineering.css?v=17">
+<script defer src="impact.js"></script>
 </head>
 <body style="--accent:#a9e4d4">
 <header><a href="../index.html#yutochess">← 포트폴리오</a><span>변준영 · 기술 문서</span></header>
@@ -22,7 +23,9 @@
 </div>
 
 <div class="study">
-<section class="engineering evidence chapters"><h2>윷을 던진 뒤에도 선택이 남도록</h2><p>시드로 보드를 만들고, 이동 경로와 전투 카드를 연결했습니다. 각 단계에서 바뀐 규칙과 구현을 살펴볼 수 있습니다.</p>
+<div class="impact" data-base="4" data-after="1" data-edit="base" data-unit="회">
+<small>예상 · 가정에 따른 계산</small><h3>한 프레임의 입력 판정</h3><strong class="delta">75% 감소</strong><div class="rate-row"><span>UI별 독립 판정</span><b>4회</b><i style="width:100.0%"></i></div><div class="rate-row"><span>판정 결과 공유</span><b>1회</b><i style="width:25.0%"></i></div>
+<label>동시에 표시하는 UI 수 <output>4</output><input type="range" min="1" max="4" value="4" aria-label="동시에 표시하는 UI 수"></label><p class="assumption">보드·베팅 대상·칸 설명·손패에서 같은 상태를 각각 한 번 판단한다고 가정했습니다. 실제 구현은 View 생성 시 행동 트리를 한 번 평가합니다.</p></div><section class="engineering evidence chapters"><h2>윷을 던진 뒤에도 선택이 남도록</h2><p>시드로 보드를 만들고, 이동 경로와 전투 카드를 연결했습니다. 각 단계에서 바뀐 규칙과 구현을 살펴볼 수 있습니다.</p>
 <details open><summary><b>맵 생성</b>　랜덤 배치 → 경로가 검증된 3라운드</summary><p>무작위로 장애물과 적을 놓으면 도달할 수 없는 칸이나 출구가 없는 길이 생깁니다. 시작점에서 순방향 BFS, 도착점에서 역방향 BFS를 돌려 두 탐색이 모두 통과하는 칸을 확인합니다. 위험 칸을 제외한 뒤에는 적 칸에만 비용 1을 매긴 0-1 BFS로 가장 적게 싸우는 경로를 찾습니다.</p><p>라운드 특성 9종을 조합하고, 이전 맵과 겹치는 정도를 레이어별 교집합과 합집합의 비율로 제한했습니다. 같은 시드로 다시 검토할 수 있습니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/9057e975f">변경 기록 · 9057e975f ↗</a></details>
 <details ><summary><b>게임마스터</b>　이벤트 배치 → 플레이어 경로와 연동</summary><p>이벤트가 이미 지나간 길이나 목표에서 멀어지는 칸에 생기면 선택에 영향을 주기 어렵습니다. 앞쪽 2~7칸을 BFS로 찾고 목표까지의 최단 거리를 반영해 배치합니다. 동일 특수 칸의 중복을 막고 바뀐 위치를 화면에서 강조했습니다.</p><p>소모품·기술·소환패·유물 네 종류를 한 소지품 창에 합쳤습니다. 어떤 칸이 바뀌었는지 보고 가방에서 바로 기술을 장착할 수 있습니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/040cf1890">변경 기록 · 040cf1890 ↗</a></details>
 <details ><summary><b>조작 구조</b>　화면별 조건 → 프레임당 한 번의 입력 판정</summary><p>팝업을 열었는데 보드까지 반응하면 턴이 달라집니다. 중첩된 키 분기 68줄을 모달과 플레이 단계로 분리하고, 행동 트리로 잠금과 창의 우선순위를 결정했습니다.</p><p>보드·베팅 대상·칸 설명·손패 네 곳이 판정 결과 하나를 공유합니다. 이 단계에서 입력 검사 4건을 추가했습니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/521100ae99">변경 기록 · 521100ae99 ↗</a></details>

@@ -149,10 +149,26 @@ with sync_playwright() as p:
                 page.get_by_text('공유 메모리',exact=True).first.click()
                 expect(page.locator('article.memory')).to_be_visible()
                 expect(page.locator('.policy')).to_contain_text('일부만 공개')
-                for panel in ['skills','rsi','rea','debug','studio','queue']:
+                for panel in ['memory','skills','rsi','rea','debug','studio','queue']:
                     page.locator('.console nav a[href="#'+panel+'"]').click()
                     expect(page.locator('.console article:visible')).to_have_count(1)
-                    expect(page.locator('article#'+panel)).to_be_visible()
+                    active = page.locator('article#'+panel)
+                    expect(active).to_be_visible()
+                    expect(active.locator('.impact')).to_have_count(1)
+                    if panel == 'rsi':
+                        expect(active.locator('.rsi-work b')).to_have_count(4)
+                        active.locator('.gate-example summary').click()
+                        gate = active.locator('#sample-count')
+                        gate.press('Home')
+                        expect(active.locator('#sample-state')).to_contain_text('AI 호출 0회')
+                        gate.press('End')
+                        expect(active.locator('#sample-state')).to_contain_text('요청 가능')
+                        active.locator('.wake-estimate summary').click()
+                    slider = active.locator('.impact input')
+                    slider.press('End')
+                    expect(active.locator('.impact output')).to_have_text(slider.get_attribute('max'))
+                    if panel == 'rsi':
+                        expect(active.locator('.delta')).to_contain_text('증가')
             if slug!='chaos-tank-arena':
                 lab = page.locator('[data-lab]')
                 expect(lab).to_be_visible()

@@ -978,7 +978,8 @@ footer {
 .review-notes summary{cursor:pointer;font-weight:600;padding:7px 0}
 .review-notes a{color:var(--amber);display:inline-block;margin-right:18px;padding:5px 0}
 </style>
-<link rel="stylesheet" href="engineering.css">
+<link rel="stylesheet" href="engineering.css?v=17">
+<script defer src="impact.js"></script>
 </head>
 <body>
 <div class="scroll-progress" id="scrollProgress"></div>
@@ -1054,7 +1055,9 @@ footer {
         물리와 적 AI를 구현하고, 팀원이 만든 렌더 라이브러리에 전장과 셰이더를 연결했습니다.
       </p>
       <section class="engineering">
-<h2>바닥 드로우 콜 99.75% 감소</h2>
+<div class="impact" data-base="408" data-after="1" data-edit="base" data-unit="회">
+<small>구현 비교</small><h3>프레임당 바닥 드로우 콜</h3><strong class="delta">99.75% 감소</strong><div class="rate-row"><span>타일 204개 × 2패스</span><b>408회</b><i style="width:100.0%"></i></div><div class="rate-row"><span>통합 평면</span><b>1회</b><i style="width:0.24509803921568626%"></i></div>
+<p class="assumption">메인과 그림자 패스에 제출하던 바닥만 집계했습니다. 전체 FPS 개선율과는 별개입니다.</p></div>
 <p>타일 204개를 메인 패스와 그림자 패스에서 각각 그렸습니다. 바닥을 삼각형 두 개로 합치고 그림자를 드리우는 목록에서 뺐습니다. 바닥이 그림자를 받는 계산은 메인 패스에 남습니다.</p>
 <table aria-label="바닥 한 장이 줄인 렌더링 비용"><thead><tr><th scope="col">바닥 제출 횟수와 물리 처리 상한</th><th scope="col">변경 전</th><th scope="col">변경 후</th></tr></thead><tbody><tr><th scope="row">메인 패스</th><td>204회</td><td>1회</td></tr><tr><th scope="row">그림자 패스</th><td>204회</td><td>0회</td></tr><tr><th scope="row">바닥 합계</th><td>408회</td><td>1회</td></tr><tr><th scope="row">프레임당 최대 물리 스텝</th><td>30회</td><td>6회</td></tr></tbody></table>
 <p><strong>프레임당 물리 스텝 상한 80% 감소</strong>　밀린 물리를 한꺼번에 처리하면 다음 입력도 대기합니다. 한 프레임에 따라잡을 시뮬레이션 시간을 250ms에서 50ms로 제한했습니다.</p><p><strong>실측 19.84~58.32 FPS</strong>　한 실행에서 기록한 범위입니다. p95 프레임 시간이 36.28~100.13ms여서 느린 프레임이 남아 있습니다. 동일 장면의 변경 전후 측정이 있어야 FPS 개선율을 구할 수 있습니다.</p><details><summary>프레임이 밀릴 때의 한계</summary><p>실제 프레임 시간은 픽셀 비용에도 좌우됩니다. 6m마다 반복되는 바닥은 시차 가림 매핑에 8~32단계를 사용합니다. 긴 지연에는 물리가 늦게 따라올 수 있습니다.</p><a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/commit/1c3694f">구현 근거 ↗</a></details>
