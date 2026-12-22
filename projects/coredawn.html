@@ -1,0 +1,59 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoreDawn · 기술 문서 · 변준영</title>
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="lab.css">
+<script defer src="lab.js"></script>
+</head>
+<body style="--accent:#ffc378">
+<header><a href="../index.html#coredawn">← 포트폴리오</a><span>변준영 · 기술 문서</span></header>
+<main>
+<div class="intro">
+<div><small>Unity 6 · C# · URP</small>
+<h1>CoreDawn</h1>
+<p>낮에 광물을 캐고 공장을 키워 밤마다 밀려오는 적을 막는 1인칭 디펜스입니다. 채굴한 자원이 방어력으로 이어지려면 보급이 끊겼을 때 포탑도 멈춰야 합니다.</p>
+<div class="credit"><b>내 기여</b>채굴과 전투를 구현하고 포탑의 탄약 처리와 월드 맵 표시를 수정했습니다. 두 달간 팀 일정과 회의를 맡아 Unicon에서 시연했습니다.</div></div>
+<img src="../assets/coredawn-icon.png" alt="CoreDawn 게임 아이콘">
+</div>
+
+<div class="study">
+<div class="lab" data-lab="coredawn" hidden>
+  <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">BattleTower.cs · 발사 직전의 세 가지 상태</p></div>
+  <div><small>조건을 바꿔 보는 구현 예시</small><h2>보급이 끊겨도 쏠 수 있을까?</h2>
+  <div class="controls" role="group" aria-label="보급이 끊겨도 쏠 수 있을까?"></div>
+  <div class="finding" aria-live="polite"><strong></strong><p></p></div></div>
+</div>
+<section><small>그래픽스 파이프라인</small>
+<h2>채굴 지점이 월드 맵에 표시되기까지</h2><p>게임 상태를 3D 월드와 2D 지도에 각각 어떻게 보여 주는지 정리했습니다. 제 작업은 노드 배치와 지도 표시입니다.</p>
+<ol><li><b>자원 배치</b><p>WorldPopulator에서 광물의 위치와 점유 크기를 정합니다.</p></li>
+<li><b>모형 크기</b><p>PlaceNodes에서 크기에 맞춰 모형의 로컬 스케일을 조정합니다.</p></li>
+<li><b>월드 렌더링</b><p>Unity 카메라가 보는 지형과 광물 모형을 URP로 그립니다.</p></li>
+<li><b>지도 표시</b><p>M 키를 누르면 WorldMapPanelView가 월드 맵을 화면 위에 표시합니다.</p></li>
+</ol>
+</section>
+<section><h2>설계에서 내린 결정</h2>
+  <details open>
+    <summary>탄약이 없는데도 포탑이 공격한 이유</summary>
+    <div class="decision"><div><span class="label">문제와 대안</span><p>기존에는 탄약을 구하지 못해도 탄 정의가 없는 경우와 똑같이 처리했습니다. 보급 모듈이 있는 포탑과 테스트 장면에 바로 둔 포탑 모두 같은 null 값을 돌려줬기 때문입니다.</p></div>
+    <div><span class="label">선택과 그 이유</span><p>NextRound의 성공 여부와 탄 데이터 값을 분리했습니다. 탄 소모에 실패하면 Starved 상태로 멈춥니다. 보급 모듈이 있으면 HasAmmo와 TryConsumeRound가 모두 성공해야 합니다. 직접 배치한 포탑은 기본 탄을 쓰므로 기존 장면을 고칠 필요가 없습니다. 오라 타워에도 같은 검사를 적용했습니다.</p></div></div>
+  </details>
+  <details>
+    <summary>광물의 크기를 생성할 때 맞춘 이유</summary>
+    <div class="decision"><div><span class="label">문제와 대안</span><p>광물이 차지하는 칸과 눈에 보이는 크기가 다르면 플레이어가 공간을 잘못 판단합니다. 자원 크기마다 별도 모델을 관리하면 수정할 대상이 계속 늘어납니다.</p></div>
+    <div><span class="label">선택과 그 이유</span><p>배치에 이미 쓰는 크기 값을 모형에도 적용했습니다. 같은 모델을 재사용할 수 있지만, 원본 모델의 기준 크기가 달라지면 점유 영역과 맞는지 다시 살펴야 합니다.</p></div></div>
+  </details>
+</section>
+<section class="end"><h2>회고</h2><div><p>탄 데이터 하나로 발사 가능 여부까지 표현하면서 두 상황이 뒤섞였습니다. 다음에는 보급이 없는 테스트 장면, 탄이 바닥난 실전 포탑, 정상 발사의 세 경우를 먼저 나누고 상태 전환을 확인하겠습니다.</p></div></section>
+<section><h2>구현 기록</h2>
+<div class="sources"><a href="https://github.com/Jun1188/CoreDawn/commit/17b1cdf83">포탑 탄약 처리 ↗</a>
+<a href="https://github.com/Jun1188/CoreDawn/commit/a63f4f44c">광물 배치와 월드 맵 ↗</a>
+<a href="https://github.com/Jun1188/CoreDawn/tree/7e2b84138">프로젝트 개요 ↗</a></div></section>
+</div>
+</main><footer><span>변준영 · CoreDawn</span><a href="../index.html#coredawn">프로젝트로 돌아가기 ↑</a></footer>
+
+</body>
+</html>

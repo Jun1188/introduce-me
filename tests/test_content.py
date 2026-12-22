@@ -16,8 +16,8 @@ class Content(unittest.TestCase):
  def setUpClass(cls):
   cls.text=(ROOT/'index.html').read_text();cls.doc=Document();cls.doc.feed(cls.text)
  def test_identity(self):
-  hero=self.text.split('<section id="atlas"')[0]
-  self.assertIn('게임 개발자 · 컨텐츠 크리에이터',hero);self.assertNotIn('한국공학대학교',hero)
+  self.assertIn('게임 클라이언트 개발',self.text)
+  self.assertIn('한국공학대학교 게임공학과 재학',self.text)
  def test_structure(self):
   self.assertEqual(1,self.doc.h1);self.assertEqual(len(self.doc.ids),len(set(self.doc.ids)))
   for href in self.doc.links:
@@ -39,15 +39,26 @@ class Content(unittest.TestCase):
   import re
   self.assertNotIn('id="knowledge"',self.text)
   for key,expected in {
-   'home':['atlas'], 'atlas':['work','lead','about'],
+   'atlas':['work','lead','about'],
    'work':['games','tools'], 'games':['coredawn','cafe','yutochess','chaos-tank-arena'],
-   'tools':['hub','queue'], 'lead':['community','creating'],
-   'about':['record','activity','contact'], 'record':['foundation','network','events']
+   'tools':['hub','queue'], 'lead':['programs','community','creating'],
+   'record':['foundation','network','events']
   }.items():
    section=self.text.split('<section id="'+key+'"')[1].split('</section>')[0]
-   self.assertEqual(re.findall(r'href="#([^"]+)"',section),expected)
+   self.assertEqual(re.findall(r'href="#([^"]+)"',section.split("</nav>")[0]),expected)
   activity=self.text.split('<section id="activity"')[1].split('</section>')[0]
   self.assertNotIn('2024',activity)
+ def test_profile(self):
+  import re
+  section=self.text.split('<section id="about"')[1].split('</section>')[0]
+  self.assertEqual(section.count('<article>'),2)
+  self.assertEqual(section.count('class="beacon"'),4)
+  self.assertEqual(section.count('class="abstract"'),3)
+  self.assertEqual(section.count('class="milestone"'),3)
+  for key in ['record','activity','contact','coredawn','chaos-tank-arena']:
+   self.assertIn('href="#'+key+'"',section)
+  for keyword in ['PlayX4','UniJam','GXG','게임 기획','AI 활용','개발자 커뮤니티','한국공학대학교 게임공학과']:
+   self.assertIn(keyword,section)
  def test_recent_public_examples_and_rendering(self):
   import json
   activity=self.text.split('<section id="activity"')[1].split('</section>')[0]

@@ -1,0 +1,172 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Hub · 변준영</title>
+<meta name="theme-color" content="#050d20">
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="study.css">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.7 "Pretendard","Malgun Gothic",system-ui,sans-serif;color:#f3f8ff;--gold:#ffdfa6;--sky:#abe5ff}
+body{margin:0;min-height:100svh;background:linear-gradient(110deg,#020b20aa,#030c1df2 80%),url(../assets/starlight-nebula.jpg) center/cover fixed;word-break:keep-all}
+header,main{width:min(91%,1220px);margin:auto}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #a9d7ff35;font-size:.9rem}
+a{color:var(--gold);text-underline-offset:.36em}
+header a{color:inherit;text-decoration:none;padding:10px 0}
+a:hover{color:white;text-decoration:underline}
+main{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4%;min-height:calc(100svh - 76px);padding:36px 0 7vh}
+small{color:var(--gold);font-size:.94rem}
+h1,h2,p,figure{margin:0}
+h1{font:600 clamp(42px,6vw,82px)/1.18 system-ui;letter-spacing:-.055em;margin:.08em 0 .2em}
+h2{font-size:clamp(21px,2vw,28px);line-height:1.4;letter-spacing:-.035em}
+p{font-size:clamp(16px,1.3vw,19px);color:#d4e4f6;max-width:31em;margin:.65em 0}
+fieldset{border:0;display:flex;margin:24px 0;padding:0;gap:clamp(14px,2vw,36px);border-bottom:1px solid #bbe7ff35;min-width:0}
+label{cursor:pointer;position:relative;font-size:clamp(14px,1.24vw,17px);padding:10px 0;border-bottom:2px solid transparent;color:#c2d5ee}
+input,legend{position:absolute;width:1px;height:1px;opacity:0}
+label:has(:checked){color:var(--gold);border-color:currentColor}
+label:focus-within,a:focus-visible{outline:2px solid var(--sky);outline-offset:4px}
+article{display:none;min-height:14em}
+main:has(#messages:checked) .messages,main:has(#memory:checked) .memory,main:has(#tasks:checked) .tasks{display:block;animation:in .5s ease-out}
+article a{display:inline-block;margin-top:8px}
+figure{position:relative}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-size:17px;fill:#eff6ff;text-anchor:middle}
+svg .hub{font:bold 23px system-ui;letter-spacing:.05em}
+.track{fill:none;stroke:#8fd6ff55;stroke-width:1}
+.flow{fill:none;stroke:#bbebff;stroke-width:2;stroke-dasharray:3 18;stroke-linecap:round;animation:signal 14s linear infinite}
+.dot{fill:#0c1c39;stroke:#9bdeff;stroke-width:1.5}
+.dot+path{stroke:var(--sky);fill:none;stroke-width:2;stroke-linejoin:round}
+g.panel{display:none}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes signal{to{stroke-dashoffset:-210}}
+@media(max-width:830px){
+ header{height:58px}main{display:flex;min-height:0;flex-direction:column;padding-top:12px}
+ figure{width:min(90%,330px)}main section{width:min(100%,510px)}
+ h1{font-size:38px}small{font-size:14px}fieldset{margin:14px 0 20px}article{min-height:0}svg text{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+body:before{display:none}
+main section{border:0;padding:0}
+main img{max-width:100%}
+main article{min-height:16rem}
+main .credit{font-size:15px;max-width:34em}
+main .credit b{color:var(--gold)}
+.study{width:min(91%,1100px);margin:auto}
+.study section>p{max-width:42em}
+.study h2{font-size:clamp(24px,2.5vw,36px)}
+.study li p{font-size:15px}
+.study .policy{max-width:40em}
+.policy b{display:block;color:var(--gold);margin-top:1em}
+#queue{scroll-margin-top:1rem}
+@media(max-width:830px){main{padding-bottom:20px}main article{min-height:0}}
+</style>
+<link rel="stylesheet" href="lab.css">
+<script defer src="lab.js"></script>
+</head>
+<body>
+<header><a href="../index.html#hub">← 포트폴리오</a><a href="https://github.com/Jun1188/ai-hub-public">앱 소스 · 보안상 일부 공개 ↗</a></header>
+<main>
+<figure aria-hidden="true">
+<svg viewBox="0 0 500 462">
+  <defs>
+    <radialGradient id="halo"><stop stop-color="#8bd6ff" stop-opacity=".57"/><stop offset="1" stop-color="#2b72ef" stop-opacity="0"/></radialGradient>
+    <g id="pin"><circle class="dot" r="30"/><path d="M0 -17 4 -4 17 0 4 4 0 17 -4 4 -17 0 -4 -4Z"/></g>
+  </defs>
+  <circle cx="250" cy="248" r="220" fill="url(#halo)" opacity=".65"/>
+  <g class="track"><circle cx="250" cy="248" r="168"/><circle cx="250" cy="248" r="180" stroke-dasharray="1 6"/><circle cx="250" cy="248" r="80"/>
+    <path d="M250 80 V248L104.51 332 M250 248L395.49 332"/></g>
+  <path class="flow" d="M250 80V248L104.51 332M250 248L395.49 332"/>
+  <use href="#pin" x="250" y="80"/><use href="#pin" x="104.51" y="332"/><use href="#pin" x="395.49" y="332"/>
+  <circle class="dot" cx="250" cy="248" r="68"/>
+  <circle cx="250" cy="248" r="74" stroke="#ffdf9d" fill="none" stroke-width="2" stroke-dasharray="180 52"/>
+  <text x="250" y="256" class="hub">AI Hub</text>
+  <g class="panel messages"><text x="250" y="32">Codex</text><text x="105" y="400">Claude Code</text><text x="395" y="400">Antigravity</text></g>
+  <g class="panel memory"><text x="250" y="32">로컬 노트</text><text x="105" y="400">문제 해결 로그</text><text x="395" y="400">승인된 지식</text></g>
+  <g class="panel tasks"><text x="250" y="32">작업 큐</text><text x="105" y="400">담당 PC</text><text x="395" y="400">인계받는 PC</text></g>
+</svg>
+</figure>
+<section>
+<small>개인 프로젝트 · Electron / Node.js / Python</small>
+<h1>AI Hub</h1>
+<p>작업할 PC나 AI가 달라질 때마다 같은 오류와 결정 과정을 다시 설명했습니다. 그래서 AI 간 요청을 전달하는 개인 앱과 검토한 지식을 관리하는 공유 저장소를 연결했습니다.</p>
+<div class="credit"><b>내 기여</b>AI 도구 간 메시지 전달, 검토한 지식의 검색, 여러 PC의 작업 인계를 한 앱에 연결했습니다.</div>
+<fieldset><legend>작동 방식</legend>
+<label><input type="radio" name="part" id="messages" checked>AI 간 협업</label>
+<label><input type="radio" name="part" id="memory">공유 메모리</label>
+<label><input type="radio" name="part" id="tasks">작업 인계</label>
+</fieldset>
+<div aria-live="polite">
+<article class="messages"><h2>어떤 요청에 온 답인지 추적합니다</h2>
+<p>Codex가 코드 검토를 요청하면 Hub가 상대 도구의 수신함에 전달합니다. Claude Code나 Antigravity가 보낸 답은 요청 ID로 연결해 여러 검토가 겹쳐도 구분합니다.</p>
+<p>요청 전송과 검토 완료를 따로 기록해, 응답을 기다리는 작업을 완료로 처리하지 않습니다.</p>
+<a href="../index.html#collab">게임 개발에서 남긴 협업 기록 →</a></article>
+<article class="memory"><h2>다음 작업에 필요한 결정만 남깁니다</h2>
+<p>로컬 노트는 문장 의미와 키워드로 찾습니다. 다른 PC에서 재사용할 내용은 근거와 적용 범위를 적어 제안하고, 검토를 거친 노트와 문제 해결 로그를 공유 저장소에서 검색합니다.</p>
+<p>예를 들어 카페 대화 오류라면 재현 문장과 조건을 바꾼 이유가 핵심입니다. 대화 원문은 로컬에 두고, 정정할 때는 이전 기록을 연결합니다.</p>
+<a href="../index.html#review">재현 문장과 수정 커밋 →</a></article>
+<article class="tasks"><h2>두 PC가 같은 일을 시작하지 않도록</h2>
+<p>여러 PC가 같은 작업을 가져가려 하면 한 곳에만 담당 권한과 기한을 부여합니다. 진행 중에는 기한을 연장하고, 인계할 때는 버전과 완료 기록을 확인합니다.</p>
+<p>우선순위와 누적 실행 시간을 함께 고려합니다. 전체 PC에 적용할 작업은 기기별 완료 기록을 따로 남깁니다.</p>
+<a href="https://github.com/Jun1188/shared-context-public">보안상 일부 공개 · 작업 큐 ↗</a></article>
+</div>
+</section>
+</main>
+
+
+<div class="study">
+<div class="lab" data-lab="hub" hidden>
+  <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">작업 한 건의 점유와 인계 예시</p></div>
+  <div><small>조건을 바꿔 보는 구현 예시</small><h2>두 PC가 한 작업을 요청하면?</h2>
+  <div class="controls" role="group" aria-label="두 PC가 한 작업을 요청하면?"></div>
+  <div class="finding" aria-live="polite"><strong></strong><p></p></div></div>
+</div>
+<section><small>UI와 데이터 흐름</small>
+<h2>작업 상태가 화면에 표시되기까지</h2><p>화면은 Electron의 웹 UI로 그립니다. 앱은 현재 PC의 상태를 보여 주고, 공유 저장소는 여러 PC에서 참고할 지식과 진행 기록을 관리합니다.</p>
+<ol><li><b>요청</b><p>AI 도구가 MCP를 통해 검토 요청이나 자료 검색을 보냅니다.</p></li>
+<li><b>조회</b><p>Hub가 요청에 따라 수신함, 로컬 메모리 또는 공유 저장소를 조회합니다.</p></li>
+<li><b>상태 구분</b><p>요청과 답을 ID로 대조합니다. 작업 큐에서는 담당자와 완료 기록을 별도로 확인합니다.</p></li>
+<li><b>화면 표시</b><p>Electron 화면에 수신함과 작업 상태를 표시합니다. 소스 분석과 디버깅 기록도 같은 앱에서 조회합니다.</p></li>
+</ol>
+</section>
+<section><h2>설계에서 내린 결정</h2>
+  <details open>
+    <summary>PC 사이에 모든 대화를 복사하지 않는 이유</summary>
+    <div class="decision"><div><span class="label">문제와 대안</span><p>대화 전체를 동기화하면 다른 PC에서 쓸 수 없는 경로와 예전 판단까지 섞입니다. 노트와 개발 로그를 구분하지 않으면 일회성 해결책이 모든 작업의 규칙이 되기도 합니다.</p></div>
+    <div><span class="label">선택과 그 이유</span><p>로컬 노트는 임베딩 유사도와 키워드로 찾고, 임베딩을 쓸 수 없을 때는 키워드 검색을 유지합니다. 공유 저장소에는 적용 범위와 근거를 적은 제안을 검토해 올립니다. 승인된 지식, 문제 해결 로그, 스킬과 문서를 구분해 검색합니다.</p></div></div>
+  </details>
+  <details>
+    <summary>검토를 요청했는데 작업은 왜 대기 중일까</summary>
+    <div class="decision"><div><span class="label">문제와 대안</span><p>요청이 전달된 시점에 작업이 끝났다고 표시하면, 답을 받지 못한 상태에서 다음 단계로 넘어갑니다. 도구 여러 개가 동시에 응답하면 어느 요청을 검토했는지도 혼동하기 쉽습니다.</p></div>
+    <div><span class="label">선택과 그 이유</span><p>요청과 답에 연결 정보를 남기고 수신함과 처리 기록을 분리했습니다. 응답을 받지 못한 작업을 구분해 같은 요청을 반복해서 보내기 전에 진행 상태를 살펴볼 수 있습니다.</p></div></div>
+  </details>
+  <details id="queue">
+    <summary>같은 작업을 두 PC가 동시에 가져가면</summary>
+    <div class="decision"><div><span class="label">문제와 대안</span><p>먼저 등록한 순서로만 꺼내면 긴 작업 뒤에 짧은 작업이 밀립니다. 담당자만 적어 두면 작업이 중단됐을 때 어디서 이어받을지도 알기 어렵습니다.</p></div>
+    <div><span class="label">선택과 그 이유</span><p>작업 큐는 우선순위와 가중 누적 실행 시간을 고려합니다. 작업자는 기한이 있는 담당 권한을 얻고 사용 중에 갱신합니다. 인계 버전과 완료 기록을 대조해, 이전 상태로 새 작업을 덮어쓰지 않도록 했습니다.</p></div></div>
+  </details>
+</section>
+<section class="end"><h2>회고</h2><div><p>도구를 연결해 두어도 언제 기록을 찾아야 하는지 모르면 같은 설명을 반복했습니다. 시작할 때 필요한 작업과 수신함만 요약하고, 자세한 근거는 요청할 때 찾도록 바꿨습니다. 다음에는 인계 후 같은 질문이 얼마나 반복되는지 비교하려 합니다.</p></div></section>
+<section><h2>공개 범위와 코드</h2>
+<p class="policy"><b>보안상 원본의 일부만 공개했습니다.</b> AI Hub Lite는 개인 앱에서 공개할 기능을 선별한 버전입니다. Queue Core는 공유 저장소에서 작업 큐만 분리한 코드입니다. 실제 작업 기록과 개인 설정은 포함하지 않았습니다.</p><div class="sources"><a href="https://github.com/Jun1188/ai-hub-public">AI Hub Lite · 보안상 일부 공개 ↗</a>
+<a href="https://github.com/Jun1188/shared-context-public">Queue Core · 보안상 일부 공개 ↗</a></div></section>
+</div>
+<footer><span>변준영 · AI Hub</span><a href="../index.html#hub">프로젝트로 돌아가기 ↑</a></footer>
+
+<script>
+function openSection(){
+  if(location.hash==='#queue'){
+    document.getElementById('tasks').checked=true;
+    document.getElementById('queue').open=true;
+    document.getElementById('queue').scrollIntoView();
+  }else if(location.hash==='#memory'){
+    document.getElementById('memory').checked=true;
+    scrollTo(0,0);
+  }
+}
+addEventListener('hashchange',openSection);
+openSection();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>윷토체스 · 기술 문서 · 변준영</title>
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="lab.css">
+<script defer src="lab.js"></script>
+</head>
+<body style="--accent:#a9e4d4">
+<header><a href="../index.html#yutochess">← 포트폴리오</a><span>변준영 · 기술 문서</span></header>
+<main>
+<div class="intro">
+<div><small>Python · Pico2D · 1인 제작</small>
+<h1>윷토체스</h1>
+<p>윷을 던져 이동하고 적을 만나면 덱을 활용해 싸우는 보드게임입니다. 손에 든 패와 이동할 칸, 전투 선택지가 한 화면에 있어 클릭 한 번이 여러 동작으로 이어지기 쉬웠습니다.</p>
+<div class="credit"><b>개인 프로젝트 · 담당 범위 100%</b>AI와 협업해 기획부터 구현까지 전 과정을 혼자 맡았습니다. 이동·전투 규칙과 덱 편집을 설계했습니다. 화면 상태별 입력 우선순위와 플레이어용 문구를 정리하고, 바뀐 규칙과 코드 위치를 인계 문서로 남겼습니다.</div></div>
+<img src="../assets/yutochess-combat.png" alt="윷토체스 전투 화면">
+</div>
+
+<div class="study">
+<div class="lab" data-lab="yutochess" hidden>
+  <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">공격 배율 1 · 추가 피해 0 · 레벨 0인 카드 예시</p></div>
+  <div><small>조건을 바꿔 보는 구현 예시</small><h2>같은 공격 카드의 피해가 달라지는 이유</h2>
+  <div class="controls" role="group" aria-label="같은 공격 카드의 피해가 달라지는 이유"></div>
+  <div class="finding" aria-live="polite"><strong></strong><p></p></div><a href="flow.html">입력 우선순위 분석 →</a></div>
+</div>
+<section><small>그래픽스 파이프라인</small>
+<h2>클릭한 패가 움직이는 한 프레임</h2><p>게임 규칙과 화면 표시가 같은 상태를 읽어야 클릭 가능한 위치와 눈에 보이는 패가 일치합니다.</p>
+<ol><li><b>입력 판정</b><p>flow_bt가 열려 있는 팝업과 현재 차례를 읽어 유효한 입력을 정합니다.</p></li>
+<li><b>규칙 갱신</b><p>게임 상태에 선택한 패와 이동·전투 결과를 반영합니다.</p></li>
+<li><b>그리기</b><p>Pico2D가 보드와 패를 그리고, clip_draw로 시트에서 현재 애니메이션 프레임을 잘라 그립니다.</p></li>
+<li><b>화면 갱신</b><p>패널과 안내 문구를 겹쳐 표시한 뒤 완성된 프레임을 화면에 내보냅니다.</p></li>
+</ol>
+</section>
+<section><h2>설계에서 내린 결정</h2>
+  <details open><summary>윷을 던진 다음에도 선택을 남긴 이유</summary>
+  <div class="decision"><div><span class="label">주사위 운과 플레이어의 판단</span><p>투척 결과만으로 피해가 결정되면 결과를 확인한 뒤 할 일이 없습니다. 윷을 확정하면 덱에서 세 장을 보여 주고 그중 한 장을 고르게 했습니다.</p></div>
+  <div><span class="label">미리보기 계산</span><p>공격 카드의 기본 피해에 레벨당 5를 더합니다. 족보와 추가 조합 조건까지 맞으면 1.25배를 적용합니다. 꽝이면 피해는 0입니다. 선택한 소모품은 소진하고 나머지 카드는 버림 더미로 보냅니다.</p></div></div></details>
+  <details open>
+    <summary>팝업을 닫을 때 뒤쪽 말까지 움직이지 않게</summary>
+    <div class="decision"><div><span class="label">문제와 대안</span><p>화면마다 현재 차례와 팝업 상태를 개별 검사하면, 새 창을 추가할 때 기존 단축키와 이동 처리도 모두 찾아 수정해야 합니다.</p></div>
+    <div><span class="label">선택과 그 이유</span><p>행동 트리의 우선순위 선택을 UI 입력에 적용했습니다. 위쪽 창이 입력을 처리하면 그 아래 보드가 같은 클릭을 받지 않습니다. 화면마다 중복되던 우선순위를 한곳에서 검토할 수 있습니다.</p></div></div>
+  </details>
+  <details>
+    <summary>개발 기록을 게임 문구에서 분리한 이유</summary>
+    <div class="decision"><div><span class="label">문제와 대안</span><p>규칙이 바뀔 때마다 안내문과 개발 메모를 섞어 고치면 플레이어가 당장 할 행동을 찾기 어렵습니다. 코드 전체에서 문장을 찾는 일도 반복됩니다.</p></div>
+    <div><span class="label">선택과 그 이유</span><p>플레이어용 문구와 개발 기록을 분리하고 문구 편집기를 추가했습니다. 인계 문서에는 현재 규칙과 코드 위치, 직접 확인할 장면을 묶어 다음 작업자가 변경 내역 전체를 다시 읽는 부담을 줄였습니다.</p></div></div>
+  </details>
+</section>
+<section class="end"><h2>회고</h2><div><p>입력 순서를 한곳에 모아도 화면에 보이는 강조와 실제 동작이 다르면 플레이어는 혼란스럽습니다. 다음에는 이동, 패 선택, 팝업 닫기마다 화면의 강조 대상과 실제 클릭 결과를 한 쌍으로 기록하겠습니다.</p></div></section>
+<section><h2>구현 기록</h2>
+<div class="sources"><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/6d5df6f47">전투 덱 도입 ↗</a><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/blob/f0b40d00b/run-test/skill_deck_v6.py">공명과 피해 계산 ↗</a><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/blob/f0b40d00b/run-test/flow_bt.py">행동 트리 구현 ↗</a>
+<a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/f0b40d00b">전투와 문구 편집 ↗</a>
+<a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/8d3e1b00a">Claude 공동 작성 인계 기록 ↗</a></div></section>
+</div>
+</main><footer><span>변준영 · 윷토체스</span><a href="../index.html#yutochess">프로젝트로 돌아가기 ↑</a></footer>
+
+</body>
+</html>

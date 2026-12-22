@@ -1,0 +1,38 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>적 전차는 언제 나를 놓칠까? · Chaos Tank Arena · 변준영</title>
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="lab.css">
+<script defer src="lab.js"></script>
+</head>
+<body style="--accent:#9ce6ff">
+<header><a href="../index.html#enemy">← 게임 속 AI</a><a href="chaos-tank-arena.html">Chaos Tank Arena 기술 문서 →</a></header>
+<main class="study">
+<div class="case-head"><small>Chaos Tank Arena · 게임 속 AI</small>
+<h1>적 전차는 언제 나를 놓칠까?</h1><p>시야에서 사라지는 순간 적이 멈추면 추격이 끊깁니다. 반대로 계속 내 위치를 알면 벽 뒤로 숨을 이유가 없습니다. 그래서 적이 지금 보는 위치와 마지막으로 본 위치를 분리했습니다.</p></div>
+<div class="lab" data-lab="enemy" hidden>
+  <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">target_visible · 평면에서 본 거리와 각도 판정 예시</p></div>
+  <div><small>조건을 바꿔 보는 구현 예시</small><h2>포신의 정면은 오른쪽입니다</h2>
+  <div class="controls" role="group" aria-label="포신의 정면은 오른쪽입니다"></div>
+  <div class="finding" aria-live="polite"><strong></strong><p></p></div></div>
+</div>
+<section><small>구현 순서</small><h2>코드에서 결정을 내리는 과정</h2><ol><li><b>거리</b><p>높이를 뺀 XZ 평면에서 거리를 잽니다. 순찰은 30m, 경계 상태는 1.35배인 40.5m까지 검사합니다.</p></li>
+<li><b>방향</b><p>포신 정면과 표적 방향의 내적을 시야각 절반의 코사인과 비교합니다. 3.5m 안에서는 이 검사를 생략합니다.</p></li>
+<li><b>가림</b><p>포탑에서 표적까지 선분을 추적합니다. 다른 물체가 먼저 닿으면 가까운 표적도 볼 수 없습니다.</p></li>
+<li><b>기억</b><p>직접 보면 위치를 갱신하고 7.5초 동안 기억합니다. 공격받으면 시야 밖에서도 위치를 알아내고 최소 4초 동안 경계합니다.</p></li>
+</ol></section>
+<section class="case-copy"><h2>같은 표적, 다른 판단</h2><div><p>기본값인 25m, 60°에서 순찰 중인 적은 표적을 놓칩니다. 좌우 45°가 한계이기 때문입니다. 경계 상태로 바꾸면 좌우 100°까지 넓어져 같은 표적을 발견합니다.</p><p>시야가 넓어져도 벽을 통과하지는 못합니다. 실험에서 경계 상태는 이미 플레이어 위치를 기억하고 있다는 가정입니다. 실제 3D 충돌체 대신 시선을 가로막는 벽 하나를 모델링했습니다.</p></div></section>
+<section class="case-copy"><h2>보인다고 즉시 쏘지는 않습니다</h2><div><p>행동 트리는 전차가 뒤집혔는지와 폭발물 사격 기회도 먼저 살핍니다. 일반 교전에서는 표적을 볼 수 있어도 포신 정렬이 필요합니다. 시야 판정과 실제 발사는 별도 단계입니다.</p><p>시야에서 사라지면 기억해 둔 위치로 이동합니다. 기억이 끝나거나 목표 지점에 2.4m 이내로 접근하면 추적을 끝내고 순찰로 넘어갈 수 있습니다.</p></div></section>
+<section class="case-copy"><h2>설계와 회고</h2><div><p>거리와 방향을 먼저 검사하면 명백히 범위 밖인 표적에 대해서는 충돌체를 검사할 필요가 없습니다. 시야각과 기억 시간은 JSON에 두고 C++에서 판정하도록 했습니다.</p><p>피격 시 위치를 즉시 알게 되는 규칙은 대응을 빠르게 만들지만 엄폐한 플레이어에게 불공평하게 느껴질 수 있습니다. 다음에는 피격 방향만 알리는 방식과 비교하고 싶습니다.</p></div></section>
+
+<section><h2>근거가 된 코드와 커밋</h2><div class="sources"><a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/commit/9dd8e09fe">시야와 순찰 도입 · 9dd8e09 ↗</a>
+<a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/blob/9dd8e09fe/src/game/Enemy.cpp#L174-L202">C++ 시야 판정 ↗</a>
+<a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/blob/9dd8e09fe/assets/ai/enemy_bt.json">행동 트리와 파라미터 ↗</a>
+</div></section>
+</main>
+<footer><span>변준영 · Chaos Tank Arena</span><a href="../index.html#tech/enemy">세 가지 사례 보기 →</a></footer>
+</body></html>

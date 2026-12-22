@@ -36,6 +36,20 @@
       render(view,index);
       note.textContent=steps[index][1];
     }
+    if (steps.length>3) {
+      const range=node('input');
+      Object.assign(range,{type:'range',min:0,max:steps.length-1,value:0});
+      range.setAttribute('aria-label',title);
+      range.oninput=()=>{
+        const i=Number(range.value);
+        range.setAttribute('aria-valuetext',steps[i][0]);
+        render(view,i);
+        note.textContent=steps[i].join(' · ');
+      };
+      controls.append(range);
+      range.oninput();
+      return;
+    }
     steps.forEach(([name],i)=>{
       const button=node('button',name);
       button.type='button';
@@ -65,15 +79,13 @@
     paint(view,sky+path('M10 95H390')+[mine,mill,shield].map((d,j)=>path(d,i===j)).join(''));
   });
 
-  choices('cafe','이틀간의 협업 흐름',[
-    ['기능 개발','기능별 브랜치에서 각자 맡은 부분을 작업합니다.'],
-    ['통합','dev에 변경 사항을 모아 프로토타입을 맞춰 봅니다.'],
-    ['안정 버전','main은 시연할 수 있는 안정 버전으로 관리합니다.']
+  choices('cafe','“이 커피 달아요?” · 단맛이 약한 커피를 주문한 예시',[
+    ['수정 전','“네, 커피가 들어가요.” 재료 이름을 먼저 찾아서 엉뚱한 답을 합니다.'],
+    ['수정 후','“살짝 달아요.” 단맛을 묻는 표현을 먼저 찾아 주문한 음료의 당도에 맞춰 답합니다.']
   ],(view,i)=>{
-    const branches=['M78 89H165Q190 89 204 57','M78 57H258Q280 57 302 24','M78 24H370'];
-    paint(view,branches.map((d,j)=>path(d,j===i)).join('')+
-      label(37,94,'feature')+label(37,62,'dev')+label(37,29,'main')+
-      [[140,89],[204,57],[302,24]].map(([x,y],j)=>dot(x,y,6,j<=i)).join(''));
+    paint(view,label(200,23,'이 커피 달아요?')+path('M200 34V48H98V68',!i)+
+      path('M200 34V48H302V68',i)+dot(98,68,5,!i)+dot(302,68,5,i)+
+      label(98,99,'커피 → 재료 확인')+label(302,99,'달아요 → 당도 확인'));
   });
 
   choices('yutochess','말 이동 · 규칙 예시',[
@@ -121,15 +133,6 @@
     const a='M90 58Q160 58 200 27H304',b='M90 58Q160 58 200 88H304';
     paint(view,label(42,63,'작업 큐')+path(a,i!==2)+path(b,i===2)+dot(304,27,7,i!==2)+dot(304,88,7,i===2)+
       label(351,32,'PC A')+label(351,93,'PC B')+(i===1?path('M283 22a21 21 0 1 0 10 -13',true):''));
-  });
-
-  choices('creating','C++ · 호출 후 원본 값 비교',[
-    ['값 전달','복사본만 바뀝니다. 원본 n은 3입니다.'],
-    ['참조 전달','매개변수가 원본을 가리키므로 n이 4가 됩니다.']
-  ],(view,i)=>{
-    const code=node('pre');
-    code.append('void add(int'+(i?'&':'')+' x) { ++x; }\nint n = 3;\nadd(n);  ',node('strong','// n = '+(i?4:3)));
-    view.replaceChildren(code);
   });
 
   choices('foundation','창립 멤버 약 20명 · 활동 구성 예시',[
@@ -186,25 +189,6 @@
   });
   club.querySelector('dl').after(count);
   if (groups.length) groups[0].querySelector('button').click();
-
-  const chart=find('totals').querySelector('.chart');
-  if (chart) {
-    const month=node('output');
-    chart.after(month);
-    const bars=[...chart.children];
-    function highlight(item) {
-      month.textContent=item.title;
-      bars.forEach(bar=>bar.classList.toggle('picked',bar===item));
-    }
-    for (const bar of bars) {
-      const button=node('button');
-      button.append(...bar.childNodes);
-      button.setAttribute('aria-label',bar.title);
-      bar.append(button);
-      button.onpointerenter=button.onfocus=button.onclick=()=>highlight(bar);
-    }
-    if (bars.length) highlight(bars[bars.length-1]);
-  }
 
   const contact=find('contact');
   for (const link of contact.querySelectorAll('a')) {

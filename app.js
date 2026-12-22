@@ -1,37 +1,19 @@
 ﻿const $ = selector => document.querySelector(selector);
 const motion = $('#motion');
 const back = $('#back');
-const pages = [...document.querySelectorAll('main > section')];
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const ease = 'cubic-bezier(.18,.76,.22,1)';
-let current = $('#home');
+const current=$('.journey');
 let moving;
-let origin;
+
 
 // Use the same annual totals as the calendar refreshed by GitHub Actions.
-const years = [...document.querySelectorAll('.activity-years > details')];
-for (const year of years) {
-  const line = document.createElement('p');
-  line.textContent = year.querySelector('summary').textContent;
-  $('#totals').append(line);
-}
-if (years.length) {
-  const months = [...years[0].querySelectorAll('.year-months li')];
-  const counts = months.map(row => Number(row.querySelector('strong').textContent.replace(/[^0-9]/g,'')));
-  const peak = Math.max(1,...counts);
-  const chart = document.createElement('ol');
-  chart.className = 'chart';
-  chart.setAttribute('aria-label',years[0].querySelector('summary').textContent.slice(0,5)+' 월별 기여 수');
-  months.forEach((row,index)=>{
-    const item = document.createElement('li');
-    item.title = row.textContent;
-    item.style.setProperty('--bar',100*counts[index]/peak+'%');
-    const number = document.createElement('strong');
-    number.textContent = counts[index];
-    item.append(number,row.textContent.split(' ')[0]);
-    chart.append(item);
-  });
-  $('#totals').append(chart);
+const years=[...document.querySelectorAll('.activity-years > details')];
+function element(tag,text='') {
+  const node=document.createElement(tag);
+  node.textContent=text;
+  return node;
 }
 
 const canvas = $('canvas');
@@ -113,17 +95,17 @@ reduced.onchange=()=>setMotion(!reduced.matches);
 addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>draw(performance.now()));
 addEventListener('pointerdown',e=>{
-  if (e.target.closest('nav') && !e.target.closest('a')) {
+  if (e.target.closest('nav,.profile') && !e.target.closest('a')) {
     drag=e.pointerId;
     trail.length=0;
   }
 });
 for (const type of ['pointerup','pointercancel','blur']) addEventListener(type,()=>{drag=null;});
 addEventListener('pointermove',e=>{
-  if (!moving || !current.classList.contains('map')) return;
+  if (!moving || current.hidden) return;
   const time=performance.now(), x=e.clientX, y=e.clientY;
   const held=drag===e.pointerId;
-  const field=current.querySelector('nav');
+  const field=current.querySelector('nav') || current;
   field.style.setProperty('--dx',(x/w-.5)*24+'px');
   field.style.setProperty('--dy',(y/h-.5)*20+'px');
   if (held) {
@@ -155,203 +137,381 @@ function flash(point) {
     {duration:1100,easing:ease}).onfinish=()=>fx.remove();
   waves.push({...point,big:true,start:performance.now()});
 }
-document.addEventListener('click',e=>{
-  const star=e.target.closest('.star');
-  if (!star || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.defaultPrevented || !moving) return;
-  if (!star.hash || star.hash===location.hash || star.target==='_blank') return;
-  const rect=star.getBoundingClientRect();
-  origin={hash:star.hash,x:rect.left+rect.width/2,y:rect.top+rect.height/2};
-  flash(origin);
-});
-$('.skip').onclick=e=>{
-  e.preventDefault();
-  $('#main').focus();
+// A single orbit stays on screen. Only its focus, nearby stars and caption change.
+const orbit=$('.sky-wheel');
+const caption=$('.reading-light');
+const demo=$('.orbit-demo');
+const tree={
+  about:['변준영','게임 클라이언트 개발 · 한국공학대학교 게임공학과','atlas'],
+  profile:['변준영','한국공학대학교 게임공학과에 재학 중입니다. C++와 Unity로 게임을 만들고, 게임 개발 동아리 IDIOTS를 창립해 회장을 맡고 있습니다.'],
+  atlas:['경험','게임 개발과 AI 활용, 기획과 섭외','work','ai','lead'],
+  work:['게임 개발','3D 전투와 카페 손님 대화를 구현하고, 윷으로 움직이는 보드게임의 전투 규칙을 설계했습니다.','action','cafe','yutochess'],
+  action:['3D 전투','Chaos Tank Arena에서는 공중 조준을, CoreDawn에서는 채굴과 방어 전투를 구현했습니다.','chaos-tank-arena','coredawn'],
+  ai:['AI 활용','게임 속 캐릭터의 판단을 설계하고, 여러 AI와 개발할 때 결정과 검토 결과를 이어 주는 개인 도구를 만들었습니다.','tech','collab','hub'],
+  tech:['게임 속 AI','카페 손님은 주문한 음료를, 적 전차는 시야 안의 표적을 기준으로 판단합니다. 윷토체스에서는 행동 트리를 입력 처리에도 응용했습니다.','orders','enemy','flow'],
+  orders:['주문 대화','플레이어는 손님의 말로 만들 음료를 정합니다. 주문 질문에는 잡담 예시를 빼고 현재 주문의 재료와 당도를 언어 모델에 전달했습니다.'],
+  enemy:['적 전차','적이 어디서든 플레이어를 알아보면 숨어서 접근할 이유가 사라집니다. 시야각과 거리를 제한하고, 피격 시에는 경계하도록 했습니다.'],
+  flow:['입력 우선순위','팝업을 조작하는 동안 뒤쪽 보드까지 움직이지 않도록 행동 트리로 입력을 처리할 순서를 정했습니다.'],
+  collab:['AI 협업','Claude와 구현한 코드에서 Codex가 찾은 반례를 수정하고, 다음 작업자가 판단 근거를 확인하도록 커밋과 개발 로그를 남겼습니다.','review','devlog','handoff'],
+  review:['교차 검토','Claude와 함께 주문 대화를 구현했습니다. Codex가 “이 커피 달아요?”라는 반례를 찾았고, 답변 규칙을 바꾼 이유를 커밋에 남겼습니다.'],
+  devlog:['개발 로그','던전 생성과 성능 경고 기록을 Codex에 맡겼습니다. 맵의 벽 높이를 정한 근거와 위임한 범위, 실행하지 못한 항목을 개발 로그에 구분해 적었습니다.'],
+  handoff:['작업 인계','Claude와 함께 Codex용 인계 문서를 썼습니다. 바뀐 전투 규칙, 관련 코드와 커밋, 직접 플레이해 봐야 할 항목을 한 문서에 모았습니다.'],
+  lead:['기획·섭외','게임 개발 동아리 IDIOTS를 창립하고 ID CUP과 ID_con을 기획했습니다. 기업과 대학에 직접 연락해 연사를 섭외했습니다.','programs','community','creating'],
+  programs:['행사 기획','ID CUP은 기획부터 주최까지 총괄했습니다. ID_con은 학생들이 현업 개발자에게 제작 경험을 듣는 온라인 컨퍼런스로 기획했습니다.','cup','conference'],
+  conference:['ID_con','게임을 처음 만드는 학생들도 현업 개발자의 제작 경험을 들을 수 있도록 직접 연사를 섭외해 온라인 컨퍼런스를 열었습니다.'],
+  cup:['ID CUP','기획부터 주최까지 맡았습니다. 블루 아카이브 총괄 PD, 2K 서버 프로그래머, 인디 게임 개발사 대표, 게임 기획 교수님께 직접 연락해 초빙했습니다.'],
+  'chaos-tank-arena':['Chaos Tank Arena','회전 점프로 뛰어오른 탱크가 공중에서 다음 표적을 조준합니다. 마우스 위치를 3D 공간의 조준점으로 변환했습니다.'],
+  coredawn:['CoreDawn','낮에 광물을 캐고 새벽까지 공장을 지키는 게임입니다. 채굴과 전투를 구현하고 두 달간 팀을 이끌어 Unicon에 출품했습니다.'],
+  yutochess:['윷토체스','윷을 던져 이동한 뒤 스킬 세 장 중 하나를 골라 싸웁니다. 전투 규칙과 덱 편집 기능을 설계했습니다.'],
+  cafe:['모두의 카페','손님과 대화해 주문을 파악하고 음료를 만드는 게임입니다. 대답이 엉뚱하면 주문을 추리할 수 없어, 실제 메뉴 정보를 바탕으로 답하도록 구현했습니다.'],
+  hub:['AI Hub','PC나 AI를 바꿔도 이전 결정을 찾을 수 있도록 개인 앱과 공유 저장소를 연결했습니다. Codex·Claude·Antigravity 간 작업을 인계합니다.'],
+  community:['동아리 운영','창립 당시 약 20명이던 회원이 약 50명으로 늘었습니다. 동아리원들이 개발 현장을 볼 수 있도록 네오플과 NC 탐방을 주선했습니다.'],
+  events:['행사 운영','UniJam과 PlayX4에서 현장 운영을 맡고 GXG에서는 스태프를 인솔했습니다.'],
+  creating:['멘토링','매 학기 C++ 전공 멘토로 참여했습니다. 수학 멘토링에서는 선형대수학·이산수학·대학수학을 다뤘습니다.'],
+  foundation:['동아리 창립','함께 게임을 만들 동료를 찾던 학생 약 20명과 게임 개발 동아리 IDIOTS를 세웠습니다.'],
+  network:['대학 연합','IDIOTS의 UNIDEV 합류를 주선했습니다. 학교 대표와 행사팀 임원으로 대학 연합 게임잼 UniJam과 전시회 Unicon을 기획했습니다.'],
+  record:['활동 이력','동아리 창립과 대학 연합 활동, 행사 운영','foundation','network','events'],
+  activity:['GitHub 개발 기록','공개 프로필 기여 수 · 커밋, PR, 이슈 등'],
+  contact:['링크','게임과 도구의 소스는 GitHub에, 동아리의 작품과 행사는 IDIOTS에 모았습니다.']
 };
-// Each preview reads its targets from the same map as the full navigation.
-const hints = {
-  work:'게임 4 · 도구 2', lead:'IDIOTS · 멘토링', about:'이력 · GitHub',
-  games:'제작한 게임 4편', tools:'개발 도구 2개', record:'2024 — 2026',
-  coredawn:'Unity · 채굴과 새벽 방어', cafe:'게임인재원 AI 해커톤',
-  yutochess:'Pico2D · 보드 전투와 덱 구성', 'chaos-tank-arena':'OpenGL · 강체 물리와 적 AI',
-  hub:'로컬 소스 분석과 디버깅', queue:'여러 PC의 작업 분배와 인계',
-  community:'창립 20명 → 회원 약 50명', creating:'C++ · 수학 · AI 활용',
-  foundation:'2024 · IDIOTS', network:'2025 · UNIDEV', events:'2026 · ID_con과 Unicon',
-  contact:'GitHub · 동아리 · 공개 소스'
+// Keep the role separate from the one example in the reading area.
+const context={
+  profile:'게임 클라이언트 개발 · Jun1188',
+  action:'C++ · OpenGL / Unity · C#',
+  lead:'DevRel · 동아리 창립 및 행사 주최',
+  cup:'행사 총괄 · 대외 커뮤니케이션',
+  tech:'게임 AI · 대화 생성과 행동 트리',
+  orders:'모두의 카페 · 주문 데이터 기반 답변',
+  enemy:'Chaos Tank Arena · 행동 트리',
+  flow:'윷토체스 · 게임 AI의 행동 트리를 UI에 응용',
+  collab:'Claude · Codex · 개발 로그',
+  review:'모두의 카페 · Claude 공동 구현과 Codex 리뷰',
+  devlog:'Chaos Tank Arena · 작업 분담과 설계 근거',
+  handoff:'윷토체스 · Claude에서 Codex로',
+  work:'클라이언트 프로그래밍 · 게임 기획',
+  ai:'게임 기술 · 협업 기록 · 개인 도구',
+  'chaos-tank-arena':'C++ · OpenGL · 120Hz 물리 시뮬레이션',
+  coredawn:'Unity · C# · 팀장 겸 개발자',
+  yutochess:'개인 프로젝트 100% · AI 협업',
+  cafe:'게임인재원 AI 해커톤 · 캐릭터 대화 구현',
+  hub:'개인 개발 도구 · Electron · MCP',
+  community:'IDIOTS · 게임 개발 동아리 창립자·회장',
+  events:'게임잼 · 전시 현장 운영',
+  creating:'전공·수학 멘토 · AI 코드 리뷰 교육',
+  programs:'IDIOTS · 행사 총괄과 연사 섭외',
+  conference:'온라인 게임 개발 컨퍼런스 · 기획 및 주관',
+  foundation:'2024 · 한국공학대학교',
+  network:'2025 · UNIDEV'
 };
-const icons = {
-  work:'M4 6h16v12H4z M10 9l-3 3 3 3 M14 9l3 3-3 3',
-  lead:'M12 3l8 14H4z M12 2v3 M3 17h2 M19 17h2 M12 8v5 M9 13h6',
-  about:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 20c0-9 16-9 16 0',
-  games:'M7 6h10Q21 6 22 17Q22 21 16 16H8Q2 21 2 17Q3 6 7 6Z M6 11h4 M8 9v4 M15 12h.2 M18 10h.2',
-  tools:'M6 6h12v12H6z M10 10h4v4h-4z M9 3v3 M15 3v3 M9 18v3 M15 18v3 M3 9h3 M3 15h3 M18 9h3 M18 15h3',
-  activity:'M4 20V12 M10 20V7 M16 20V14 M22 20V3',
-  contact:'M9 15l6-6 M7 10l-2 2a5 5 0 0 0 7 7l2-2 M17 14l2-2a5 5 0 0 0-7-7l-2 2',
-  record:'M4 12a8 8 0 1 1 8 8 M12 7v5l4 2 M2 8l2 4 4-2',
-  creating:'M2 5q5-2 10 1 5-3 10-1v13q-5-2-10 1-5-3-10-1z M12 6v13',
-  community:'M2 19q0-8 7-8t7 8 M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M16 4q6 3 0 6 M17 12q5 1 5 7'
+const details={
+  orders:'주문 질문에 엉뚱한 대사가 나오면 음료 데이터로 답합니다. ‘커피’라는 단어가 왜 단맛 질문의 답을 바꿨는지 확인할 수 있습니다.',
+  enemy:'순찰 중 시야는 90°입니다. 피격 후에는 200°까지 넓어집니다. 표적의 위치와 벽을 바꾸며 적이 언제 플레이어를 놓치는지 살펴보세요.',
+  flow:'이동할 차례에 소지품 창을 열면 보드 클릭을 막습니다. 행동 트리가 한 프레임에서 입력 대상을 하나로 정합니다.',
+  review:'Codex가 “이 커피 달아요?”에 재료로 답하는 문제를 짚었습니다. Claude와 조건 순서를 고치고, 재현 문장과 원인을 커밋에 남겨 전후를 대조할 수 있게 했습니다.',
+  devlog:'점프로 맵을 벗어나지 않도록 최대 점프 높이와 외벽 높이를 로그에 함께 적었습니다. Codex가 맡은 맵 생성과 성능 경고, 실행이 막힌 작업도 따로 기록했습니다.',
+  handoff:'규칙이 자주 바뀌어 예전 지시만으로는 현재 동작을 알기 어려웠습니다. Claude와 새 인계 문서를 작성하고, 이전 문서에서도 최신 규칙과 미확인 항목을 찾도록 연결했습니다.',
+  'chaos-tank-arena':'물리 연산을 초당 120번으로 고정했습니다. 회전한 두 물체의 충돌은 15개 축에 투영해 판정하고, 마우스 좌표를 역투영해 조준점을 구했습니다.',
+  cafe:'손님의 말이 음료를 만드는 단서입니다. “이 커피 달아요?”에 정확히 답하도록 주문 정보를 언어 모델에 전달하고, 주문 단서가 없는 답은 메뉴 데이터로 대체했습니다.',
+  community:'약 50명의 회원이 활동하는 게임 개발 동아리입니다. 졸업생을 포함한 약 80명이 Discord에서 교류하고, 대학 연합 UNIDEV에도 합류했습니다.',
+  coredawn:'낮에 캔 광물로 공장을 확장하고 방어선을 세웁니다. 채굴과 전투를 구현하면서 팀 일정과 회의를 맡아 두 달 만에 Unicon 시연까지 진행했습니다.',
+  yutochess:'기획부터 구현까지 혼자 맡고 AI와 협업했습니다. 윷을 던진 뒤 세 장 중 한 장을 고르는 전투, 덱 편집과 입력 처리까지 설계하고 만들었습니다.',
+  creating:'C++은 짧은 코드를 함께 읽고 실행 결과를 예측하도록 가르쳤습니다. 선형대수학·이산수학·대학수학 멘토로도 참여했고, AI가 작성한 코드의 오류를 찾는 실습 자료를 만들었습니다.',
+  events:'UniJam에서는 게임잼을 진행하고 PlayX4에서는 연합 부스를 운영했습니다. GXG에서는 스태프 인솔과 현장 안내를 맡았습니다.',
+  hub:'개인 앱에서 AI 간 요청과 결과를 연결합니다. 공유 저장소에는 검토한 지식과 작업 인계 기록을 남깁니다. 보안을 위해 두 저장소의 일부만 공개했습니다.'
 };
-const targetOf = link => document.getElementById(link.hash.slice(1));
-function leaves(page) {
-  if (page.classList.contains('detail')) return [page];
-  return [...page.querySelectorAll('.star')].flatMap(link=>leaves(targetOf(link)));
+const source={
+  'chaos-tank-arena':'Chaos_Tank_Arena_OpenGL/commit/d75890aef',
+  coredawn:'CoreDawn',yutochess:'2DGP26_TermProj-Yutochess/commit/f0b40d00b'
+};
+const caseLinks={
+  orders:[['주문 대화 분석','projects/orders.html'],['게임 보기','#cafe']],
+  enemy:[['시야 판정 분석','projects/enemy.html'],['게임 보기','#chaos-tank-arena']],
+  flow:[['입력 처리 분석','projects/flow.html'],['게임 보기','#yutochess']],
+  review:[['공동 구현 ↗','ai-hack-gameJam/commit/ef61202fe'],['리뷰 반영 ↗','ai-hack-gameJam/commit/96c373f4e'],['수정 사례','#cafe']],
+  devlog:[['개발 로그 ↗','Chaos_Tank_Arena_OpenGL/blob/main/docs/junDevLog-2026-12-05.md'],['구현 커밋 ↗','Chaos_Tank_Arena_OpenGL/commit/fa2277d80']],
+  handoff:[['인계 문서 ↗','2DGP26_TermProj-Yutochess/blob/8d3e1b00a/docs/handoff-codex-2026-12-07.md'],['작성 커밋 ↗','2DGP26_TermProj-Yutochess/commit/8d3e1b00a']],
+  profile:[['활동 이력','#record'],['개발 기록','#activity'],['관련 링크','#contact']],
+  cafe:[['기술 문서','projects/cafe.html'],['AI 설계','#orders']],
+  conference:[['행사 운영 기록','#events']],
+  community:[['대학 연합 활동','#network']],
+  hub:[['기술 문서','projects/ai-hub.html'],['공유 메모리','projects/ai-hub.html#memory']]
+};
+const parent={profile:'about',activity:'contact',record:'activity',contact:'about'};
+const trailKeys=[];
+for(const [id,row] of Object.entries(tree)) {
+  for(const child of row.slice(2)) parent[child]??=id;
 }
-function element(tag,text) {
-  const node=document.createElement(tag);
-  node.textContent=text || '';
-  return node;
+const hubPoint=$('.focus-star');
+// Line marks stay legible when the star behind them dims.
+const marks={
+  action:'M16 3 28 10v12l-12 7-12-7V10Z M4 10l12 7 12-7M16 17v12',
+  programs:'M4 7h24v21H4Z M4 13h24M10 4v6m12-6v6M10 19h4m4 0h4m-12 5h4',
+  conference:'M5 6h22v16H5Z M12 27h8m-4-5v5M13 10l7 4-7 4Z',
+  cup:'M8 4h16v7a8 9 0 0 1-16 0Z M8 7H3q0 10 8 10m13-10h5q0 10-8 10M16 20v7m-6 1h12',
+  tech:'M3 10h26v15h-9l-4-4-4 4H3Z M7 16h6m-3-3v6m12-4v1m3 2v1M16 10V4',
+  collab:'M20 5H5v16l5-5h10Z M23 12h5v16l-6-5H12v-4',
+  orders:'M4 4h24v18H15l-7 6v-6H4Z M10 10h12m-12 6h8',
+  enemy:'M2 16Q16-4 30 16 16 36 2 16Z M10 16a6 6 0 1 0 12 0 6 6 0 1 0-12 0',
+  flow:'M16 3v11H6v10m10-10h10v10m-10-7v9M3 24h6v5H3ZM23 24h6v5h-6Z',
+  review:'M4 16l8 8L28 7M17 4H4v24h24V17',
+  devlog:'M6 3h20v26H6Z M11 10h10m-10 6h10m-10 6h6',
+  handoff:'M3 10h24l-6-6M29 22H5l6 6',
+  work:'M2 16 16 2 30 16 16 30Z M8 16h5m-2.5-2.5v5 M21 14v1m2 2v1',
+  ai:'M16 2 29 24H3Z M16 29 3 8h26Z',
+  lead:'M16 3 3 16 16 29 29 16Z M9 17l7-7 7 7-7 6Z',
+  'chaos-tank-arena':'M4 16a12 12 0 1 0 24 0 12 12 0 1 0-24 0 M16 1v9m0 12v9M1 16h9m12 0h9',
+  coredawn:'M2 21h28M7 18a9 9 0 0 1 18 0M10 25h12M16 2v4M4 7l3 3m21-3-3 3',
+  yutochess:'M2 16 16 2 30 16 16 30Z M9 9l14 14m0-14L9 23',
+  cafe:'M4 13h20v5a10 9 0 0 1-20 0Z M24 14h2a4 4 0 0 1-3 8 M10 9q4-2 0-6m7 6q4-2 0-6',
+  hub:'M5 16 16 5l11 11-11 11Z M2 12V4h8m12 0h8v8M2 20v8h8m12 0h8v-8',
+  community:'M16 3 3 24h26Z M16 3v13L3 24m13-8 13 8',
+  events:'M3 13h7l14-9v24l-14-9H3Z M10 13v6l3 8H8l-3-8m23-8q4 5 0 10',
+  creating:'M16 10Q9 5 2 7v17q7-2 14 3 7-5 14-3V7q-7-2-14 3v17'
+};
+function emblem(id){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const icon=document.createElementNS(svg.namespaceURI,'path');
+  svg.setAttribute('viewBox','0 0 32 32');
+  svg.setAttribute('aria-hidden','true');
+  icon.setAttribute('d',marks[id]||'M2 16 16 2 30 16 16 30Z');
+  svg.append(icon);
+  return svg;
 }
-function artwork(page) {
-  const source=page.querySelector(':scope > img, :scope > figure > img');
-  if (source) {
-    const img=element('img');
-    img.src=source.src;
-    img.alt='';
-    return img;
+const plane=$('.orbit-plane');
+const rings=$('.orbit-rings');
+const path=$('.orbit-path');
+// One square viewBox. All positions and both ends of the arc share its radius.
+const radius=Number($('.orbit-track').getAttribute('r'));
+function layout(id,count) {
+  const upper=['atlas','record','action','tech','collab','programs'].includes(id);
+  const [cx,cy]=count<2?[50,50]:upper?[18,17]:[18,83];
+  const pointAt=angle=>{
+    const rad=angle*Math.PI/180;
+    return [cx+radius*Math.cos(rad),cy+radius*Math.sin(rad)];
+  };
+  const first=upper?17:-77;
+  const positions=count<2?[[cx,cy]]:Array.from({length:count},(_,i)=>pointAt(first+i*60/(count-1)));
+  plane.style.setProperty('--cx',cx+'%');
+  plane.style.setProperty('--cy',cy+'%');
+  rings.setAttribute('transform','translate('+cx+' '+cy+')');
+  if(count>1){
+    const start=pointAt(first-14), end=pointAt(first+74);
+    path.setAttribute('d','M'+start.join(' ')+' A'+radius+' '+radius+' 0 0 1 '+end.join(' '));
   }
-  const mark=element('b');
-  mark.setAttribute('aria-hidden','true');
-  if (icons[page.id]) {
-    mark.innerHTML='<svg viewBox="0 0 24 24"><path d="'+icons[page.id]+'"/></svg>';
-  } else {
-    mark.textContent=hints[page.id]?.slice(2,4);
-  }
-  return mark;
+  return positions;
 }
-function previewFor(page) {
-  const block=element('div');
-  const title=page.querySelector('h2').textContent;
-  const items=leaves(page);
-  if (items.length>1) {
-    block.append(element('h3',title));
-    if (page.id==='about') block.append(element('p',[...page.querySelector('p').childNodes].map(node=>node.textContent).join(' ')));
-    for (const item of items) {
-      const link=element('a');
-      link.href='#'+item.id;
-      const text=element('span',item.querySelector('h2').textContent);
-      text.append(element('small',hints[item.id] || (item.id==='activity' ? $('#totals p')?.textContent : '')));
-      link.append(artwork(item),text);
-      block.append(link);
+let key, cards=[], chosen, expandedDemo, revision=0;
+const figures=new Map([...document.querySelectorAll('main section.scene')].map(page=>[page.id,page.querySelector('figure')]));
+function putLink(text,url) {
+  const a=element('a',text);
+  a.href=url;
+  caption.append(a);
+}
+function describe(id) {
+  if(chosen===id) return;
+  chosen=id;
+  const [name,summary]=tree[id];
+  for(const card of cards) {
+    const active=card.dataset.key===id;
+    card.classList.toggle('chosen',active);
+    if(active) card.setAttribute('aria-current','true');
+    else card.removeAttribute('aria-current');
+  }
+  const title=element('h1',name);
+  const copy=element('p',id===key ? details[id]??summary : summary);
+  caption.replaceChildren(title,copy);
+  if(context[id]) caption.prepend(element('small',context[id]));
+  if (key==='about') {
+    caption.append(element('small','별을 눌러 시작'));
+    putLink('프로필 보기','#profile');
+    putLink('GitHub ↗','https://github.com/Jun1188');
+  } else if(!cards.length) {
+    if(source[id]){
+      putLink('기술 문서','projects/'+id+'.html');
+      putLink('구현 코드 ↗','https://github.com/Jun1188/'+source[id]);
     }
-  } else {
-    const photo=page.querySelector(':scope > img, :scope > figure > img');
-    if (photo) block.append(artwork(page));
-    const summary=page.id==='activity' ? $('#totals p')?.textContent :
-      page.querySelector('.role, p')?.textContent || hints[page.id];
-    block.append(element('h3',title),element('p',summary));
-    const more=element('a','자세히 보기');
-    more.href='#'+page.id;
-    block.append(more);
-  }
-  return block;
-}
-
-let shortcut;
-function addPreviews(map) {
-  const nav=map.querySelector('nav');
-  const pane=element('aside');
-  pane.className='peek';
-  pane.id='peek-'+map.id;
-  pane.setAttribute('aria-label','미리보기와 바로가기');
-  map.append(pane);
-  map.classList.add('explore');
-  let active, timer;
-  function activate(star) {
-    clearTimeout(timer);
-    if (active===star) return;
-    active?.classList.remove('lit');
-    active=star;
-    map.style.setProperty('--trace',getComputedStyle(star).getPropertyValue('--tone'));
-    map.dataset.preview=star.hash.slice(1);
-    active.classList.add('lit');
-    const block=previewFor(targetOf(star));
-    pane.replaceChildren(block);
-    if (moving && !map.hidden) {
-      block.animate([{opacity:.15,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
-        {duration:300,easing:ease});
-    }
-  }
-  for (const star of nav.querySelectorAll('.star')) {
-    const page=targetOf(star);
-    const badge=element('em');
-    badge.className='badge';
-    badge.append(artwork(page));
-    star.append(badge);
-    if (page.classList.contains('map')) star.querySelector('span').append(element('small',hints[page.id]));
-    star.setAttribute('aria-controls',pane.id);
-    star.setAttribute('aria-keyshortcuts','ArrowRight');
-    star.setAttribute('aria-description','오른쪽 방향키로 미리보기의 바로가기에 진입합니다.');
-    // Entering under a stationary cursor during the opening animation is not a selection.
-    star.addEventListener('pointermove',event=>{
-      if (event.pointerType==='touch' || pane.contains(document.activeElement)) return;
-      clearTimeout(timer);
-      timer=setTimeout(()=>{ if (!map.hidden) activate(star); },120);
-    });
-    star.addEventListener('pointerleave',()=>clearTimeout(timer));
-    star.addEventListener('focus',()=>activate(star));
-    star.addEventListener('keydown',event=>{
-      if (event.key==='ArrowRight') {
-        event.preventDefault();
-        activate(star);
-        pane.querySelector('a').focus();
+    if(id==='activity') {
+      putLink('활동 이력','#record');
+      let index=0;
+      const switchYear=element('button');
+      function changeYear(){
+        const year=years[index];
+        copy.textContent=year.querySelector('summary').textContent+' · '+year.querySelector('.note').textContent;
+        index=(index+1)%years.length;
+        switchYear.textContent=years[index].querySelector('summary').textContent.slice(0,5)+' 보기';
       }
-    });
-  }
-  pane.addEventListener('keydown',event=>{
-    if (event.key==='ArrowLeft') {
-      event.preventDefault();
-      active.focus();
+      if(years.length) changeYear();
+      if(years.length>1) {
+        switchYear.onclick=changeYear;
+        caption.append(switchYear);
+      }
+      putLink('GitHub ↗','https://github.com/Jun1188');
     }
-  });
-  pane.addEventListener('click',event=>{
-    const link=event.target.closest('a');
-    if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-      shortcut={from:map.id,to:link.hash};
+    if(id==='contact') {
+      putLink('GitHub ↗','https://github.com/Jun1188');
+      putLink('IDIOTS ↗','https://jun1188.github.io/idiots/');
+      putLink('GitHub 기여','#activity');
     }
-  });
-  activate(nav.querySelector('.star'));
+    for(const [label,target] of caseLinks[id]||[]) {
+      putLink(label,target.startsWith('#')||target.startsWith('projects/')?target:'https://github.com/Jun1188/'+target);
+    }
+    if(['events','network','foundation','community'].includes(id)) putLink('동아리 기록 ↗','https://jun1188.github.io/idiots/');
+  }
+  if (moving) caption.animate([{opacity:.15,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:320,easing:ease});
 }
-for (const map of document.querySelectorAll('.map[data-parent]')) addPreviews(map);
-
-function show(initial=false) {
-  if (location.hash==='#main') { $('#main').focus(); return; }
-  const key=location.hash==='#knowledge' ? 'work' : location.hash.slice(1);
-  const next=pages.find(p=>p.id===key) || $('#home');
-  const from=origin?.hash===location.hash ? origin : {x:w/2,y:h/2};
-  origin=null;
-  for (const effect of current.getAnimations({subtree:true})) {
-    if (effect instanceof Animation && effect.effect?.getTiming().iterations !== Infinity) effect.cancel();
-  }
-  current.hidden=true;
-  current=next;
-  current.hidden=false;
-  back.hidden=!next.dataset.parent;
-  if (shortcut?.to===location.hash) {
-    history.replaceState({fromMap:shortcut.from},'');
-  }
-  shortcut=null;
-  const fromMap=history.state?.fromMap;
-  const previous=pages.find(page=>page.id===fromMap && page.classList.contains('map'));
-  back.href='#'+(previous?.id || next.dataset.parent || 'home');
-  document.title=next.querySelector('h1,h2').textContent+' · Jun1188';
-  scrollTo(0,0);
-  if (!initial) {
-    next.tabIndex=-1;
-    next.focus({preventScroll:true});
-  }
-  if (!moving || initial) return;
-  next.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],
-    {duration:620,easing:ease});
-  for (const star of next.querySelectorAll('.star')) {
-    const rect=star.getBoundingClientRect();
-    const dx=from.x-rect.left-rect.width/2, dy=from.y-rect.top-rect.height/2+9;
-    star.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.52)',filter:'brightness(3)'},
-      {transform:'none',filter:'brightness(1)'}],{duration:920,easing:ease});
-    star.querySelector('span').animate([{opacity:0},{opacity:1}],{duration:450,delay:320,fill:'backwards'});
-  }
-  next.querySelector('nav > svg')?.animate([{opacity:0},{opacity:1}],{duration:680,delay:310,fill:'backwards'});
+function point(node) {
+  const rect=node.getBoundingClientRect();
+  return {x:rect.left+rect.width/2,y:rect.top+rect.height/2};
 }
-addEventListener('hashchange',()=>show());
-addEventListener('keydown',e=>{
-  if (e.key==='Escape' && !back.hidden) back.click();
+function renderOrbit(initial=false) {
+  if(location.hash==='#main' && key) return;
+  const [hash,previewKey]=location.hash.slice(1).split('/');
+  if(hash==='queue') {
+    location.replace('projects/ai-hub.html#queue');
+    return;
+  }
+  const next=Object.hasOwn(tree,hash)?hash:(['games','knowledge'].includes(hash)?'work':hash==='tools'?'ai':'about');
+  const previous=key;
+  const incoming=cards.find(b=>b.dataset.key===next);
+  const start=point(incoming||hubPoint);
+  const startSize=(incoming||hubPoint).getBoundingClientRect().width;
+  const tick=++revision;
+  if (!initial && moving && !caption.hidden) {
+    const ghost=caption.cloneNode(true);
+    ghost.classList.add('fading-copy');
+    ghost.inert=true;
+    ghost.setAttribute('aria-hidden','true');
+    ghost.style.cssText='position:absolute;pointer-events:none;left:'+caption.offsetLeft+'px;top:'+caption.offsetTop+'px;width:'+caption.offsetWidth+'px';
+    current.append(ghost);
+    ghost.animate([{opacity:1},{opacity:0,transform:'translateY(-8px)'}],{duration:180,easing:ease}).finished.then(()=>ghost.remove(),()=>ghost.remove());
+  }
+  if(incoming && moving && !initial) flash(start);
+  for(const card of cards) {
+    if(!moving || card===incoming || previous==='about') card.remove();
+    else {
+      orbit.append(card);
+      card.inert=true;
+      card.removeAttribute('href');
+      card.animate([{opacity:1},{opacity:0,scale:.75}],{duration:230,easing:ease,fill:'forwards'}).finished.then(()=>card.remove(),()=>card.remove());
+    }
+  }
+  cards=[];
+  key=next;
+  chosen=null;
+  expandedDemo=false;
+  demo.replaceChildren();
+  demo.hidden=true;
+  const branches=tree[key].slice(2);
+  const entry=key==='about';
+  document.body.dataset.view=entry?'arrival':branches.length?'selection':'detail';
+  orbit.dataset.layout=entry?'start':branches.length?'branch':'end';
+  back.hidden=entry;
+  // Cross-links return to the actual entry point without changing the canonical tree.
+  const index=trailKeys.indexOf(key);
+  if(entry) trailKeys.length=0;
+  else if(index>=0) trailKeys.length=index;
+  else if(previous && previous!==key && key!==parent[previous]) trailKeys.push(previous);
+  back.href='#'+(trailKeys.at(-1)||parent[key]||'about');
+  $('.fast-about').hidden=entry||key==='contact';
+  const label=tree[key][0];
+  const oldPhoto=hubPoint.querySelector('img');
+  if(oldPhoto) oldPhoto.remove();
+  const example={orders:'cafe',review:'cafe',enemy:'chaos-tank-arena',devlog:'chaos-tank-arena',flow:'yutochess',handoff:'yutochess'};
+  const photo=figures.get(example[key]||key)?.querySelector('img');
+  if(photo) {
+    const img=photo.cloneNode();
+    img.loading='eager';
+    img.alt='';
+    hubPoint.append(img);
+    if(moving) img.animate([{opacity:0,scale:.72},{opacity:1,scale:1}],{duration:560,delay:120,fill:'backwards',easing:ease});
+  }
+  document.title=label+' · Jun1188';
+  hubPoint.disabled=entry;
+  hubPoint.setAttribute('aria-label','이전 단계로 돌아가기');
+  hubPoint.onclick=()=>back.click();
+  for(const animation of plane.getAnimations()) animation.cancel();
+  const positions=layout(key,branches.length);
+  caption.hidden=false;
+  for(const animation of path.getAnimations()) animation.cancel();
+  if(moving && !entry && branches.length) {
+    path.animate([{strokeDashoffset:100},{strokeDashoffset:0}],{duration:780,delay:initial?0:160,easing:'ease-in-out',fill:'backwards'});
+  }
+  for(const [i,child] of branches.entries()){
+    const [x,y]=positions[i];
+    const star=element('a');
+    star.className='orbit-choice';
+    star.dataset.key=child;
+    star.href='#'+child;
+    if(entry) star.setAttribute('aria-label','프로젝트와 활동 보기');
+    star.style.left=x+'%';
+    star.style.top=y+'%';
+    star.style.setProperty('--phase',(-1.2*i)+'s');
+    star.append(element('i'),element('span',entry?'시작':tree[child][0]));
+    if(!entry) star.prepend(emblem(child));
+    plane.append(star);
+    cards.push(star);
+    const preview=()=>{if(revision===tick&&!entry) describe(child);};
+    star.onpointermove=e=>{if(e.pointerType!=='touch')preview();};
+    star.onfocus=preview;
+    if(moving&&branches.length>1) {
+      star.animate([
+        {opacity:0,transform:'scale(.42)'},{opacity:1,transform:'scale(1.06)',offset:.72},
+        {opacity:1,transform:'scale(1)'}
+      ],{delay:(initial?0:160)+130+i*490/(branches.length-1),duration:380,easing:ease,fill:'backwards'});
+    }
+  }
+  const selected=[previewKey,previous].find(id=>branches.includes(id));
+  describe(entry?key:selected||branches[0]||key);
+  if(!branches.length && figures.get(key)) {
+    const fig=figures.get(key);
+    const trigger=element('button',key==='cafe'?'수정 전후 비교':key==='hub'?'디버깅 예시':'시연 보기');
+    trigger.onclick=()=>{
+      expandedDemo=true;
+      caption.hidden=true;
+      demo.hidden=false;
+      demo.replaceChildren(fig);
+      trigger.hidden=true;
+      if(moving) demo.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:400,easing:ease});
+      demo.focus({preventScroll:true});
+    };
+    caption.append(trigger);
+  }
+  // Measure after the caption and links settle into their grid rows.
+  if(moving&&!initial) {
+    const end=point(hubPoint);
+    // Convert viewport measurements to local coordinates, including an in-flight demo zoom.
+    const zoom=orbit.getBoundingClientRect().width/orbit.offsetWidth;
+    const dx=(start.x-end.x)/zoom, dy=(start.y-end.y)/zoom;
+    const scale=startSize/hubPoint.getBoundingClientRect().width;
+    plane.animate([
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'},
+      {transform:'none'}
+    ],{duration:720,easing:ease});
+  }
+  if(moving&&!initial) caption.animate([{opacity:0},{opacity:1}],{duration:300,delay:165,fill:'backwards'});
+  if(initial && moving) {
+    orbit.animate([{opacity:.4,transform:'scale(.88)'},{opacity:1,transform:'scale(1)'}],{duration:960,easing:ease});
+  }
+  if(!initial) {
+    current.focus({preventScroll:true});
+    scrollTo(0,0);
+  }
+}
+function closeDemo(){
+  if(!expandedDemo)return;
+  expandedDemo=false;
+  demo.hidden=true;
+  caption.hidden=false;
+  const trigger=caption.querySelector('button');
+  trigger.hidden=false;
+  trigger.focus();
+}
+back.onclick=event=>{if(expandedDemo){event.preventDefault();closeDemo();}};
+addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!back.hidden)back.click();
 });
-show(true);
+addEventListener('hashchange',()=>renderOrbit());
+$('#main').hidden=true;
+current.hidden=false;
+$('.skip').onclick=e=>{e.preventDefault();current.focus();};
+renderOrbit(true);
