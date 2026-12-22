@@ -24,6 +24,10 @@ with sync_playwright() as p:
         def check_stage(count):
             expect(wheel.locator('a[href]')).to_have_count(count)
             expect(copy.locator('p')).to_have_count(1)
+            if count == 0:
+                expect(wheel.locator('.story-image')).to_be_visible()
+            if count != 1:
+                expect(copy.locator('.insight')).to_be_visible()
             if count > 1:
                 # Compare rendered centers and the complete bright arc, not only its endpoints.
                 error = wheel.evaluate('''wheel => {
@@ -72,11 +76,14 @@ with sync_playwright() as p:
         expect(copy).to_contain_text('2K')
         enter('conference',0)
         expect(copy).to_contain_text('온라인 컨퍼런스')
+        expect(copy).to_contain_text('중력미로')
+        expect(copy).to_contain_text('넥슨')
         page.keyboard.press('Escape')
         expect(wheel.locator('a[href="#cup"]')).to_be_visible()
         page.keyboard.press('Escape')
         enter('creating',0)
-        expect(copy).to_contain_text('선형대수학·이산수학·대학수학')
+        for subject in ['선형대수학','이산수학','대학수학']:
+            expect(copy).to_contain_text(subject)
         expect(copy.get_by_text('시연 보기')).to_have_count(0)
         page.keyboard.press('Escape')
         wheel.locator('a[href="#community"]').focus()

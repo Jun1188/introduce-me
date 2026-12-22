@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="lab.css">
 <script defer src="lab.js"></script>
+<link rel="stylesheet" href="engineering.css">
 </head>
 <body style="--accent:#ffd39c">
 <header><a href="../index.html#orders">← 게임 속 AI</a><a href="cafe.html">모두의 카페 기술 문서 →</a></header>
@@ -29,6 +30,12 @@
 <section class="case-copy"><h2>두 번째 수정 · 조건 순서</h2><div><p>Codex가 대체 답변의 반례를 찾았습니다. “이 커피 달아요?”에서 ‘커피’를 먼저 검사하면 “네, 커피가 들어가요”로 끝나 단맛 조건에 닿지 않습니다.</p><p>커밋 <code>96c373f4e</code>에서 단맛을 재료보다 먼저 검사했습니다. 당도 값 0은 “달지 않아요”, 1은 “살짝 달아요”, 나머지는 “달콤해요”로 나뉩니다.</p></div></section>
 <section class="case-copy"><h2>남은 한계</h2><div><p><code>AnswersInput</code>은 주문 단어가 있거나 설명의 두 글자 어간이 맞으면 관련 있는 답으로 봅니다. ‘커피가 들어가요’도 이 검사를 통과할 수 있습니다. 위 수정이 해결한 범위는 대체 답변의 조건 순서입니다.</p><p>다음에는 단맛·재료·온도처럼 질문이 요구하는 항목을 먼저 구분하고, 생성된 답이 해당 항목과 실제 값을 모두 만족하는지 따로 확인할 계획입니다.</p></div></section>
 
+<section class="engineering">
+<h2>비슷한 질문이 엉뚱한 답을 끌어올 때</h2>
+<p>기존에는 질문과 내용 점수 중 하나만 0.25를 넘거나 같으면 후보가 됐습니다. 질문만 닮은 예시가 섞여 질문 기준을 0.50으로 높이고 내용 기준은 0.25로 유지했습니다.</p>
+<table aria-label="비슷한 질문이 엉뚱한 답을 끌어올 때"><thead><tr><th scope="col">예시 점수로 본 첫 필터</th><th scope="col">기존</th><th scope="col">수정</th></tr></thead><tbody><tr><th scope="row">질문 0.40 · 내용 0.10</th><td>통과</td><td>제외</td></tr><tr><th scope="row">질문 0.12 · 내용 0.30</th><td>통과</td><td>통과</td></tr><tr><th scope="row">질문 0.50 · 내용 0.10</th><td>통과</td><td>통과</td></tr></tbody></table>
+<details><summary>후속 질문과 실패 처리</summary><p>직접 연결된 후속 질문에는 질문 점수 0.50 이상과 맥락 점수 0.20 이상을 함께 확인하는 분기가 있습니다. 생성 후 AnswersInput은 주문 단서나 맛·색을 나타내는 어근을 검사합니다. 단어가 들어 있어도 의미가 틀릴 수 있어 “이 커피 달아요?”처럼 재료명과 맛이 함께 나오는 문장을 회귀 검토에 남겼습니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam/commit/ef61202fe">구현 근거 ↗</a></details>
+</section>
 <section><h2>근거가 된 코드와 커밋</h2><div class="sources"><a href="https://github.com/Jun1188/ai-hack-gameJam/commit/ef61202fe">주문 맥락 추가 · ef61202 ↗</a>
 <a href="https://github.com/Jun1188/ai-hack-gameJam/commit/96c373f4e">교차 검토 반영 · 96c373f ↗</a>
 <a href="https://github.com/Jun1188/ai-hack-gameJam/blob/96c373f4e/ai-hack-test/Assets/CafeSim/Runtime/CafeConversation.cs#L156-L180">관련성 검사 원문 ↗</a>

@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="lab.css">
 <script defer src="lab.js"></script>
+<link rel="stylesheet" href="engineering.css">
 </head>
 <body style="--accent:#a9e4d4">
 <header><a href="../index.html#yutochess">← 포트폴리오</a><span>변준영 · 기술 문서</span></header>
@@ -49,6 +50,12 @@
     <div class="decision"><div><span class="label">문제와 대안</span><p>규칙이 바뀔 때마다 안내문과 개발 메모를 섞어 고치면 플레이어가 당장 할 행동을 찾기 어렵습니다. 코드 전체에서 문장을 찾는 일도 반복됩니다.</p></div>
     <div><span class="label">선택과 그 이유</span><p>플레이어용 문구와 개발 기록을 분리하고 문구 편집기를 추가했습니다. 인계 문서에는 현재 규칙과 코드 위치, 직접 확인할 장면을 묶어 다음 작업자가 변경 내역 전체를 다시 읽는 부담을 줄였습니다.</p></div></div>
   </details>
+</section>
+<section class="engineering">
+<h2>선택 전에 피해량을 보여주는 이유</h2>
+<p>세 장 중 한 장만 쓸 수 있어 윷 결과에 따른 보너스를 선택 전에 보여줍니다. card_preview는 공격력에 카드 배율을 곱한 뒤 고정 보정과 레벨당 5를 더합니다. 시너지를 마지막에 적용하고 반올림합니다.</p>
+<table aria-label="선택 전에 피해량을 보여주는 이유"><thead><tr><th scope="col">공격력 40 · 배율 1 · 고정 보정 0</th><th scope="col">계산</th><th scope="col">표시 피해</th></tr></thead><tbody><tr><th scope="row">기본 카드</th><td>40 × 1</td><td>40</td></tr><tr><th scope="row">시너지 일치</th><td>40 × 1.25</td><td>50</td></tr><tr><th scope="row">레벨 2와 시너지</th><td>50 × 1.25</td><td>63</td></tr><tr><th scope="row">낙 처리</th><td>공격 무효</td><td>0</td></tr></tbody></table>
+<details><summary>프리뷰와 손패 입력</summary><p>일반 공격은 내림 전에 0.5를 더하고 최소 1을 보장합니다. 낙은 이 하한을 적용하기 전에 0으로 처리합니다. 프레임마다 View가 계산한 입력 상태를 손패와 보드가 공유하고, Pico2D의 clip_draw로 아틀라스에서 해당 카드 영역을 잘라 그립니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/blob/f0b40d00b/run-test/skill_deck_v6.py">구현 근거 ↗</a></details>
 </section>
 <section class="end"><h2>회고</h2><div><p>입력 순서를 한곳에 모아도 화면에 보이는 강조와 실제 동작이 다르면 플레이어는 혼란스럽습니다. 다음에는 이동, 패 선택, 팝업 닫기마다 화면의 강조 대상과 실제 클릭 결과를 한 쌍으로 기록하겠습니다.</p></div></section>
 <section><h2>구현 기록</h2>

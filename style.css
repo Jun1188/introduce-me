@@ -581,3 +581,69 @@ body[data-view=detail] .space{transform:scale(1.13) translateX(-3%)}
 .sky-wheel:not([data-layout=branch]) .focus-star i{translate:var(--dx,0px) var(--dy,0px);transition:translate .6s var(--ease)}
 .orbit-choice:focus-visible{outline-offset:4px}
 @media(max-width:820px){.journey{overflow:clip;width:100%}.orbit-choice span{max-width:min(102px,30vw)}}
+
+/* Small comparisons share the original membership chart's --extent and grow motion. */
+.insight{display:grid;gap:14px 16px;margin:19px 0 16px;max-width:29em;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.insight>div{position:relative;min-width:0;text-align:left;animation:fact-in .48s var(--ease) var(--lag) backwards}
+.insight dt{color:#bfd3eb;font-size:clamp(13px,1.12vw,16px);line-height:1.45}
+.insight dd{font:620 clamp(15px,1.43vw,21px)/1.34 system-ui;color:#f4f8ff;letter-spacing:-.025em;margin:.24em 0 0;font-variant-numeric:tabular-nums;transition:color .25s}
+.insight>div:hover dd,.insight.path>div:last-child dd,.insight.bars>div:last-child dd,.insight .current dd{color:#ffdfa4}
+.insight.path,.insight.route{gap:13px 0}
+.insight:is(.path,.route)>div{padding:20px 6px 0 0}
+.insight:is(.path,.route)>div:before{content:"";position:absolute;left:2px;top:5px;right:0;height:1px;background:#9ddcff85;transform-origin:left;animation:grow .55s var(--ease) var(--lag) backwards}
+.insight.path>div:last-child:before{background:linear-gradient(90deg,#ffdc9c85,transparent)}
+.insight.route>div:before{right:15%;background:linear-gradient(90deg,#a7dbff94,transparent)}
+.insight:is(.path,.route)>div:after{content:"";position:absolute;left:0;top:2px;width:7px;aspect-ratio:1;transform:rotate(45deg);background:#aee0ff;box-shadow:0 0 12px #64baff}
+.insight.path>div:last-child:after,.insight.route>div:hover:after{background:var(--gold);box-shadow:0 0 14px #ffbd70}
+.insight.bars{grid-template-columns:1fr;gap:10px}
+.insight.bars>div{display:flex;align-items:baseline;justify-content:space-between;gap:1em;padding-bottom:8px}
+.insight.bars dd{margin:0;color:#b9ebff;font-size:clamp(17px,1.75vw,24px)}
+.insight.bars>div:before,.insight.bars>div:after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:#a0cfff24;border-radius:3px}
+.insight.bars>div:after{width:var(--extent);min-width:2px;background:#92d8ff;box-shadow:0 0 9px #79d8ff50;transform-origin:left;animation:grow .8s var(--ease) var(--lag) backwards}
+.insight.bars>div:last-child:after{background:#ffdb95}
+.insight.bars>div:hover:after,.insight.bars>div.current:after{filter:brightness(1.3);box-shadow:0 0 12px #ccecff8c}
+@keyframes fact-in{from{opacity:0;transform:translateY(5px)}}
+@media(max-width:820px){
+ .insight{margin:14px auto;max-width:min(92%,415px)}
+ .insight dt{font-size:13px}.insight dd{font-size:clamp(14px,4vw,17px)}
+ body[data-view=detail] .sky-wheel{width:min(79%,34svh);min-width:160px}
+ body[data-view=selection] .sky-wheel{width:min(92%,44svh)}
+ .reading-light{min-height:222px;padding-bottom:6px}
+ .reading-light p{max-width:24em;line-height:1.58}
+}
+@media(prefers-reduced-motion:reduce){.insight>div,.insight>div:before,.insight>div:after{animation:none!important}}
+
+/* Keep the illustration, legend and reading column in the same visual group. */
+.sky-wheel[data-layout=end] .focus-star{top:var(--cy);width:27%;z-index:1}
+.sky-wheel[data-layout=end] .orbit-rings{opacity:.32;mask-image:linear-gradient(black,transparent)}
+.sky-wheel[data-layout=end] .orbit-plane>svg{opacity:.45}
+.story-image.lab{margin:0;display:block;position:absolute;left:8%;top:32%;width:84%;padding:0;border:none;--lit:#a8e4ff;animation:fact-in .62s var(--ease) .2s both;pointer-events:none}
+.story-image.lab figcaption{text-align:center;font-size:clamp(13px,1.25vw,17px);color:#c6daec;text-wrap:balance;max-width:100%;margin:6px auto 0;line-height:1.45}
+.story-image.lab svg .reply{font:600 18px system-ui,sans-serif}
+.story-image.lab svg .correct{fill:var(--gold)}
+.story-image.lab svg{overflow:visible}
+.story-image .flux{animation-iteration-count:1}
+body[data-view=detail] .journey:has(.orbit-demo:not([hidden])) .story-image{visibility:hidden}
+body[data-view=detail] .journey:has(.orbit-demo:not([hidden])) .focus-star{top:50%;width:52%}
+.reading-light.peek-copy p{font-size:clamp(16px,1.42vw,20px);margin:13px 0 22px;max-width:none;text-wrap:balance;line-height:1.48}
+.reading-light .insight{max-width:100%;margin-bottom:22px}
+.reading-light h1{line-height:1.19}
+body[data-view=detail] .reading-light h1{font-size:clamp(32px,3.85vw,56px)}
+body[data-view=detail] .reading-light p{line-height:1.61;margin:14px 0}
+body[data-view=detail] .reading-light{isolation:isolate}
+body[data-view=detail] .reading-light:before{content:"";position:absolute;z-index:-1;inset:-24% -15%;background:radial-gradient(ellipse,#030d21d9,transparent 74%);pointer-events:none}
+@media(max-width:820px){
+ .reading-light.peek-copy p{margin:10px auto 16px}
+ .reading-light.peek-copy .insight{max-width:min(92%,410px)}
+ body[data-view=detail] .journey:not(:has(.orbit-demo:not([hidden]))){grid-template-rows:auto auto;gap:0;padding:1em 0 3vh}
+ body[data-view=detail] .journey:not(:has(.orbit-demo:not([hidden]))) .sky-wheel{width:min(94%,390px,48svh);min-width:min(86%,305px)}
+ .story-image.lab{width:100%;left:0;top:28%}
+ .story-image.lab figcaption{font-size:12px;margin-top:0}
+ .story-image.lab svg text{font-size:17px}
+ body[data-view=detail] .reading-light h1{font-size:clamp(26px,6vw,36px)}
+ body[data-view=detail] .reading-light p{max-width:25em;margin:10px auto}
+ body[data-view=detail] .reading-light small:first-child{margin-bottom:7px}
+ body[data-view=detail] .reading-light .insight{margin:13px auto;max-width:min(94%,425px)}
+ .reading-light.peek-copy h1{font-size:clamp(24px,6.5vw,36px)}
+ .reading-light :is(button,a){font-size:14px;margin-inline:6px}
+}
