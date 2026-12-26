@@ -141,10 +141,8 @@ const tree={
   profile:['변준영','한국공학대학교 게임공학과에 재학 중이며 C++와 Unity로 게임을 개발합니다.'],
   atlas:['경험','게임 개발, AI 협업과 기획 경험을 소개합니다.','work','ai','lead'],
   work:['게임 개발','직접 개발한 게임 네 편을 소개합니다.','coredawn','chaos-tank-arena','yutochess','cafe'],
-  ai:['AI 활용','AI와 협업한 개발 사례와 직접 만든 도구를 소개합니다.','review','devlog','handoff','hub'],
-  review:['교차 검토','다른 AI가 코드 리뷰에서 발견한 오류를 수정한 사례입니다.'],
-  devlog:['개발 로그','맵을 벗어나는 문제를 방지하기 위해 점프 높이와 벽 높이를 비교했습니다.'],
-  handoff:['작업 인계','AI 세션을 바꿔도 프로젝트의 최신 규칙을 유지하도록 작업 맥락을 정리했습니다.'],
+  ai:['AI 활용','AI 협업 사례와 직접 만든 개발 도구를 소개합니다.','collaboration-case','hub'],
+  'collaboration-case':['AI 협업 사례','여러 AI의 작업을 검토하고 개발 기록을 공유하며 프로젝트를 이어갔습니다.'],
   lead:['기획·협업 능력','IDIOTS를 창립하고 행사 기획과 멘토링을 맡았습니다.','programs','community','creating'],
   programs:['행사 기획','ID CUP을 기획하고 온라인 컨퍼런스 ID_con을 개최했습니다.','cup','conference'],
   conference:['ID_con','2026년 여름 현업 개발자를 직접 섭외해 온라인 컨퍼런스를 개최했습니다.'],
@@ -166,11 +164,7 @@ const tree={
 // Keep the role separate from the one example in the reading area.
 const context={
   profile:'게임 클라이언트 개발',
-  ai:'AI 협업',
   cup:'섭외 대상',
-  review:'모두의 카페',
-  devlog:'Chaos Tank Arena',
-  handoff:'윷토체스',
   'chaos-tank-arena':'C++ · OpenGL · 120Hz 물리',
   coredawn:'Unity · C# · 팀장',
   yutochess:'1인 개발 · AI 활용',
@@ -188,9 +182,7 @@ const details={
   foundation:'2024년 게임개발 동아리 IDIOTS를 설립했습니다. 회장으로 팀 프로젝트와 교류 활동을 주관하고 기업 탐방과 자체 행사를 기획했습니다.',
   network:'IDIOTS의 UNIDEV 합류를 주선했습니다. 학교 대표자와 행사팀 임원으로 게임잼 UniJam과 전시회 UNICON 기획에 참여했습니다.',
   profile:'한국공학대학교 게임공학과에 재학 중입니다. 게임을 개발하고, AI 개발 도구를 만들며, 게임개발 동아리 IDIOTS를 운영해 왔습니다.',
-  review:'Claude와 구현한 주문 답변에서 Codex가 질문과 다른 답을 내는 사례를 발견했습니다. 오류를 재현한 뒤 판정 순서를 수정하고 변경 근거를 커밋에 남겼습니다.',
-  devlog:'탱크가 경사로에서 높이 점프하면 외벽을 넘어 맵을 벗어날 수 있었습니다. 일반 점프 약 8.1m, 경사로 점프 약 10.6m를 기준으로 외벽을 13m로 설계했습니다.',
-  handoff:'게임 규칙이 바뀔 때마다 다른 AI에 설명부터 반복하는 문제가 있었습니다. 최신 규칙과 수정 대상 코드, 직접 확인할 상황을 문서로 정리해 같은 맥락에서 개발을 이어갈 수 있도록 했습니다.',
+  'collaboration-case':'다른 AI로 코드를 검토해 주문 답변의 오류를 찾고, 플레이 테스트에서 확인한 문제와 수정 근거를 개발 로그에 남겼습니다. 세션이 바뀌어도 같은 게임 규칙을 바탕으로 작업할 수 있도록 인계 문서를 작성했습니다.',
   'chaos-tank-arena':'탱크를 조종해 적과 교전하는 3D 액션 게임입니다. 회전 점프와 공중 슬로 모션 조준이 특징이며, C++와 OpenGL로 팀 개발했습니다. 저는 게임 로직과 물리, 적 AI를 담당했습니다.',
   cafe:'카페 직원이 되어 손님과 대화하고 필요한 단서를 모아 음료를 만드는 게임입니다. Unity로 4명이 개발했으며, 저는 주문 정보를 대화와 연결하는 AI 로직을 담당했습니다.',
   community:'2024년 IDIOTS를 창립하고 회장으로 동아리의 운영 기반을 만들었습니다. Discord 구성원은 약 30명에서 졸업생을 포함해 약 80명으로 늘었습니다.',
@@ -205,9 +197,7 @@ const source={
   coredawn:'CoreDawn/tree/57999859e/Assets/Scripts/Test/Entity',yutochess:'2DGP26_TermProj-Yutochess/commit/6d5df6f47'
 };
 const caseLinks={
-  review:[['기술 문서','projects/cafe.html#ai-dialogue'],['리뷰 반영 ↗','ai-hack-gameJam/commit/96c373f4e'],['게임 보기','#cafe']],
-  devlog:[['기술 문서','projects/chaos-tank-arena.html#jump-wall-case'],['개발 로그 ↗','Chaos_Tank_Arena_OpenGL/blob/main/docs/junDevLog-2026-12-05.md'],['구현 커밋 ↗','Chaos_Tank_Arena_OpenGL/commit/fa2277d80']],
-  handoff:[['기술 문서','projects/yutochess.html#handoff-case'],['인계 문서 ↗','2DGP26_TermProj-Yutochess/blob/8d3e1b00a/docs/handoff-codex-2026-12-07.md'],['작성 커밋 ↗','2DGP26_TermProj-Yutochess/commit/8d3e1b00a']],
+  'collaboration-case':[['모두의 카페 · 교차 검토','projects/cafe.html#ai-dialogue'],['Chaos Tank Arena · 개발 로그','projects/chaos-tank-arena.html#jump-wall-case'],['윷토체스 · 작업 인계','projects/yutochess.html#handoff-case']],
   profile:[['활동 이력','#record'],['개발 기록','#activity'],['관련 링크','#contact']],
   cafe:[['기술 문서','projects/cafe.html']],
   conference:[['행사 운영 기록','#events']],
@@ -226,9 +216,7 @@ const marks={
   programs:'M4 7h24v21H4Z M4 13h24M10 4v6m12-6v6M10 19h4m4 0h4m-12 5h4',
   conference:'M5 6h22v16H5Z M12 27h8m-4-5v5M13 10l7 4-7 4Z',
   cup:'M8 4h16v7a8 9 0 0 1-16 0Z M8 7H3q0 10 8 10m13-10h5q0 10-8 10M16 20v7m-6 1h12',
-  review:'M4 16l8 8L28 7M17 4H4v24h24V17',
-  devlog:'M6 3h20v26H6Z M11 10h10m-10 6h10m-10 6h6',
-  handoff:'M3 10h24l-6-6M29 22H5l6 6',
+  'collaboration-case':'M5 6h22v20H5Z M10 12h12m-12 5h6m-5 5 3 3 9-9',
   work:'M2 16 16 2 30 16 16 30Z M8 16h5m-2.5-2.5v5 M21 14v1m2 2v1',
   ai:'M16 2 29 24H3Z M16 29 3 8h26Z',
   lead:'M16 3 3 16 16 29 29 16Z M9 17l7-7 7 7-7 6Z',
@@ -257,31 +245,34 @@ const path=$('.orbit-path');
 const track=$('.orbit-track');
 const compact=matchMedia('(max-width:820px)');
 function layout(id,count) {
-  // AI branches open clockwise toward the lower right, while project and leadership menus keep their upward sweep.
-  const upper=['ai','record','programs'].includes(id);
-  // Only the first menu is a triangle. Every later menu keeps a side orbit.
+  // A branch opens outward in the direction of its root star:
+  // games above, AI to the lower right, leadership to the lower left.
+  // Its descendants keep that direction, including when reached by a direct link.
   const radial=id==='atlas'&&count===3;
-  const wide=count===5;
-  const radius=radial?33:wide?70:64;
-  const [cx,cy]=count===0?[50,17]:count===1?[50,50]:radial?[50,44]:wide?[15,84]:upper?[18,17]:count===4?[25,83]:[18,83];
+  const direction=radial?'triangle':count<2?'none':
+    id==='work'?'up':['lead','programs'].includes(id)?'down-left':'down-right';
+  const radius=radial?33:direction==='up'?59:64;
+  const [cx,cy]=count===0?[50,17]:count===1?[50,50]:radial?[50,44]:
+    direction==='up'?[50,83]:direction==='down-left'?[82,17]:[18,17];
   const pointAt=angle=>{
     const rad=angle*Math.PI/180;
     return [cx+radius*Math.cos(rad),cy+radius*Math.sin(rad)];
   };
-  const first=radial?-90:wide?-86:upper?(count===4?10:17):count===4?-99:-77;
-  const span=radial?240:wide?82:count===4?(upper?70:87):60;
+  const first=radial?-90:direction==='up'?-131:direction==='down-left'?163:17;
+  const span=radial?240:direction==='up'?82:direction==='down-left'?-60:60;
   const positions=count<2?[[cx,cy]]:Array.from({length:count},(_,i)=>pointAt(first+i*span/(count-1)));
   orbit.dataset.distribution=radial?'radial':'arc';
   orbit.dataset.count=String(count);
-  orbit.dataset.direction=radial?'triangle':count<2?'none':upper?'down-right':'up-right';
+  orbit.dataset.direction=direction;
   orbit.dataset.root=id==='atlas'?'true':'false';
   plane.style.setProperty('--cx',cx+'%');
   plane.style.setProperty('--cy',cy+'%');
   track.setAttribute('r',String(radius));
   rings.setAttribute('transform','translate('+cx+' '+cy+')');
   if(count>1){
-    const start=pointAt(first-6), end=pointAt(first+span+6);
-    path.setAttribute('d','M'+start.join(' ')+' A'+radius+' '+radius+' 0 '+(span+12>180?1:0)+' 1 '+end.join(' '));
+    const sign=Math.sign(span);
+    const start=pointAt(first-sign*6), end=pointAt(first+span+sign*6);
+    path.setAttribute('d','M'+start.join(' ')+' A'+radius+' '+radius+' 0 '+(Math.abs(span)+12>180?1:0)+' '+(sign>0?1:0)+' '+end.join(' '));
   }
   return positions;
 }
@@ -296,12 +287,10 @@ function putLink(text,url) {
 const graphics={
   atlas:['route','개발|게임 4편','AI|협업 사례','기획·협업|동아리·멘토링'],
   work:['route','CoreDawn|1인칭 디펜스','Chaos Tank Arena|3D 액션','윷토체스|2D 전략','모두의 카페|AI 추리'],
-  ai:['route','교차 검토|오류 발견','개발 로그|설계 근거','작업 인계|맥락 유지','AI Hub|협업 도구'],
+  ai:['route','AI 협업 사례|검토·개발 기록','AI Hub|협업 도구'],
   lead:['route','동아리|창립·회장','행사|기획과 운영','멘토링|C++·수학'],
   programs:['route','ID CUP|게임 공모전','ID_con|온라인 컨퍼런스'],
-  review:['route','수정 전|커피가 들어가요','수정 후|살짝 달아요'],
-  devlog:['bars','일반 점프|약 8.1m|8.1','경사로 점프|약 10.6m|10.6','외벽|13m|13'],
-  handoff:['route','이전 세션|결정·변경 사항','인계 문서|규칙과 검증 항목','다음 세션|작업 재개'],
+  'collaboration-case':['route','교차 검토|모두의 카페','개발 로그|Chaos Tank Arena','작업 인계|윷토체스'],
   cup:['route','블루 아카이브|총괄 PD','2K|서버 프로그래머','인디게임 ‘중력미로’|대표','대학|게임 기획 교수'],
   conference:['route','2K|개발자','넥슨|프로그래머','중력미로|대표'],
   'chaos-tank-arena':['route','장르|3D 탱크 액션','개발|C++23 · OpenGL · 120Hz','담당|게임 로직·물리·AI'],
@@ -426,7 +415,8 @@ function renderOrbit(initial=false) {
     location.replace('projects/'+legacyCase[caseKey]);
     return;
   }
-  const next=Object.hasOwn(tree,hash)?hash:(['games','knowledge','action','tech'].includes(hash)?'work':['tools','collab'].includes(hash)?'ai':'about');
+  const oldCollaboration=['review','devlog','handoff'].includes(hash);
+  const next=oldCollaboration?'collaboration-case':Object.hasOwn(tree,hash)?hash:(['games','knowledge','action','tech'].includes(hash)?'work':['tools','collab'].includes(hash)?'ai':'about');
   const previous=key;
   const incoming=cards.find(b=>b.dataset.key===next);
   const start=point(incoming||hubPoint);
@@ -473,8 +463,7 @@ function renderOrbit(initial=false) {
   plane.querySelector('.story-image')?.remove();
   const oldPhoto=hubPoint.querySelector('img');
   if(oldPhoto) oldPhoto.remove();
-  const example={review:'cafe',devlog:'chaos-tank-arena',handoff:'yutochess'};
-  const photo=figures.get(example[key]||key)?.querySelector('img');
+  const photo=figures.get(key)?.querySelector('img');
   if(photo && !['coredawn','chaos-tank-arena','yutochess','cafe','hub'].includes(key)) {
     const img=photo.cloneNode();
     img.loading='eager';

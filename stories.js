@@ -60,15 +60,6 @@ function storyFigure(id, rows, animate) {
       }).join('')+
       '<path d="M190 136h60m-12-9 12 9-12 9" class="growth-arrow" fill="none"/>';
     note='현재 수치에는 졸업생이 포함됩니다.';
-  } else if(id==='devlog'){
-    // Heights on one scale make the design constraint legible without an ornamental trajectory.
-    const labels=['일반 점프','경사로 점프','외벽'], values=[8.1,10.6,13];
-    body=line(20,214,420,214)+values.map((value,i)=>{
-      const x=40+i*135,h=value*12;
-      return rect(x,214-h,90,h,i===2?'hot':'dim')+
-        text(x+45,202-h,value+'m','reply')+text(x+45,244,labels[i]);
-    }).join('');
-    note='최대 점프 높이보다 외벽을 높게 설계했습니다.';
   } else if(id==='activity'){
     const max=Math.max(1,...rows.map(r=>+r[2]));
     body=rows.map(([year,count,value],i)=>{
