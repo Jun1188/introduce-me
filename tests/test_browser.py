@@ -197,6 +197,7 @@ with sync_playwright() as p:
         expect(wheel.locator('a[href="#collab"]')).to_have_count(0)
         assert wheel.locator('a[href]').evaluate_all('(nodes)=>nodes.map(n=>n.getAttribute("href"))') == ['#collaboration-case','#hub']
         enter('collaboration-case',0)
+        expect(copy.locator('p')).to_have_text('AI의 코드 교차 검토로 오류를 찾고, 개발 로그에 문제와 수정 근거를 남겨 다음 세션에 작업을 인계했습니다.')
         for label,target in [('교차 검토','projects/cafe.html#ai-dialogue'),('개발 로그','projects/chaos-tank-arena.html#jump-wall-case'),('작업 인계','projects/yutochess.html#handoff-case')]:
             expect(copy.locator('a[href="'+target+'"]')).to_contain_text(label)
         page.keyboard.press('Escape')
@@ -238,7 +239,11 @@ with sync_playwright() as p:
                     expect(page.locator('.console article:visible')).to_have_count(1)
                     active = page.locator('article#'+panel)
                     expect(active).to_be_visible()
-                    expect(active.locator('.impact')).to_have_count(1)
+                    if panel in ['rsi','rea','queue']:
+                        expect(active.locator('.impact')).to_have_count(1)
+                    else:
+                        expect(active.locator('.comparison')).to_be_visible()
+                        expect(active.locator('.impact')).to_have_count(0)
                     if panel == 'rsi':
                         expect(active.locator('.rsi-work b')).to_have_count(4)
                         active.locator('.gate-example summary').click()
@@ -248,16 +253,23 @@ with sync_playwright() as p:
                         gate.press('End')
                         expect(active.locator('#sample-state')).to_contain_text('요청 가능')
                         active.locator('.wake-estimate summary').click()
-                    slider = active.locator('.impact input')
-                    slider.press('End')
-                    expect(active.locator('.impact output')).to_have_text(slider.get_attribute('max'))
-                    if panel == 'rsi':
-                        expect(active.locator('.delta')).to_contain_text('증가')
+                    if panel in ['rsi','rea','queue']:
+                        slider = active.locator('.impact input')
+                        slider.press('End')
+                        expect(active.locator('.impact output')).to_have_text(slider.get_attribute('max'))
+                        expect(active.locator('.delta')).to_have_text({'rsi':'7회 → 10회','rea':'10회 → 1회','queue':'5회 → 1회'}[panel])
             if slug!='chaos-tank-arena':
                 lab = page.locator('[data-lab]')
                 expect(lab).to_be_visible()
                 lab.locator('button').last.click()
                 expect(lab.locator('button').last).to_have_attribute('aria-pressed','true')
+            if slug=='cafe':
+                expect(page.locator('#ai-dialogue .comparison')).to_contain_text('살짝 달아요.')
+                expect(page.locator('#ai-dialogue .comparison')).to_contain_text('커피가 들어가요.')
+                expect(page.locator('#ai-dialogue .impact')).to_have_count(0)
+            if slug=='coredawn':
+                page.locator('#pursuers').press('End')
+                expect(page.locator('#saving')).to_have_text('200회 → 200회/초')
             if slug=='yutochess':
                 expect(page.locator('.credit')).to_contain_text('100%')
         for case,game,anchor,choice,expected in [('enemy','chaos-tank-arena','enemy-ai','경계 + 벽','벽에 가려짐'),('orders','cafe','ai-dialogue','단어만 일치','주제는 맞지만'),('flow','yutochess','input-ai','소지품 열기','보드 입력 차단')]:
@@ -267,6 +279,9 @@ with sync_playwright() as p:
             page.locator('a[href="'+case+'.html"]').first.click()
             page.get_by_role('button',name=choice,exact=True).click()
             expect(page.locator('.finding')).to_contain_text(expected)
+            if case=='orders':
+                expect(page.locator('.engineering table').first.locator('tbody tr')).to_have_count(4)
+                expect(page.locator('.impact')).to_have_count(0)
             expect(page.locator('header a[href="'+game+'.html#'+anchor+'"]')).to_be_visible()
         assert not errors, errors
         results.append({'width':width,'height':height,'errors':errors})

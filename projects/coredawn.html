@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="lab.css">
 <script defer src="lab.js"></script>
-<link rel="stylesheet" href="engineering.css?v=17">
+<link rel="stylesheet" href="engineering.css?v=22">
 </head>
 <body style="--accent:#ffc378">
 <header><a href="../index.html#coredawn">← 포트폴리오</a><span>변준영 · 기술 문서</span></header>
@@ -25,16 +25,16 @@
 <section class="architecture-overview" aria-label="전체 아키텍처"><h2>전체 아키텍처</h2><p>Unity 씬과 게임 상태를 연결해 낮의 생산과 밤의 전투를 하나의 게임 흐름으로 구성했습니다. 적의 이동은 상황에 따라 경로 탐색 방식을 나누고, 포탑은 탄약 상태를 확인해 공격합니다.</p><div class="architecture-grid"><div><h3>월드와 자원</h3><p>WorldPopulator와 PlaceNodes에서 광물을 배치하고 점유 영역에 맞춰 모델 크기를 설정합니다. 채굴한 자원은 생산과 기지 확장에 사용합니다.</p></div><div><h3>적과 전투</h3><p>낮과 밤에 따라 적을 생성하고 웨이브를 관리합니다. 기지로 진격하는 적은 Flow Field를 공유하며 플레이어 추격에는 개별 A*를 사용합니다.</p></div><div><h3>건물 및 화면</h3><p>포탑은 탄약 보급 여부에 따라 공격합니다. 시뮬레이션 상태와 씬 오브젝트를 연동하며 URP로 씬을 렌더링하고 월드 맵과 UI에 상태를 표시합니다.</p></div></div></section>
 <section aria-label="입력 장치 오류 개선"><div class="scoreboard">
 <small>실행 기록　/　입력 장치가 없는 Unity 배치 모드</small>
-<h2>입력 장치 오류</h2>
+<h2>입력 장치가 없는 환경에서 발생한 반복 예외</h2>
 <div class="bigstat">67,656건 <i>→</i> <strong>0건</strong></div>
-<p>마우스가 없으면 버튼을 읽기 전에 반환합니다.</p>
+<p>배치 모드 로그에 반복 기록된 예외 건수입니다. 마우스가 없으면 버튼을 읽기 전에 반환하도록 수정했습니다.</p>
 <a href="#batch">씬 통합 22/22 · 시뮬레이션 10/10 통과 ↗</a>
 </div></section>
 
 <section class="engineering evidence" id="navigation">
 <div class="compare-fleet"><div>
 <small>예상 · 적 100마리 가정</small>
-<h2>정기 A* 호출 <strong id="saving">90% 감소</strong></h2>
+<h2>정기 A* 호출 <strong id="saving">200회 → 20회/초</strong></h2>
 <p>기지로 향하는 적은 Flow Field를 공유하고, 플레이어를 추격하는 적만 0.5초마다 경로를 다시 계산합니다.</p>
 <label for="pursuers">추격하는 적 <output id="load-count" for="pursuers">10마리</output></label>
 <input id="pursuers" type="range" min="0" max="100" value="10">
@@ -59,7 +59,7 @@
  function updateSearchLoad(){
    const n=Number(slider.value);
    document.getElementById('variable').style.width=n+'%';
-   document.getElementById('saving').textContent=n===100?'동일':(100-n)+'% 감소';
+   document.getElementById('saving').textContent='200회 → '+(2*n)+'회/초';
    document.getElementById('load-count').textContent=n+'마리';
    document.getElementById('search-count').textContent=2*n+'회';
    document.getElementById('formula').textContent=n+'마리 × 초당 2회 = '+2*n+'회';
@@ -106,7 +106,7 @@
 </section>
 <section class="engineering">
 <h2>월드 맵 텍스처 및 마커 최적화</h2>
-<p><strong>정기 호출 83.3% 감소 예상</strong>　60fps에서 매 프레임 마커를 옮기면 초당 60회, 100ms마다 옮기면 초당 10회입니다. 크기 변경에 따른 추가 갱신은 제외했습니다.</p>
+<p><strong>마커 위치 갱신: 초당 60회 → 10회(60fps 가정)</strong>　매 프레임 방식과 100ms 간격으로 갱신하는 구현을 비교한 계산값입니다. 크기 변경에 따른 추가 갱신은 제외했습니다.</p>
 <p>지도 창을 열면 지형을 RGBA32 텍스처로 만들고 SetPixels32로 갱신합니다. 이후 UI Toolkit에서 플레이어 위치에 맞춰 마커만 이동합니다. Point 필터로 격자 경계를 유지합니다.</p>
 <table aria-label="월드 맵 텍스처 및 마커 최적화"><thead><tr><th scope="col">지도 갱신 방식</th><th scope="col">매 프레임 방식 가정</th><th scope="col">구현</th></tr></thead><tbody><tr><th scope="row">위치 계산 주기</th><td>60Hz 가정</td><td>100ms 간격</td></tr><tr><th scope="row">초당 호출 수</th><td>초당 60회</td><td>초당 10회</td></tr><tr><th scope="row">지형 픽셀 생성</th><td>매번 재생성 가정</td><td>바인딩 시 1회</td></tr></tbody></table>
 <details><summary>메모리와 반응성</summary><p>256×256 RGBA32 지도는 256KiB입니다. 위치 변경 시 텍스처를 다시 만들지 않고, 패널 크기가 바뀌면 마커 좌표를 갱신합니다. 지형 변경 시에만 지도를 다시 생성합니다. 호출 수는 계산값입니다.</p><a href="https://github.com/Jun1188/CoreDawn/commit/a63f4f44c">관련 코드 ↗</a></details>
