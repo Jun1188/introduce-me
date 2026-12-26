@@ -25,8 +25,8 @@
 <div class="study">
 <section class="architecture-overview" aria-label="전체 아키텍처"><h2>전체 아키텍처</h2><p>Unity에서 실제 주문 정보를 관리하고 AI로 손님의 대사를 생성합니다. 답변이 불충분하면 게임 데이터로 대신 답하며, UI에는 결정된 대사만 표시합니다.</p><div class="architecture-grid"><div><h3>게임 상태</h3><p>CafeSession과 CafeKnowledge에서 손님, 주문, 음료의 맛과 재료 정보를 관리합니다.</p></div><div><h3>AI 대화</h3><p>CafeConversation에서 주문 질문을 구분하고 필요한 정보와 대화 예시를 모델에 전달합니다.</p></div><div><h3>답변 검증 및 UI</h3><p>AnswersInput과 OrderFactReply에서 답변을 검사하고 필요하면 대체 답변을 생성합니다. CafeHud에서 대사와 진행 상태를 표시합니다.</p></div></div></section>
 
-<section class="engineering evidence">
-<small>커밋에 남은 반례 · “이 커피 달아요?”</small><h2>재료명 우선 판정 오류</h2>
+<section class="engineering evidence" id="ai-dialogue">
+<small>AI 대화 · 커밋에 남은 반례 · “이 커피 달아요?”</small><h2>AI 주문 대화와 답변 판정</h2>
 <div class="impact" data-base="1" data-after="0" data-edit="base" data-unit="건">
 <small>코드 대조 · 예시</small><h3>단맛 질문 오답 사례</h3><strong class="delta">100% 감소</strong><div class="rate-row"><span>재료명 우선</span><b>1건</b><i style="width:100.0%"></i></div><div class="rate-row"><span>단맛 우선</span><b>0건</b><i style="width:0.0%"></i></div>
 <p class="assumption">대체 답변이 실행된 오답 사례 1건입니다. 전체 대화 정확도는 아닙니다.</p></div>

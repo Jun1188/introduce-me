@@ -7,12 +7,12 @@
 <title>변준영 · 게임 클라이언트 개발</title>
 <meta name="description" content="변준영의 게임 개발과 기획, AI 도구, 개발자 커뮤니티와 행사 운영 기록">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="projects/lab.css?v=sky-26">
-<link rel="stylesheet" href="style.css?v=sky-26">
-<script defer src="scenes.js?v=sky-26"></script>
-<script defer src="projects/lab.js?v=sky-26"></script>
-<script defer src="stories.js?v=sky-26"></script>
-<script defer src="app.js?v=sky-26"></script>
+<link rel="stylesheet" href="projects/lab.css?v=sky-28">
+<link rel="stylesheet" href="style.css?v=sky-28">
+<script defer src="scenes.js?v=sky-28"></script>
+<script defer src="projects/lab.js?v=sky-28"></script>
+<script defer src="stories.js?v=sky-28"></script>
+<script defer src="app.js?v=sky-28"></script>
 <style>@media (scripting: enabled){#main:not([hidden]){animation:wait-for-sky 1.5s step-end}@keyframes wait-for-sky{from{visibility:hidden}to{visibility:visible}}}</style>
 <noscript><style>
 #motion,canvas{display:none}
@@ -125,7 +125,7 @@ main .map[hidden] nav{margin:auto}
 <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="50,17 22,73 78,73 50,17"/></svg></nav>
 </section>
 <section id="work" class="map" data-parent="atlas" hidden>
-<span id="games" aria-hidden="true"></span><h2>게임 개발</h2><p>직접 개발한 게임 네 편을 소개합니다.</p>
+<span id="games" aria-hidden="true"></span><span id="tech" aria-hidden="true"></span><h2>게임 개발</h2><p>직접 개발한 게임 네 편을 소개합니다.</p>
 <nav aria-label="게임 개발">
   <a class="star" style="--x:24%;--y:20%" href="#coredawn"><i></i><span>CoreDawn</span></a>
   <a class="star" style="--x:76%;--y:32%" href="#chaos-tank-arena"><i></i><span>Chaos Tank Arena</span></a>
@@ -133,20 +133,13 @@ main .map[hidden] nav{margin:auto}
   <a class="star" style="--x:76%;--y:79%" href="#cafe"><i></i><span>모두의 카페</span></a>
 </nav></section>
 <section id="tools" class="map" data-parent="atlas" hidden>
-<h2>AI 활용</h2>
-<nav aria-label="AI 활용">
-  <a class="star" style="--x:23%;--y:58%" href="#tech"><i></i><span>게임 속 AI</span></a>
-  <a class="star" style="--x:77%;--y:32%" href="#collab"><i></i><span>AI 협업</span></a>
-<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="23,58 77,32"/></svg></nav>
-</section>
-<section id="tech" class="detail" hidden><div>
-<h2>게임 속 AI</h2><p>게임에서 대화와 적의 행동, UI 입력을 처리하는 방법을 정리했습니다.</p>
-<a href="projects/orders.html">주문 대화</a><a href="projects/enemy.html">적 AI</a><a href="projects/flow.html">입력 우선순위</a>
-</div></section>
-<section id="collab" class="detail" hidden><div>
-<h2>AI 협업</h2><p>코드 리뷰에서 발견한 문제를 고치고, 설계 근거와 작업 규칙을 정리해 다른 AI와 개발을 이어갔습니다.</p>
-<a href="projects/orders.html">교차 검토</a><a href="projects/chaos-tank-arena.html#jump-wall-case">개발 로그</a><a href="projects/yutochess.html#handoff-case">작업 인계</a><a href="#hub">AI Hub</a>
-</div></section>
+<span id="collab" aria-hidden="true"></span><h2>AI 활용</h2><p>AI 협업 사례와 개발 도구를 소개합니다.</p>
+<nav aria-label="AI 협업">
+  <a class="star" style="--x:24%;--y:23%" href="projects/cafe.html#ai-dialogue"><i></i><span>교차 검토</span></a>
+  <a class="star" style="--x:76%;--y:23%" href="projects/chaos-tank-arena.html#jump-wall-case"><i></i><span>개발 로그</span></a>
+  <a class="star" style="--x:24%;--y:72%" href="projects/yutochess.html#handoff-case"><i></i><span>작업 인계</span></a>
+  <a class="star" style="--x:76%;--y:72%" href="#hub"><i></i><span>AI Hub</span></a>
+</nav></section>
 <section id="lead" class="map" data-parent="atlas" hidden>
 <h2>기획·협업 능력</h2>
 <nav aria-label="기획·협업 능력">
@@ -200,7 +193,7 @@ main .map[hidden] nav{margin:auto}
 <p>탱크를 회전 점프시켜 공중에서 슬로 모션으로 조준하는 3D 액션 게임입니다.</p><p><b>물리와 게임 AI</b>는 120Hz로 갱신하고 15축 SAT로 충돌을 판정했으며 JSON 행동 트리로 적을 제어했습니다. <b>렌더링 파이프라인</b>에서는 역투영으로 조준점을 계산하고 게임과 렌더링 모듈을 연동했습니다.</p><a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL">GitHub 소스 ↗</a> <a href="projects/chaos-tank-arena.html">기술 상세 ↗</a>
 <a href="projects/enemy.html">적 시야 판정 분석 →</a>
 </div></section>
-<section id="hub" class="detail" data-parent="collab" hidden>
+<section id="hub" class="detail" data-parent="tools" hidden>
 <img loading="lazy" src="assets/ai-hub-icon.png" alt="AI Hub 앱 아이콘" width="1344" height="756"><div><small>WINDOWS · ELECTRON · NODE</small><h2>AI Hub</h2><strong class="role">AI 도구 사이에서 작업과 기억을 이어 주는 개인 앱</strong><p>AI 개발 도구에 흩어진 작업 기록과 맥락을 다시 전달해야 하는 문제를 해결하기 위해 만든 Windows 앱입니다. 여러 AI 도구와 공유 저장소를 연동해 PC 간 작업을 이어갈 수 있습니다.</p>
 <p>공유 메모리 검색, 작업 인계, 시스템 디버깅과 리소스 관리를 한곳에서 수행할 수 있습니다.</p><p><b>CS와 메모리</b> 분석 기능은 하드 폴트와 CPU·GPU 관련 기록을 함께 살펴볼 수 있도록 구현했습니다. HerdR로 AI 작업의 대기와 완료 상태를 관리합니다. 공개 Lite에는 운영판의 자동 배포 기능은 포함되지 않습니다.</p><a href="https://github.com/Jun1188/ai-hub-public">일부 공개 · GitHub 소스 ↗</a>
 <a href="projects/ai-hub.html">기술 문서 →</a>

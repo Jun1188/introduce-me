@@ -32,7 +32,20 @@ with sync_playwright() as p:
                 is_first = page.url.endswith('#atlas')
                 assert wheel.get_attribute('data-distribution') == ('radial' if is_first else 'arc'), (width,page.url)
                 assert float(wheel.locator('.orbit-rings').evaluate('(e)=>getComputedStyle(e).opacity')) > 0
+                if page.url.split('#')[-1] in {'ai','collab','record','programs'}:
+                    assert wheel.get_attribute('data-direction') == 'down-right'
+                    assert wheel.evaluate('''w=>{
+                        const box=w.querySelector('.focus-star').getBoundingClientRect();
+                        const cx=box.x+box.width/2,cy=box.y+box.height/2;
+                        return [...w.querySelectorAll('a[href]')].every(n=>{
+                            const b=n.getBoundingClientRect();
+                            return b.x+b.width/2>cx&&b.y+b.height/2>cy;
+                        });
+                    }'''), (width,page.url,'expected lower-right nodes')
+                elif not is_first:
+                    assert wheel.get_attribute('data-direction')=='up-right'
                 assert wheel.locator('.story-image').count() == 0
+                assert len(copy.locator('p').inner_text())<=65, (width,page.url)
                 if count >= 4 or width<=820:
                     overlap = wheel.locator('a[href]').evaluate_all('''nodes => nodes.some((a,i)=>nodes.slice(i+1).some(b=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return Math.min(x.right,y.right)-Math.max(x.left,y.left)>3&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>3}))''')
                     assert not overlap, (width,page.url)
@@ -101,8 +114,9 @@ with sync_playwright() as p:
         expect(copy.locator('h1')).to_have_text('기획·협업 능력')
         expect(copy).to_contain_text('IDIOTS')
         enter('lead',3)
-        expect(copy).to_contain_text('ID CUP')
-        expect(copy).to_contain_text('ID_con')
+        expect(copy).to_contain_text('IDIOTS')
+        expect(copy).to_contain_text('멘토링')
+        assert 'ID CUP' not in copy.locator('p').inner_text()
         enter('programs',2)
         expect(copy).to_contain_text('ID CUP')
         wheel.locator('a[href="#cup"]').focus()
@@ -177,10 +191,10 @@ with sync_playwright() as p:
         page.keyboard.press('Escape')
         page.locator('.brand').click()
         enter('atlas',3)
-        enter('ai',2)
+        enter('ai',4)
         expect(wheel.locator('a[href="#cafe"]')).to_have_count(0)
-        expect(wheel.locator('a[href="#hub"]')).to_have_count(0)
-        enter('collab',4)
+        expect(wheel.locator('a[href="#tech"]')).to_have_count(0)
+        expect(wheel.locator('a[href="#collab"]')).to_have_count(0)
         assert wheel.locator('a[href]').evaluate_all('(nodes)=>nodes.map(n=>n.getAttribute("href"))') == ['#review','#devlog','#handoff','#hub']
         enter('devlog',0)
         expect(copy).to_contain_text('13m')
@@ -194,7 +208,7 @@ with sync_playwright() as p:
         expect(page.locator('.orbit-demo output')).to_contain_text('프레임 간격')
         page.keyboard.press('Escape')
         page.keyboard.press('Escape')
-        expect(copy.locator('h1')).to_have_text('AI 협업')
+        expect(copy.locator('h1')).to_have_text('AI 활용')
         page.wait_for_timeout(1100)
         check_stage(4)
         page.goto(URL.rstrip('/')+'/#activity')
@@ -238,11 +252,14 @@ with sync_playwright() as p:
                 expect(lab.locator('button').last).to_have_attribute('aria-pressed','true')
             if slug=='yutochess':
                 expect(page.locator('.credit')).to_contain_text('100%')
-        for case,choice,expected in [('enemy','경계 + 벽','벽에 가려짐'),('orders','단어만 일치','주제는 맞지만'),('flow','소지품 열기','보드 입력 차단')]:
+        for case,game,anchor,choice,expected in [('enemy','chaos-tank-arena','enemy-ai','경계 + 벽','벽에 가려짐'),('orders','cafe','ai-dialogue','단어만 일치','주제는 맞지만'),('flow','yutochess','input-ai','소지품 열기','보드 입력 차단')]:
             page.goto(URL.rstrip('/')+'/#'+case)
-            copy.locator('a[href="projects/'+case+'.html"]').click()
+            page.wait_for_url('**/projects/'+game+'.html#'+anchor)
+            expect(page.locator('#'+anchor)).to_be_visible()
+            page.locator('a[href="'+case+'.html"]').first.click()
             page.get_by_role('button',name=choice,exact=True).click()
             expect(page.locator('.finding')).to_contain_text(expected)
+            expect(page.locator('header a[href="'+game+'.html#'+anchor+'"]')).to_be_visible()
         assert not errors, errors
         results.append({'width':width,'height':height,'errors':errors})
         context.close()
