@@ -32,18 +32,18 @@ with sync_playwright() as p:
                 is_first = page.url.endswith('#atlas')
                 assert wheel.get_attribute('data-distribution') == ('radial' if is_first else 'arc'), (width,page.url)
                 assert float(wheel.locator('.orbit-rings').evaluate('(e)=>getComputedStyle(e).opacity')) > 0
-                if page.url.split('#')[-1] in {'ai','collab','record','programs'}:
-                    assert wheel.get_attribute('data-direction') == 'down-right'
-                    assert wheel.evaluate('''w=>{
+                if not is_first:
+                    route=page.url.split('#')[-1]
+                    expected_direction={'work':'up','lead':'down-left','programs':'down-left','ai':'down-right','collab':'down-right','record':'down-right'}[route]
+                    assert wheel.get_attribute('data-direction') == expected_direction, (width,route)
+                    assert wheel.evaluate('''(w,direction)=>{
                         const box=w.querySelector('.focus-star').getBoundingClientRect();
                         const cx=box.x+box.width/2,cy=box.y+box.height/2;
                         return [...w.querySelectorAll('a[href]')].every(n=>{
-                            const b=n.getBoundingClientRect();
-                            return b.x+b.width/2>cx&&b.y+b.height/2>cy;
+                            const b=n.getBoundingClientRect(),dx=b.x+b.width/2-cx,dy=b.y+b.height/2-cy;
+                            return direction==='up'?dy<0:direction==='down-left'?dx<0&&dy>0:dx>0&&dy>0;
                         });
-                    }'''), (width,page.url,'expected lower-right nodes')
-                elif not is_first:
-                    assert wheel.get_attribute('data-direction')=='up-right'
+                    }''',expected_direction), (width,page.url,expected_direction)
                 assert wheel.locator('.story-image').count() == 0
                 assert len(copy.locator('p').inner_text())<=65, (width,page.url)
                 if count >= 4 or width<=820:
@@ -191,15 +191,16 @@ with sync_playwright() as p:
         page.keyboard.press('Escape')
         page.locator('.brand').click()
         enter('atlas',3)
-        enter('ai',4)
+        enter('ai',2)
         expect(wheel.locator('a[href="#cafe"]')).to_have_count(0)
         expect(wheel.locator('a[href="#tech"]')).to_have_count(0)
         expect(wheel.locator('a[href="#collab"]')).to_have_count(0)
-        assert wheel.locator('a[href]').evaluate_all('(nodes)=>nodes.map(n=>n.getAttribute("href"))') == ['#review','#devlog','#handoff','#hub']
-        enter('devlog',0)
-        expect(copy).to_contain_text('13m')
+        assert wheel.locator('a[href]').evaluate_all('(nodes)=>nodes.map(n=>n.getAttribute("href"))') == ['#collaboration-case','#hub']
+        enter('collaboration-case',0)
+        for label,target in [('교차 검토','projects/cafe.html#ai-dialogue'),('개발 로그','projects/chaos-tank-arena.html#jump-wall-case'),('작업 인계','projects/yutochess.html#handoff-case')]:
+            expect(copy.locator('a[href="'+target+'"]')).to_contain_text(label)
         page.keyboard.press('Escape')
-        expect(wheel.locator('a[href="#review"]')).to_be_visible()
+        expect(wheel.locator('a[href="#collaboration-case"]')).to_be_visible()
         enter('hub',0)
         expect(copy).to_contain_text('Windows')
         expect(copy).to_contain_text('작업 인계')
@@ -210,7 +211,14 @@ with sync_playwright() as p:
         page.keyboard.press('Escape')
         expect(copy.locator('h1')).to_have_text('AI 활용')
         page.wait_for_timeout(1100)
-        check_stage(4)
+        check_stage(2)
+        for alias in ['review','devlog','handoff']:
+            page.goto(URL.rstrip('/')+'/#'+alias)
+            expect(copy.locator('h1')).to_have_text('로그 기반 협업')
+            expect(copy.locator('a[href="projects/cafe.html#ai-dialogue"]')).to_be_visible()
+        page.goto(URL.rstrip('/')+'/#record')
+        page.wait_for_timeout(1100)
+        check_stage(3)
         page.goto(URL.rstrip('/')+'/#activity')
         expect(copy).to_contain_text('회 기여')
         check_stage(0)
