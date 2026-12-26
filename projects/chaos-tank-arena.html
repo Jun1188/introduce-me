@@ -1365,8 +1365,8 @@ footer {
           </div>
           <ul style="margin:0.4rem 0 0;padding-left:1.15rem;font-size:0.87rem;">
             <li><strong>고정 틱(<code>kFixedDt = 1/120 s</code>)</strong>: <code>TimeManager::beginFrame</code>이 실제 경과 시간에 <code>timeScale</code>을 곱해 누적하고, <code>consumeStep()</code>으로 물리·AI·충돌을 일정 간격으로만 갱신합니다.</li>
-            <li><strong>Spiral of Death 방지</strong>: 프레임당 최대 <strong>6틱(게임 시간 50ms)</strong> 상한을 두어(기존 30틱에서 축소) 교전 히치 시 물리 적체로 프레임이 물리 계산이 연속해서 밀리는 부담을 줄였습니다.</li>
-            <li><strong>보간 스냅샷(<code>buildFrame(alpha)</code>)</strong>: 잔여 누적 시간 비율 <code>α ∈ [0, 1)</code>로 직전 틱과 현재 틱 자세를 <code>glm::mix</code>·<code>glm::slerp</code> 보간해 화면의 움직임을 보간했습니다.</li>
+            <li><strong>Spiral of Death 방지</strong>: 프레임당 최대 <strong>6틱(게임 시간 50ms)</strong> 상한을 두어(기존 30틱에서 축소) 교전 중 프레임 지연으로 물리 계산이 연속해서 밀리는 현상을 완화했습니다.</li>
+            <li><strong>보간 스냅샷(<code>buildFrame(alpha)</code>)</strong>: 잔여 누적 시간 비율 <code>α ∈ [0, 1)</code>로 직전 틱과 현재 틱 자세를 <code>glm::mix</code>·<code>glm::slerp</code>로 보간해 화면에 표시합니다.</li>
             <li><strong>슬로우 모션과 실시간 카메라 분리</strong>: 트릭샷 슬로우(<code>0.32 → 0.18x</code>)와 Shift 대시 적 감속(최대 <code>0.30x</code>) 중에도 카메라·커서·UI는 실제 시간(<code>rawDt</code>)으로 반응하고, 사운드 음높이만 80% 비율로 연동 감속합니다.</li>
           </ul>
           <pre><code>// 1프레임 실행 흐름 (src/main.cpp)
