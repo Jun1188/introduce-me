@@ -761,3 +761,13 @@ body[data-view=detail] .reading-light:before{content:"";position:absolute;z-inde
 @keyframes light-breathe{from{opacity:.82;scale:.96}to{opacity:1;scale:1.04}}
 @keyframes node-shine{from{scale:.8;opacity:.55}40%{scale:1.32;opacity:1}to{scale:1;opacity:.84}}
 @media(prefers-reduced-motion:reduce){.sky-wheel .focus-star:before,.sky-wheel .focus-star:after,.orbit-choice i{animation:none!important}}
+
+/* Membership growth is the focal illustration, with proportional bars and no repeated event cards. */
+.story-image.community-growth{top:27%;width:92%;left:4%}
+.story-image.community-growth .growth-label{font:700 23px system-ui,sans-serif;fill:#eaf4ff}
+.story-image.community-growth .growth-bar{transform-box:fill-box;transform-origin:center bottom;animation:member-grow .82s var(--ease) .25s both}
+.story-image.community-growth .growth-bar.hot{fill:#6b552f;stroke:#ffe0a0;animation-delay:.46s}
+.story-image.community-growth .growth-arrow{stroke:#9dc7e9;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+@keyframes member-grow{from{transform:scaleY(0);opacity:.35}to{transform:scaleY(1);opacity:1}}
+@media(max-width:820px){.story-image.community-growth{top:28%;width:100%;left:0}}
+@media(prefers-reduced-motion:reduce){.story-image.community-growth .growth-bar{animation:none!important}}

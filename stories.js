@@ -48,11 +48,18 @@ function storyFigure(id, rows, animate) {
       text(328,137,'이산수학')+text(328,171,'대학수학')+
       text(220,244,'멘티에 맞춰 설명하고 함께 문제를 해결했습니다.','minor');
   } else if(id==='community'){
-    body=text(220,18,'창립부터 운영까지 직접 담당','minor')+
-      rect(20,47,400,48)+text(220,76,'2024년  IDIOTS 창립','reply')+
-      rect(20,106,400,48)+text(220,135,'네오플·NC 기업 탐방 및 현업자 교류','reply')+
-      rect(20,165,400,48)+text(220,194,'ID_con 및 ID CUP 기획·운영','reply')+
-      text(220,248,'회장으로 동아리 활동을 이끌었습니다.','minor');
+    holder.classList.add('community-growth');
+    // The bars use the same scale: 30 and 80 Discord members, with alumni included in the latter.
+    const memberCounts=[30,80];
+    body=text(220,18,'IDIOTS Discord 구성원 변화','minor')+
+      line(36,216,404,216)+memberCounts.map((value,i)=>{
+        const x=i===0?65:270, h=value/80*142;
+        return '<rect x="'+x+'" y="'+(216-h)+'" width="105" height="'+h+'" rx="5" class="growth-bar '+(i?'hot':'dim')+'"/>'+
+          text(x+52.5,205-h,'약 '+value+'명','growth-label')+
+          text(x+52.5,242,i?'현재':'초기','reply');
+      }).join('')+
+      '<path d="M190 136h60m-12-9 12 9-12 9" class="growth-arrow" fill="none"/>';
+    note='현재 수치에는 졸업생이 포함됩니다.';
   } else if(id==='devlog'){
     // Heights on one scale make the design constraint legible without an ornamental trajectory.
     const labels=['일반 점프','경사로 점프','외벽'], values=[8.1,10.6,13];
