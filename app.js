@@ -145,21 +145,21 @@ const tree={
   about:['변준영','게임 클라이언트 개발 · 한국공학대학교 게임공학과','atlas'],
   profile:['변준영','한국공학대학교 게임공학과에 재학 중입니다. C++와 Unity로 게임을 만들고 IDIOTS를 창립했습니다.'],
   atlas:['경험','게임 개발과 AI 활용, 기획과 섭외','work','ai','lead'],
-  work:['게임 개발','게임 네 편의 전투와 대화 시스템을 만들었습니다.','action','cafe','yutochess'],
-  action:['3D 전투','조준과 보급 규칙이 전투를 바꿉니다.','chaos-tank-arena','coredawn'],
+  work:['게임 개발','4개 프로젝트에서 전투, 대화 및 게임 규칙을 구현했습니다.','action','cafe','yutochess'],
+  action:['3D 전투','탱크 공중 조준과 디펜스 게임 보급 시스템','chaos-tank-arena','coredawn'],
   ai:['AI 활용','게임 AI부터 협업 도구까지 만들었습니다.','tech','collab','hub'],
-  tech:['게임 속 AI','같은 입력도 상황에 따라 다르게 처리합니다.','orders','enemy','flow'],
+  tech:['게임 속 AI','주문 대화·적 시야·UI 입력 판정','orders','enemy','flow'],
   orders:['주문 대화','재료명과 속성이 겹치는 네 조건에서 분기 순서를 비교했습니다.'],
   enemy:['적 전차','옆에서 쏜 상대를 찾도록 피격 후 시야를 110° 넓혔습니다.'],
   flow:['입력 우선순위','UI 네 곳에서 같은 입력 판정을 공유합니다.'],
-  collab:['AI 협업','반례를 찾고 수정 이유까지 기록했습니다.','review','devlog','handoff'],
+  collab:['AI 협업','AI 교차 검토, 개발 로그, 작업 인계','review','devlog','handoff'],
   review:['교차 검토','“이 커피 달아요?”라는 반례로 답변 순서를 고쳤습니다.'],
   devlog:['개발 로그','전차가 맵 밖으로 넘어가지 않도록 높이 기준을 남겼습니다.'],
   handoff:['작업 인계','AI끼리 전투 규칙과 미확인 항목을 문서로 공유했습니다.'],
   lead:['기획·섭외','IDIOTS를 창립하고 연사를 섭외했습니다.','programs','community','creating'],
-  programs:['행사 기획','두 행사 모두 연사를 직접 섭외했습니다.','cup','conference'],
+  programs:['행사 기획','ID CUP과 ID_con 기획·섭외','cup','conference'],
   conference:['ID_con','대형 게임사와 인디 팀 개발자를 직접 섭외했습니다.'],
-  cup:['ID CUP','네 분야의 전문가를 직접 초빙했습니다.'],
+  cup:['ID CUP','4개 분야의 전문가 섭외를 진행했습니다.'],
   'chaos-tank-arena':['Chaos Tank Arena','바닥 타일을 한 장으로 합쳐 드로우 콜을 99.75% 줄였습니다.'],
   coredawn:['CoreDawn','무리는 경로를 공유하고 플레이어를 발견한 적만 따로 추격합니다.'],
   yutochess:['윷토체스','윷을 던진 뒤에도 카드로 전투 전략을 바꿀 수 있습니다.'],
@@ -169,10 +169,10 @@ const tree={
   events:['행사 운영','게임잼 진행부터 전시 부스와 스태프 운영까지 맡았습니다.'],
   creating:['멘토링','C++와 수학을 가르치고 AI 코드 리뷰 자료를 만들었습니다.'],
   foundation:['동아리 창립','함께 게임을 만들 동료를 모아 IDIOTS를 시작했습니다.'],
-  network:['대학 연합','대학 간 교류를 연합 행사 기획으로 이어 갔습니다.'],
+  network:['대학 연합','연세대·KAIST 교류, UNIDEV 합류 및 행사팀 운영'],
   record:['활동 이력','동아리 창립과 대학 연합 활동, 행사 운영','foundation','network','events'],
   activity:['GitHub 개발 기록','GitHub 공개 프로필 기준 연간 기여 기록입니다.'],
-  contact:['링크','프로젝트 코드와 동아리 활동 기록을 모았습니다.']
+  contact:['링크','프로젝트 저장소와 동아리 활동 기록']
 };
 // Keep the role separate from the one example in the reading area.
 const context={
@@ -186,7 +186,7 @@ const context={
   handoff:'윷토체스',
   'chaos-tank-arena':'C++ · OpenGL · 120Hz 물리',
   coredawn:'Unity · C# · 팀장',
-  yutochess:'1인 제작 100% · AI 협업',
+  yutochess:'1인 개발 · AI 활용',
   cafe:'게임인재원 AI 해커톤',
   hub:'개인 도구 · Electron · MCP',
   community:'게임 개발 동아리 창립자·회장',
@@ -196,7 +196,7 @@ const context={
   network:'2025 · UNIDEV'
 };
 const details={
-  cup:'기획부터 주최까지 맡아 게임 업계와 대학의 전문가를 직접 초빙했습니다.',
+  cup:'내부 게임 공모전을 기획하고 게임 업계 및 대학 전문가 섭외를 진행했습니다.',
   conference:'2026년 여름 온라인 컨퍼런스를 기획하고 대형 게임사와 인디 팀의 개발 경험을 들려줄 연사를 직접 섭외했습니다.',
   foundation:'게임을 함께 만들 동료를 찾는 학생 약 20명과 IDIOTS를 세우고 스터디에서 제작 팀으로 이어지는 활동을 기획했습니다.',
   network:'IDIOTS의 UNIDEV 합류를 주선했습니다. 학교 대표와 행사팀 임원으로 게임잼 UniJam과 전시회 Unicon 기획에 참여했습니다.',
@@ -214,7 +214,7 @@ const details={
   yutochess:'도착 가능한 길을 검증한 보드를 만들고, 이동 경로에 맞춰 이벤트를 배치했습니다. 전투에서는 윷 결과에 따른 카드 효과를 미리 보여줍니다.',
   creating:'매 학기 C++과 매년 수학 멘토링에 참여했습니다. AI가 작성한 코드의 오류를 찾는 실습 자료도 만들었습니다.',
   events:'UniJam에서는 게임잼을 진행하고 PlayX4에서는 연합 부스를 운영했습니다. GXG에서는 스태프 인솔과 현장 안내를 맡았습니다.',
-  hub:'AI 모델이 바뀌면 기존 도구 선택 규칙도 낡습니다. RSI는 반복 실패를 모아 수정 후보의 품질과 비용을 기존 방식과 비교합니다.',
+  hub:'RSI는 반복 실패 기록을 바탕으로 도구 선택 규칙의 개선안을 생성하고, 품질과 비용을 기존 방식과 비교합니다.',
 };
 const source={
   'chaos-tank-arena':'Chaos_Tank_Arena_OpenGL/commit/d75890aef',

@@ -66,7 +66,7 @@
 }
 </script>
 <section class="engineering evidence">
-<small>적 생성과 전투 · 낮과 밤의 규칙</small><h2>마지막 적을 처치해야 끝나는 밤</h2>
+<small>적 생성과 전투 · 낮과 밤의 규칙</small><h2>야간 웨이브 종료 조건</h2>
 <p>낮에는 둥지를 지키는 비선공 보스와 주변 몬스터가 각자의 구역에서 움직입니다. 밤에는 웨이브가 기지로 진격합니다. 시간이 지나도 적이 남는 상황을 처리하려고 낮은 시간으로, 물량 웨이브는 생성과 생존 상태로 종료를 판정했습니다.</p>
 <table><thead><tr><th>문제</th><th>변경</th><th>동작 차이</th></tr></thead><tbody>
 <tr><th scope="row">웨이브 도중 아침이 됨</th><td>목표 생성 수와 생존 목록을 함께 추적</td><td>생성 완료와 생존 0마리 모두 필요</td></tr>
@@ -77,43 +77,43 @@
 
 <div class="lab" data-lab="coredawn" hidden>
   <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">BattleTower.cs · 발사 직전의 세 가지 상태</p></div>
-  <div><small>조건을 바꿔 보는 구현 예시</small><h2>보급이 끊겨도 쏠 수 있을까?</h2>
-  <div class="controls" role="group" aria-label="보급이 끊겨도 쏠 수 있을까?"></div>
+  <div><small>구현 동작 예시</small><h2>포탑 탄약 보급 상태별 발사 판정</h2>
+  <div class="controls" role="group" aria-label="포탑 탄약 보급 상태별 발사 판정"></div>
   <div class="finding" aria-live="polite"><strong></strong><p></p></div></div>
 </div>
 <section><small>그래픽스 파이프라인</small>
-<h2>채굴 지점이 월드 맵에 표시되기까지</h2><p>게임 상태를 3D 월드와 2D 지도에 각각 어떻게 보여 주는지 정리했습니다. 제 작업은 노드 배치와 지도 표시입니다.</p>
+<h2>채굴 지점 배치 및 월드 맵 렌더링</h2><p>게임 상태를 3D 월드와 2D 지도에 각각 어떻게 보여 주는지 정리했습니다. 제 작업은 노드 배치와 지도 표시입니다.</p>
 <ol><li><b>자원 배치</b><p>WorldPopulator에서 광물의 위치와 점유 크기를 정합니다.</p></li>
 <li><b>모형 크기</b><p>PlaceNodes에서 크기에 맞춰 모형의 로컬 스케일을 조정합니다.</p></li>
 <li><b>월드 렌더링</b><p>Unity 카메라가 보는 지형과 광물 모형을 URP로 그립니다.</p></li>
 <li><b>지도 표시</b><p>M 키를 누르면 WorldMapPanelView가 월드 맵을 화면 위에 표시합니다.</p></li>
 </ol>
 </section>
-<section><h2>설계에서 내린 결정</h2>
+<section><h2>설계 및 구현</h2>
   <details open>
-    <summary>탄약이 없는데도 포탑이 공격한 이유</summary>
-    <div class="decision"><div><span class="label">문제와 대안</span><p>기존에는 탄약을 구하지 못해도 탄 정의가 없는 경우와 똑같이 처리했습니다. 보급 모듈이 있는 포탑과 테스트 장면에 바로 둔 포탑 모두 같은 null 값을 돌려줬기 때문입니다.</p></div>
-    <div><span class="label">선택과 그 이유</span><p>NextRound의 성공 여부와 탄 데이터 값을 분리했습니다. 탄 소모에 실패하면 Starved 상태로 멈춥니다. 보급 모듈이 있으면 HasAmmo와 TryConsumeRound가 모두 성공해야 합니다. 직접 배치한 포탑은 기본 탄을 쓰므로 기존 장면을 고칠 필요가 없습니다. 오라 타워에도 같은 검사를 적용했습니다.</p></div></div>
+    <summary>탄약 소비 실패와 기본 탄종 처리 분리</summary>
+    <div class="decision"><div><span class="label">문제</span><p>기존에는 탄약을 구하지 못해도 탄 정의가 없는 경우와 똑같이 처리했습니다. 보급 모듈이 있는 포탑과 테스트 장면에 바로 둔 포탑 모두 같은 null 값을 돌려줬기 때문입니다.</p></div>
+    <div><span class="label">해결 방법</span><p>NextRound의 성공 여부와 탄 데이터 값을 분리했습니다. 탄 소모에 실패하면 Starved 상태로 멈춥니다. 보급 모듈이 있으면 HasAmmo와 TryConsumeRound가 모두 성공해야 합니다. 직접 배치한 포탑은 기본 탄을 쓰므로 기존 장면을 고칠 필요가 없습니다. 오라 타워에도 같은 검사를 적용했습니다.</p></div></div>
   </details>
   <details>
-    <summary>광물의 크기를 생성할 때 맞춘 이유</summary>
-    <div class="decision"><div><span class="label">문제와 대안</span><p>광물이 차지하는 칸과 눈에 보이는 크기가 다르면 플레이어가 공간을 잘못 판단합니다. 자원 크기마다 별도 모델을 관리하면 수정할 대상이 계속 늘어납니다.</p></div>
-    <div><span class="label">선택과 그 이유</span><p>배치에 이미 쓰는 크기 값을 모형에도 적용했습니다. 같은 모델을 재사용할 수 있지만, 원본 모델의 기준 크기가 달라지면 점유 영역과 맞는지 다시 살펴야 합니다.</p></div></div>
+    <summary>광물의 점유 크기·모델 스케일 동기화</summary>
+    <div class="decision"><div><span class="label">문제</span><p>광물이 차지하는 칸과 눈에 보이는 크기가 다르면 플레이어가 공간을 잘못 판단합니다. 자원 크기마다 별도 모델을 관리하면 수정할 대상이 계속 늘어납니다.</p></div>
+    <div><span class="label">해결 방법</span><p>배치에 이미 쓰는 크기 값을 모형에도 적용했습니다. 같은 모델을 재사용할 수 있지만, 원본 모델의 기준 크기가 달라지면 점유 영역과 맞는지 다시 살펴야 합니다.</p></div></div>
   </details>
 </section>
 <section class="engineering">
-<h2>지도는 한 번 굽고 위치만 갱신합니다</h2>
+<h2>지도 베이킹 및 마커 갱신 최적화</h2>
 <p><strong>정기 호출 83.3% 감소 예상</strong>　60fps에서 매 프레임 마커를 옮기면 초당 60회, 100ms마다 옮기면 초당 10회입니다. 크기 변경에 따른 추가 갱신은 제외했습니다.</p>
 <p>지도 창을 열 때 지형을 RGBA32 텍스처로 변환하고 SetPixels32로 올립니다. 이후 UI Toolkit은 플레이어의 월드 좌표를 패널 좌표로 바꿔 마커만 옮깁니다. Point 필터로 셀 경계를 유지합니다.</p>
-<table aria-label="지도는 한 번 굽고 위치만 갱신합니다"><thead><tr><th scope="col">지도 갱신 방식</th><th scope="col">매 프레임 방식 가정</th><th scope="col">구현</th></tr></thead><tbody><tr><th scope="row">위치 계산 주기</th><td>60Hz 가정</td><td>100ms 간격</td></tr><tr><th scope="row">정기 호출 수</th><td>초당 60회</td><td>초당 10회</td></tr><tr><th scope="row">지형 픽셀 생성</th><td>매번 재생성 가정</td><td>바인딩 시 1회</td></tr></tbody></table>
-<details><summary>메모리와 반응성</summary><p>256×256 지도를 예로 들면 픽셀 원본은 256×256×4바이트로 256KiB입니다. 위치만 바뀔 때 이 데이터를 다시 만들 필요가 없습니다. 패널 크기가 바뀌면 예약 주기와 별도로 좌표를 갱신합니다. 지형 자체가 바뀌면 텍스처를 다시 구워야 합니다. 호출 수는 설계 비교용 계산입니다.</p><a href="https://github.com/Jun1188/CoreDawn/commit/a63f4f44c">구현 근거 ↗</a></details>
+<table aria-label="지도 베이킹 및 마커 갱신 최적화"><thead><tr><th scope="col">지도 갱신 방식</th><th scope="col">매 프레임 방식 가정</th><th scope="col">구현</th></tr></thead><tbody><tr><th scope="row">위치 계산 주기</th><td>60Hz 가정</td><td>100ms 간격</td></tr><tr><th scope="row">정기 호출 수</th><td>초당 60회</td><td>초당 10회</td></tr><tr><th scope="row">지형 픽셀 생성</th><td>매번 재생성 가정</td><td>바인딩 시 1회</td></tr></tbody></table>
+<details><summary>메모리와 반응성</summary><p>256×256 지도를 예로 들면 픽셀 원본은 256×256×4바이트로 256KiB입니다. 위치만 바뀔 때 이 데이터를 다시 만들 필요가 없습니다. 패널 크기가 바뀌면 예약 주기와 별도로 좌표를 갱신합니다. 지형 자체가 바뀌면 텍스처를 다시 구워야 합니다. 호출 수는 설계 비교용 계산입니다.</p><a href="https://github.com/Jun1188/CoreDawn/commit/a63f4f44c">관련 코드 ↗</a></details>
 </section>
 <section id="batch" class="engineering evidence">
 <small>실행 로그 · Unity 배치 모드</small><h2>마우스가 없을 때 매 프레임 쌓이던 예외</h2>
 <div class="outcome"><span>67,656건</span><span aria-hidden="true">→</span><strong>0건</strong></div>
 <p>FactoryTest.Update가 입력 장치가 없는 환경에서도 매 프레임 마우스 버튼을 읽었습니다. Mouse.current가 비어 있으면 입력 처리에서 바로 반환하도록 바꿨습니다. 이 수치는 해당 자동 실행에서 기록한 예외 횟수입니다.</p>
 <details><summary>건물 철거 후에도 칸이 막히던 문제</summary><p>씬 오브젝트와 공장 시뮬레이션의 건물 데이터가 따로 남을 수 있었습니다. 시뮬레이션이 건물을 지우면 Removed 이벤트로 화면과 연결 정보를 정리하고, 화면에서 먼저 파괴하면 OnDestroy에서 그리드 점유를 해제합니다. 씬 종료 시에는 새 아이템이 생성되지 않도록 이 경로를 건너뜁니다.</p></details>
-<p>씬 통합 22/22 · 헤드리스 시뮬레이션 10/10 통과. 양방향 제거를 별도 사례로 확인했습니다.</p><a href="https://github.com/Jun1188/CoreDawn/commit/11a63ca20">커밋과 변경 내역 ↗</a>
+<p>씬 통합 22/22 · 헤드리스 시뮬레이션 10/10 통과. 양방향 제거를 별도 사례로 확인했습니다.</p><a href="https://github.com/Jun1188/CoreDawn/commit/11a63ca20">변경 커밋 ↗</a>
 </section>
 <section class="end"><h2>회고</h2><div><p>탄 데이터 하나로 발사 가능 여부까지 표현하면서 두 상황이 뒤섞였습니다. 다음에는 보급이 없는 테스트 장면, 탄이 바닥난 실전 포탑, 정상 발사의 세 경우를 먼저 나누고 상태 전환을 확인하겠습니다.</p></div></section>
 <section><h2>구현 기록</h2>
