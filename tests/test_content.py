@@ -40,8 +40,8 @@ class Content(unittest.TestCase):
   self.assertNotIn('id="knowledge"',self.text)
   for key,expected in {
    'atlas':['work','lead','tools'],
-   'work':['coredawn','chaos-tank-arena','yutochess','cafe'],
-   'tools':['hub','queue'], 'lead':['programs','community','creating'],
+   'work':['coredawn','chaos-tank-arena','yutochess','cafe','hub'],
+   'tools':['tech','collab'], 'lead':['programs','community','creating'],
    'record':['foundation','network','events']
   }.items():
    section=self.text.split('<section id="'+key+'"')[1].split('</section>')[0]

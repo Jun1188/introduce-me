@@ -9,9 +9,9 @@ results = []
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE'))
-    for width in [1440, 768, 390, 320]:
+    for width,height in [(1440,900),(768,1024),(430,932),(390,844),(320,568)]:
         context = browser.new_context(
-            viewport={'width': width, 'height': 900},
+            viewport={'width': width, 'height': height},
             device_scale_factor=1,
             has_touch=width < 500,
         )
@@ -30,9 +30,15 @@ with sync_playwright() as p:
                 expect(copy.locator('.insight')).to_be_visible()
             if count > 1:
                 assert wheel.locator('.story-image').count() == 0
-                if count == 4:
+                if count >= 4 or width<=820:
                     overlap = wheel.locator('a[href]').evaluate_all('''nodes => nodes.some((a,i)=>nodes.slice(i+1).some(b=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return Math.min(x.right,y.right)-Math.max(x.left,y.left)>3&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>3}))''')
                     assert not overlap, (width,page.url)
+                    if width<=820 or count>=5:
+                        labels = wheel.locator('a[href] span').evaluate_all('''nodes => nodes.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,text:n.textContent}})''')
+                        for i,a in enumerate(labels):
+                            assert 0<=a['left'] and a['right']<=width+1, (width,page.url,a)
+                            assert not any(min(a['right'],b['right'])-max(a['left'],b['left'])>2 and min(a['bottom'],b['bottom'])-max(a['top'],b['top'])>2 for b in labels[i+1:]), (width,page.url,labels)
+                        assert wheel.locator('a[href]').evaluate_all('(nodes)=>nodes.every(n=>n.getBoundingClientRect().width>=44)'), (width,page.url)
                 # Compare rendered centers and the complete bright arc, not only its endpoints.
                 error = wheel.evaluate('''wheel => {
                     const center = node => {
@@ -64,15 +70,32 @@ with sync_playwright() as p:
             check_stage(count)
         check_stage(1)
         expect(wheel.get_by_role('link',name='프로젝트와 활동 보기')).to_be_visible()
+        assert wheel.locator('.focus-star').evaluate('(e)=>getComputedStyle(e).backgroundImage') == 'none'
+        assert wheel.locator('.orbit-rings').evaluate('(e)=>getComputedStyle(e).opacity') == '0'
+        # Touch or click elsewhere in the visual field produces a visible canvas ripple.
+        def lit_pixels():
+            return page.locator('canvas').evaluate('''c=>{
+                const d=c.getContext('2d').getImageData(0,0,150,240).data;
+                let light=0;for(let i=3;i<d.length;i+=4)if(d[i]>35)light++;
+                return light;
+            }''')
+        before=lit_pixels()
+        if width<500: page.touchscreen.tap(30,120)
+        else: page.mouse.click(30,120)
+        page.wait_for_timeout(145)
+        assert lit_pixels()>before+30, (width,'ripple not visible')
         expect(copy.locator('h1')).to_have_text('변준영')
         expect(copy.locator('a[href="#profile"]')).to_be_visible()
         expect(copy.locator('a[href="https://github.com/Jun1188"]')).to_be_visible()
         page.screenshot(path=str(OUT / f'profile-{width}.png'),full_page=True)
         enter('atlas',3)
         expect(copy.locator('h1')).to_have_text('경험')
+        assert wheel.get_attribute('data-root')=='true'
+        distances=wheel.locator('a[href]').evaluate_all('''nodes=>{const p=nodes.map(n=>{const r=n.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]});return [0,1,2].map(i=>Math.hypot(p[i][0]-p[(i+1)%3][0],p[i][1]-p[(i+1)%3][1]))}''')
+        assert max(distances)-min(distances)<1, (width,distances)
         page.screenshot(path=str(OUT / f'atlas-{width}.png'),full_page=True)
         wheel.locator('a[href="#lead"]').focus()
-        expect(copy.locator('h1')).to_have_text('기획·섭외')
+        expect(copy.locator('h1')).to_have_text('기획·협업 능력')
         expect(copy).to_contain_text('IDIOTS')
         enter('lead',3)
         expect(copy).to_contain_text('ID CUP')
@@ -82,6 +105,11 @@ with sync_playwright() as p:
         wheel.locator('a[href="#cup"]').focus()
         expect(copy).to_contain_text('2K')
         expect(copy).to_contain_text('중력미로')
+        enter('cup',0)
+        expect(copy.locator('.insight .featured')).to_contain_text('총괄 PD')
+        expect(wheel.locator('.story-image[data-key=cup] .hot')).to_have_count(1)
+        expect(wheel.locator('.story-image[data-key=cup] rect.hot + text')).to_have_text('블루 아카이브')
+        page.keyboard.press('Escape')
         enter('conference',0)
         expect(copy).to_contain_text('온라인 컨퍼런스')
         expect(copy).to_contain_text('중력미로')
@@ -100,10 +128,15 @@ with sync_playwright() as p:
         expect(copy).to_contain_text('30명')
         page.keyboard.press('Escape')
         expect(wheel.locator('a[href="#work"]')).to_be_visible()
-        enter('work',4)
+        enter('work',5)
         expect(copy.locator('h1')).to_have_text('게임 개발')
-        assert set(wheel.locator('a[href]').evaluate_all('(nodes)=>nodes.map(n=>n.getAttribute("href"))')) == {'#coredawn','#chaos-tank-arena','#yutochess','#cafe'}
+        assert set(wheel.locator('a[href]').evaluate_all('(nodes)=>nodes.map(n=>n.getAttribute("href"))')) == {'#coredawn','#chaos-tank-arena','#yutochess','#cafe','#hub'}
         assert wheel.locator('a[href="#action"]').count() == 0
+        enter('hub',0)
+        expect(copy.locator('h1')).to_have_text('AI Hub')
+        page.keyboard.press('Escape')
+        page.wait_for_timeout(1100)
+        check_stage(5)
         enter('chaos-tank-arena',0)
         expect(copy).to_contain_text('120Hz')
         copy.get_by_text('시연 보기').click()
@@ -122,7 +155,7 @@ with sync_playwright() as p:
         page.locator('.brand').click()
         expect(copy.locator('h1')).to_have_text('변준영')
         enter('atlas',3)
-        enter('work',4)
+        enter('work',5)
         enter('cafe',0)
         expect(copy.locator('a[href="projects/cafe.html"]')).to_be_visible()
         expect(copy).to_contain_text('음료를 만드는 게임')
@@ -134,20 +167,26 @@ with sync_playwright() as p:
         page.keyboard.press('Escape')
         page.locator('.brand').click()
         enter('atlas',3)
-        enter('ai',3)
+        enter('ai',2)
         expect(wheel.locator('a[href="#cafe"]')).to_have_count(0)
-        enter('collab',3)
+        expect(wheel.locator('a[href="#hub"]')).to_have_count(0)
+        enter('collab',4)
+        assert wheel.locator('a[href]').evaluate_all('(nodes)=>nodes.map(n=>n.getAttribute("href"))') == ['#review','#devlog','#handoff','#hub']
         enter('devlog',0)
         expect(copy).to_contain_text('13m')
         page.keyboard.press('Escape')
         expect(wheel.locator('a[href="#review"]')).to_be_visible()
-        page.keyboard.press('Escape')
         enter('hub',0)
         expect(copy).to_contain_text('Windows')
         expect(copy).to_contain_text('작업 인계')
         copy.get_by_text('디버깅 예시').click()
         page.locator('.orbit-demo .choices button').last.click()
         expect(page.locator('.orbit-demo output')).to_contain_text('프레임 간격')
+        page.keyboard.press('Escape')
+        page.keyboard.press('Escape')
+        expect(copy.locator('h1')).to_have_text('AI 협업')
+        page.wait_for_timeout(1100)
+        check_stage(4)
         page.goto(URL.rstrip('/')+'/#activity')
         expect(copy).to_contain_text('회 기여')
         check_stage(0)
@@ -195,7 +234,7 @@ with sync_playwright() as p:
             page.get_by_role('button',name=choice,exact=True).click()
             expect(page.locator('.finding')).to_contain_text(expected)
         assert not errors, errors
-        results.append({'width':width,'errors':errors})
+        results.append({'width':width,'height':height,'errors':errors})
         context.close()
 
     context = browser.new_context(java_script_enabled=False,viewport={'width':360,'height':800})

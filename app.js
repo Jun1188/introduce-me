@@ -46,14 +46,19 @@ function draw(now) {
   ctx.strokeStyle = '#a7dcff';
   for (let i=waves.length-1; i>=0; --i) {
     const {x,y,start,big} = waves[i];
-    const t = (now-start)/(big ? 1700 : 850);
+    const t = (now-start)/(big ? 1100 : 780);
     if (t>=1) { waves.splice(i,1); continue; }
-    const radius = (big ? Math.hypot(w,h)*.85 : 94)*(1-(1-t)**3);
-    ctx.globalAlpha = (big ? .64 : .19)*(1-t)**2;
-    ctx.lineWidth = big ? 2 : 1;
+    const radius = (big ? Math.min(380,Math.hypot(w,h)*.58) : 125)*(1-(1-t)**3);
+    ctx.globalAlpha = (big ? .78 : .42)*(1-t)**1.55;
+    ctx.lineWidth = big ? 2.1 : 1.4;
     ctx.beginPath();
     ctx.arc(x,y,Math.max(0,radius),0,Math.PI*2);
     ctx.stroke();
+    if(big && t>.1){
+      ctx.globalAlpha=.35*(1-t)**1.7;
+      ctx.lineWidth=1.1;
+      ctx.beginPath();ctx.arc(x,y,radius*.73,0,Math.PI*2);ctx.stroke();
+    }
     if (big && radius>1) {
       const glow = ctx.createRadialGradient(x,y,0,x,y,radius);
       glow.addColorStop(0,'#7faaff30');
@@ -95,6 +100,15 @@ reduced.onchange=()=>setMotion(!reduced.matches);
 addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>draw(performance.now()));
 addEventListener('pointerdown',e=>{
+  if(moving&&!current.hidden&&e.isPrimary&&e.button===0){
+    const star=e.target.closest('.orbit-choice,.focus-star');
+    waves.push({x:e.clientX,y:e.clientY,start:performance.now(),big:Boolean(star)});
+    if(waves.length>20)waves.shift();
+    if(star&&!star.matches('.sky-wheel[data-layout=start] .orbit-choice')){
+      const light=star.querySelector('i');
+      light?.animate([{scale:'.9',opacity:.8},{scale:'1.3',opacity:1,offset:.32},{scale:'1',opacity:.8}],{duration:550,easing:ease});
+    }
+  }
   if (e.target.closest('nav,.profile') && !e.target.closest('a')) {
     drag=e.pointerId;
     trail.length=0;
@@ -118,25 +132,6 @@ addEventListener('pointermove',e=>{
   }
 });
 
-function flash(point) {
-  const fx=document.createElement('div');
-  fx.className='burst';
-  fx.setAttribute('aria-hidden','true');
-  fx.style.left=point.x+'px';
-  fx.style.top=point.y+'px';
-  document.body.append(fx);
-  for (const angle of [0,45]) {
-    const square=fx.appendChild(document.createElement('b'));
-    square.animate([
-      {transform:'rotate('+angle+'deg) scale(.25)',opacity:0},
-      {opacity:1,offset:.16},
-      {transform:'rotate('+(angle+34)+'deg) scale(4)',opacity:0}
-    ],{duration:1050,easing:'cubic-bezier(.23,.65,.28,1)',fill:'forwards'});
-  }
-  fx.animate([{opacity:1,scale:'.55'},{opacity:1,scale:'1.65',offset:.3},{opacity:0,scale:'2'}],
-    {duration:1100,easing:ease}).onfinish=()=>fx.remove();
-  waves.push({...point,big:true,start:performance.now()});
-}
 // A single orbit stays on screen. Only its focus, nearby stars and caption change.
 const orbit=$('.sky-wheel');
 const caption=$('.reading-light');
@@ -145,17 +140,17 @@ const tree={
   about:['변준영','게임 클라이언트 개발 · 한국공학대학교 게임공학과','atlas'],
   profile:['변준영','한국공학대학교 게임공학과에 재학 중이며 C++와 Unity로 게임을 개발합니다.'],
   atlas:['경험','개발한 게임과 AI 도구, 그리고 동아리 운영과 멘토링 경험을 소개합니다.','work','ai','lead'],
-  work:['게임 개발','C++와 Unity, Python으로 개발한 네 가지 게임을 소개합니다.','coredawn','chaos-tank-arena','yutochess','cafe'],
-  ai:['AI 활용','게임 속 AI를 개발하고, AI를 활용한 개발 환경도 구축했습니다.','tech','collab','hub'],
+  work:['게임 개발','C++와 Unity, Python으로 개발한 게임 네 편과 개발 지원 도구 AI Hub를 소개합니다.','coredawn','chaos-tank-arena','yutochess','cafe','hub'],
+  ai:['AI 활용','게임 속 AI를 개발하고, AI를 활용한 개발 환경도 구축했습니다.','tech','collab'],
   tech:['게임 속 AI','게임에서 대화, 적의 행동, UI 입력을 어떻게 처리했는지 정리했습니다.','orders','enemy','flow'],
   orders:['주문 대화','손님의 답변이 주문과 어긋나는 문제를 해결했습니다.'],
   enemy:['적 AI','적이 플레이어를 발견하고 추격하는 방식을 설계했습니다.'],
   flow:['입력 우선순위','팝업을 조작할 때 게임 화면까지 반응하는 문제를 해결했습니다.'],
-  collab:['AI 협업','AI와 개발할 때 코드 리뷰, 설계 근거 기록, 작업 인계를 활용한 사례입니다.','review','devlog','handoff'],
+  collab:['AI 협업','AI와 개발할 때 코드 리뷰와 작업 인계를 활용한 사례, 그리고 여러 AI 도구의 협업을 지원하는 AI Hub를 소개합니다.','review','devlog','handoff','hub'],
   review:['교차 검토','다른 AI가 코드 리뷰에서 발견한 오류를 수정한 사례입니다.'],
   devlog:['개발 로그','맵을 벗어나는 문제를 방지하기 위해 점프 높이와 벽 높이를 비교했습니다.'],
   handoff:['작업 인계','AI 세션을 바꿔도 프로젝트의 최신 규칙을 유지하도록 작업 맥락을 정리했습니다.'],
-  lead:['기획·섭외','IDIOTS를 창립하고 기업 탐방, 컨퍼런스 ID_con, 게임 공모전 ID CUP을 기획했습니다.','programs','community','creating'],
+  lead:['기획·협업 능력','IDIOTS를 창립하고 운영하며 기업 탐방, 컨퍼런스 ID_con, 공모전 ID CUP을 기획했습니다. 개발자들과 협업하고 멘토링을 진행했습니다.','programs','community','creating'],
   programs:['행사 기획','현업 개발자와 학생을 연결하기 위해 공모전 ID CUP을 기획하고 온라인 컨퍼런스 ID_con을 개최했습니다.','cup','conference'],
   conference:['ID_con','2026년 여름 현업 개발자를 직접 섭외해 온라인 컨퍼런스를 개최했습니다.'],
   cup:['ID CUP','동아리 구성원이 개발한 게임을 출품하고 현업자의 피드백을 받을 수 있도록 내부 공모전을 기획했습니다.'],
@@ -277,23 +272,29 @@ const plane=$('.orbit-plane');
 const rings=$('.orbit-rings');
 const path=$('.orbit-path');
 // One square viewBox. All positions and both ends of the arc share its radius.
-const radius=Number($('.orbit-track').getAttribute('r'));
+const track=$('.orbit-track');
+const compact=matchMedia('(max-width:820px)');
 function layout(id,count) {
   const upper=['atlas','record','tech','collab','programs'].includes(id);
-  const [cx,cy]=count===0?[50,17]:count===1?[50,50]:count===4?[25,83]:upper?[18,17]:[18,83];
+  const radial=count>1&&(id==='atlas'||compact.matches||count>=5);
+  const radius=radial?33:64;
+  const [cx,cy]=count===0?[50,17]:count===1?[50,50]:radial?[50,44]:count===4?[25,83]:upper?[18,17]:[18,83];
   const pointAt=angle=>{
     const rad=angle*Math.PI/180;
     return [cx+radius*Math.cos(rad),cy+radius*Math.sin(rad)];
   };
-  const first=count===4?-99:upper?17:-77;
-  const span=count===4?87:60;
+  const first=radial?(count===2?-145:count===4?-135:-90):count===4?-99:upper?17:-77;
+  const span=radial?(count===2?110:360-360/count):count===4?87:60;
   const positions=count<2?[[cx,cy]]:Array.from({length:count},(_,i)=>pointAt(first+i*span/(count-1)));
+  orbit.dataset.distribution=radial?'radial':'arc';
+  orbit.dataset.root=id==='atlas'?'true':'false';
   plane.style.setProperty('--cx',cx+'%');
   plane.style.setProperty('--cy',cy+'%');
+  track.setAttribute('r',String(radius));
   rings.setAttribute('transform','translate('+cx+' '+cy+')');
   if(count>1){
     const start=pointAt(first-6), end=pointAt(first+span+6);
-    path.setAttribute('d','M'+start.join(' ')+' A'+radius+' '+radius+' 0 0 1 '+end.join(' '));
+    path.setAttribute('d','M'+start.join(' ')+' A'+radius+' '+radius+' 0 '+(span+12>180?1:0)+' 1 '+end.join(' '));
   }
   return positions;
 }
@@ -306,12 +307,12 @@ function putLink(text,url) {
 }
 // Compare like units only. Other models show a sequence or parallel roles.
 const graphics={
-  atlas:['route','게임|4개 프로젝트','AI|개발·협업 도구','리더십|동아리·멘토링'],
-  work:['route','CoreDawn|1인칭 디펜스','Chaos Tank Arena|3D 액션','윷토체스|2D 전략','모두의 카페|AI 추리'],
-  ai:['route','게임 AI|설계·구현','AI 협업|검토·인계','AI Hub|개인 개발 도구'],
+  atlas:['route','개발|게임 4편과 AI Hub','AI|구현·협업','기획·협업|동아리·멘토링'],
+  work:['route','CoreDawn|1인칭 디펜스','Chaos Tank Arena|3D 액션','윷토체스|2D 전략','모두의 카페|AI 추리','AI Hub|개발 지원 도구'],
+  ai:['route','게임 AI|설계·구현','AI 협업|검토·인계와 도구'],
   lead:['route','동아리|창립·회장','행사|기업 탐방·컨퍼런스·공모전','멘토링|C++·수학'],
   tech:['route','대화|모두의 카페','적 AI|Chaos Tank Arena','입력|윷토체스'],
-  collab:['route','교차 검토|오류 발견','개발 로그|설계 근거','인계|맥락 유지'],
+  collab:['route','교차 검토|오류 발견','개발 로그|설계 근거','인계|맥락 유지','AI Hub|협업 도구'],
   programs:['route','ID CUP|게임 공모전','ID_con|온라인 컨퍼런스'],
   orders:['route','수정 전|재료만 답변','수정 후|질문에 맞는 답변'],
   enemy:['bars','순찰 시야|90°|90','경계 시야|200°|200'],
@@ -351,11 +352,12 @@ function addGraphic(id,full){
   const chart=element('dl');
   chart.className='insight '+style;
   chart.dataset.key=id;
-  chart.style.setProperty('--cols',rows.length===4?2:rows.length);
+  chart.style.setProperty('--cols',rows.length>=4?2:rows.length);
   const max=style==='bars'?Math.max(1,...rows.map(row=>Number(row[2]))):1;
   rows.forEach(([term,value,size],i)=>{
     const group=element('div');
     group.style.setProperty('--lag',(80*i)+'ms');
+    if(id==='cup' && i===0) group.classList.add('featured');
     if(style==='bars'){
       group.classList.toggle('zero',Number(size)===0);
       group.style.setProperty('--extent',100*Number(size)/max+'%');
@@ -495,6 +497,8 @@ function renderOrbit(initial=false) {
   hubPoint.disabled=entry;
   hubPoint.setAttribute('aria-label','이전 단계로 돌아가기');
   hubPoint.onclick=()=>back.click();
+  const enteringAtlas=previous==='about'&&key==='atlas';
+  if(enteringAtlas&&moving)hubPoint.animate([{scale:'1.08',opacity:.92},{scale:'1.18',opacity:1,offset:.3},{scale:'1',opacity:1}],{duration:570,easing:ease});
   for(const animation of plane.getAnimations()) animation.cancel();
   const positions=layout(key,branches.length);
   caption.hidden=false;
@@ -508,7 +512,19 @@ function renderOrbit(initial=false) {
     star.className='orbit-choice';
     star.dataset.key=child;
     star.href='#'+child;
-    if(entry) star.setAttribute('aria-label','프로젝트와 활동 보기');
+    if(entry) {
+      star.setAttribute('aria-label','프로젝트와 활동 보기');
+      let opening=false;
+      star.onclick=e=>{
+        if(!moving||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        e.preventDefault();
+        if(opening)return;
+        opening=true;
+        hubPoint.animate([{scale:'1'},{scale:'1.13',offset:.7},{scale:'1.08'}],{duration:210,easing:ease}).finished.then(()=>{
+          if(revision===tick)location.hash='#atlas';
+        },()=>{if(revision===tick)location.hash='#atlas';});
+      };
+    }
     star.style.left=x+'%';
     star.style.top=y+'%';
     star.style.setProperty('--phase',(-1.2*i)+'s');
@@ -523,7 +539,10 @@ function renderOrbit(initial=false) {
     star.onpointerdown=e=>{touching=e.pointerType==='touch';};
     star.onpointercancel=star.onblur=()=>{touching=false;};
     star.onfocus=()=>{if(!touching)preview();};
-    if(moving&&branches.length>1) {
+    if(moving&&enteringAtlas){
+      const dx=(50-x)*orbit.offsetWidth/100,dy=(44-y)*orbit.offsetHeight/100;
+      star.animate([{opacity:0,transform:'translate('+dx+'px,'+dy+'px) scale(.52)'},{opacity:1,transform:'translate(0,0) scale(1.05)',offset:.76},{opacity:1,transform:'none'}],{delay:90+i*90,duration:500,easing:ease,fill:'backwards'});
+    } else if(moving&&branches.length>1) {
       star.animate([
         {opacity:0,transform:'scale(.42)'},{opacity:1,transform:'scale(1.06)',offset:.72},
         {opacity:1,transform:'scale(1)'}
@@ -547,7 +566,7 @@ function renderOrbit(initial=false) {
     caption.append(trigger);
   }
   // Measure after the caption and links settle into their grid rows.
-  if(moving&&!initial) {
+  if(moving&&!initial&&!enteringAtlas) {
     const end=point(hubPoint);
     // Convert viewport measurements to local coordinates, including an in-flight demo zoom.
     const zoom=orbit.getBoundingClientRect().width/orbit.offsetWidth;
@@ -579,6 +598,11 @@ function closeDemo(){
 back.onclick=event=>{if(expandedDemo){event.preventDefault();closeDemo();}};
 addEventListener('keydown',event=>{
   if(event.key==='Escape'&&!back.hidden)back.click();
+});
+compact.addEventListener('change',()=>{
+  if(!key)return;
+  const positions=layout(key,cards.length);
+  cards.forEach((card,i)=>{card.style.left=positions[i][0]+'%';card.style.top=positions[i][1]+'%';});
 });
 addEventListener('hashchange',()=>renderOrbit());
 $('#main').hidden=true;
