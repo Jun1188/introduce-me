@@ -719,3 +719,39 @@ body[data-view=detail] .reading-light:before{content:"";position:absolute;z-inde
  .map nav .star i{display:none}
  .map nav .star span{position:static;translate:none;width:auto;max-width:none;font-size:15px;line-height:1.5}
 }
+
+/* The first light is a star, not an astrolabe. The same luminous core is used on leaf nodes. */
+.sky-wheel .focus-star,.sky-wheel[data-layout=branch] .focus-star{
+ background:none;box-shadow:none;overflow:visible;
+}
+.sky-wheel .focus-star i,.sky-wheel[data-layout=branch] .focus-star i{
+ inset:6%;border:0;box-shadow:none;opacity:.75;translate:none;border-radius:50%;
+ background:radial-gradient(circle,#e4f7ff42 0%,#8ccaff28 23%,#467fcd12 46%,transparent 72%);
+}
+.sky-wheel .focus-star i:before{display:none}
+.sky-wheel .focus-star:before{
+ inset:-7%;border:none;border-radius:50%;clip-path:none;
+ background:radial-gradient(circle,#f8fdff80 0%,#b8e5ff36 12%,#699fea16 32%,transparent 65%);
+ animation:light-breathe 5.5s ease-in-out infinite alternate;
+}
+.sky-wheel .focus-star:after{
+ inset:10%;border-radius:0;
+ clip-path:polygon(50% 0,52.5% 43%,63% 37%,57% 47.5%,100% 50%,57% 52.5%,63% 63%,52.5% 57%,50% 100%,47.5% 57%,37% 63%,43% 52.5%,0 50%,43% 47.5%,37% 37%,47.5% 43%);
+ background:radial-gradient(circle,#fff 0 13%,#f1fbff 26%,#b2deffcf 57%,#7cbaff29 100%);
+ filter:drop-shadow(0 0 9px #c5eaff);
+ animation:light-breathe 5.5s ease-in-out infinite alternate;
+}
+.sky-wheel[data-layout=start] .focus-star:after{inset:7%}
+.sky-wheel[data-layout=start] .orbit-rings,
+.sky-wheel[data-layout=end] .orbit-rings,
+.sky-wheel[data-root=true] .orbit-rings,
+.sky-wheel[data-root=true] .orbit-path{opacity:0}
+.sky-wheel[data-root=true] .focus-star{width:28%}
+.sky-wheel[data-layout=end] .focus-star:has(img):after{display:none}
+.orbit-choice:has(svg) i{inset:-9%;background:radial-gradient(circle,#b4e4ff2b,#67b9ff0b 36%,transparent 68%);mix-blend-mode:normal;opacity:.8}
+.orbit-choice:has(svg) i:after{display:none}
+.orbit-choice:has(svg):is(:hover,:focus-visible,.chosen) i{background:radial-gradient(circle,#ffdc8d50 2%,#ffc36c12 48%,transparent 70%);animation:node-shine .7s var(--ease) both}
+.orbit-choice:has(svg):is(:hover,:focus-visible,.chosen){box-shadow:0 0 0 1px #ffda9e,0 0 24px #ffc57345}
+@keyframes light-breathe{from{opacity:.82;scale:.96}to{opacity:1;scale:1.04}}
+@keyframes node-shine{from{scale:.8;opacity:.55}40%{scale:1.32;opacity:1}to{scale:1;opacity:.84}}
+@media(prefers-reduced-motion:reduce){.sky-wheel .focus-star:before,.sky-wheel .focus-star:after,.orbit-choice i{animation:none!important}}

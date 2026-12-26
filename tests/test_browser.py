@@ -70,12 +70,29 @@ with sync_playwright() as p:
             check_stage(count)
         check_stage(1)
         expect(wheel.get_by_role('link',name='프로젝트와 활동 보기')).to_be_visible()
+        assert wheel.locator('.focus-star').evaluate('(e)=>getComputedStyle(e).backgroundImage') == 'none'
+        assert wheel.locator('.orbit-rings').evaluate('(e)=>getComputedStyle(e).opacity') == '0'
+        # Touch or click elsewhere in the visual field produces a visible canvas ripple.
+        def lit_pixels():
+            return page.locator('canvas').evaluate('''c=>{
+                const d=c.getContext('2d').getImageData(0,0,150,240).data;
+                let light=0;for(let i=3;i<d.length;i+=4)if(d[i]>35)light++;
+                return light;
+            }''')
+        before=lit_pixels()
+        if width<500: page.touchscreen.tap(30,120)
+        else: page.mouse.click(30,120)
+        page.wait_for_timeout(145)
+        assert lit_pixels()>before+30, (width,'ripple not visible')
         expect(copy.locator('h1')).to_have_text('변준영')
         expect(copy.locator('a[href="#profile"]')).to_be_visible()
         expect(copy.locator('a[href="https://github.com/Jun1188"]')).to_be_visible()
         page.screenshot(path=str(OUT / f'profile-{width}.png'),full_page=True)
         enter('atlas',3)
         expect(copy.locator('h1')).to_have_text('경험')
+        assert wheel.get_attribute('data-root')=='true'
+        distances=wheel.locator('a[href]').evaluate_all('''nodes=>{const p=nodes.map(n=>{const r=n.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]});return [0,1,2].map(i=>Math.hypot(p[i][0]-p[(i+1)%3][0],p[i][1]-p[(i+1)%3][1]))}''')
+        assert max(distances)-min(distances)<1, (width,distances)
         page.screenshot(path=str(OUT / f'atlas-{width}.png'),full_page=True)
         wheel.locator('a[href="#lead"]').focus()
         expect(copy.locator('h1')).to_have_text('기획·협업 능력')
