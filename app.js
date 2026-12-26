@@ -140,7 +140,7 @@ const tree={
   about:['변준영','게임 클라이언트 개발 · 한국공학대학교 게임공학과','atlas'],
   profile:['변준영','한국공학대학교 게임공학과에 재학 중이며 C++와 Unity로 게임을 개발합니다.'],
   atlas:['경험','개발한 게임과 AI 도구, 그리고 동아리 운영과 멘토링 경험을 소개합니다.','work','ai','lead'],
-  work:['게임 개발','C++와 Unity, Python으로 개발한 게임 네 편과 개발 지원 도구 AI Hub를 소개합니다.','coredawn','chaos-tank-arena','yutochess','cafe','hub'],
+  work:['게임 개발','C++와 Unity, Python으로 개발한 게임 네 편을 소개합니다.','coredawn','chaos-tank-arena','yutochess','cafe'],
   ai:['AI 활용','게임 속 AI를 개발하고, AI를 활용한 개발 환경도 구축했습니다.','tech','collab'],
   tech:['게임 속 AI','게임에서 대화, 적의 행동, UI 입력을 어떻게 처리했는지 정리했습니다.','orders','enemy','flow'],
   orders:['주문 대화','손님의 답변이 주문과 어긋나는 문제를 해결했습니다.'],
@@ -310,8 +310,8 @@ function putLink(text,url) {
 }
 // Compare like units only. Other models show a sequence or parallel roles.
 const graphics={
-  atlas:['route','개발|게임 4편과 AI Hub','AI|구현·협업','기획·협업|동아리·멘토링'],
-  work:['route','CoreDawn|1인칭 디펜스','Chaos Tank Arena|3D 액션','윷토체스|2D 전략','모두의 카페|AI 추리','AI Hub|개발 지원 도구'],
+  atlas:['route','개발|게임 4편','AI|게임 AI·협업 도구','기획·협업|동아리·멘토링'],
+  work:['route','CoreDawn|1인칭 디펜스','Chaos Tank Arena|3D 액션','윷토체스|2D 전략','모두의 카페|AI 추리'],
   ai:['route','게임 AI|설계·구현','AI 협업|검토·인계와 도구'],
   lead:['route','동아리|창립·회장','행사|기업 탐방·컨퍼런스·공모전','멘토링|C++·수학'],
   tech:['route','대화|모두의 카페','적 AI|Chaos Tank Arena','입력|윷토체스'],

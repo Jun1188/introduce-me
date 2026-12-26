@@ -142,15 +142,11 @@ with sync_playwright() as p:
         expect(wheel.locator('a[href="#community"]')).to_be_visible()
         page.keyboard.press('Escape')
         expect(wheel.locator('a[href="#work"]')).to_be_visible()
-        enter('work',5)
+        enter('work',4)
         expect(copy.locator('h1')).to_have_text('게임 개발')
-        assert set(wheel.locator('a[href]').evaluate_all('(nodes)=>nodes.map(n=>n.getAttribute("href"))')) == {'#coredawn','#chaos-tank-arena','#yutochess','#cafe','#hub'}
+        assert set(wheel.locator('a[href]').evaluate_all('(nodes)=>nodes.map(n=>n.getAttribute("href"))')) == {'#coredawn','#chaos-tank-arena','#yutochess','#cafe'}
         assert wheel.locator('a[href="#action"]').count() == 0
-        enter('hub',0)
-        expect(copy.locator('h1')).to_have_text('AI Hub')
-        page.keyboard.press('Escape')
-        page.wait_for_timeout(1100)
-        check_stage(5)
+        expect(wheel.locator('a[href="#hub"]')).to_have_count(0)
         enter('chaos-tank-arena',0)
         expect(copy).to_contain_text('120Hz')
         copy.get_by_text('시연 보기').click()
@@ -169,7 +165,7 @@ with sync_playwright() as p:
         page.locator('.brand').click()
         expect(copy.locator('h1')).to_have_text('변준영')
         enter('atlas',3)
-        enter('work',5)
+        enter('work',4)
         enter('cafe',0)
         expect(copy.locator('a[href="projects/cafe.html"]')).to_be_visible()
         expect(copy).to_contain_text('음료를 만드는 게임')

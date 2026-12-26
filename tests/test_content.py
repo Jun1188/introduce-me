@@ -40,7 +40,7 @@ class Content(unittest.TestCase):
   self.assertNotIn('id="knowledge"',self.text)
   for key,expected in {
    'atlas':['work','lead','tools'],
-   'work':['coredawn','chaos-tank-arena','yutochess','cafe','hub'],
+   'work':['coredawn','chaos-tank-arena','yutochess','cafe'],
    'tools':['tech','collab'], 'lead':['programs','community','creating'],
    'record':['foundation','network','events']
   }.items():
