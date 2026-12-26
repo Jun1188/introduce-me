@@ -197,12 +197,22 @@ with sync_playwright() as p:
         expect(wheel.locator('a[href="#collab"]')).to_have_count(0)
         assert wheel.locator('a[href]').evaluate_all('(nodes)=>nodes.map(n=>n.getAttribute("href"))') == ['#collaboration-case','#hub']
         enter('collaboration-case',0)
+        visual=wheel.locator('.workflow-visual')
+        expect(visual.get_by_role('img')).to_be_visible()
+        expect(visual.locator('.work-step .work-title')).to_have_text(['교차 검토','개발 로그','작업 인계'])
+        expect(visual.locator('.work-signal')).to_have_count(2)
+        assert visual.locator('.work-step .work-frame').first.evaluate('(e)=>getComputedStyle(e).animationName')=='workflow-focus'
         expect(copy.locator('p')).to_have_text('AI의 코드 교차 검토로 오류를 찾고, 개발 로그에 문제와 수정 근거를 남겨 다음 세션에 작업을 인계했습니다.')
         for label,target in [('교차 검토','projects/cafe.html#ai-dialogue'),('개발 로그','projects/chaos-tank-arena.html#jump-wall-case'),('작업 인계','projects/yutochess.html#handoff-case')]:
             expect(copy.locator('a[href="'+target+'"]')).to_contain_text(label)
         page.keyboard.press('Escape')
         expect(wheel.locator('a[href="#collaboration-case"]')).to_be_visible()
         enter('hub',0)
+        visual=wheel.locator('.hub-visual')
+        expect(visual.get_by_role('img')).to_be_visible()
+        expect(visual.locator('.hub-row .work-title')).to_have_text(['공유 기록','작업 큐','디버깅'])
+        expect(visual.locator('.work-signal')).to_have_count(4)
+        assert visual.locator('.work-signal').first.evaluate('(e)=>getComputedStyle(e).animationName')=='workflow-travel'
         expect(copy).to_contain_text('Windows')
         expect(copy).to_contain_text('작업 인계')
         copy.get_by_text('디버깅 예시').click()
@@ -305,6 +315,9 @@ with sync_playwright() as p:
     assert page.locator('html').evaluate('(e)=>getComputedStyle(e).scrollBehavior') == 'auto'
     page.keyboard.press('Tab')
     expect(page.locator('.skip')).to_be_focused()
+    page.goto(URL.rstrip('/')+'/#hub')
+    expect(page.locator('.hub-visual')).to_be_visible()
+    assert page.locator('.hub-visual .work-signal').first.evaluate('(e)=>getComputedStyle(e).animationName')=='none'
     context.close()
     browser.close()
 
