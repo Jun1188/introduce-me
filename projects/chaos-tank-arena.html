@@ -1050,7 +1050,8 @@ footer {
       <div class="hero-kicker">2026-2 COMPUTER GRAPHICS TERM PROJECT · TEAM IDIOTs (변준영 · 박재성)</div>
       <h1>Chaos Tank Arena <span>기술 종합 정리</span></h1>
       <p class="hero-desc">공중 회전 점프와 슬로 모션 조준을 구현한 3D 액션 게임입니다. <strong>공중 조준과 충돌 판정</strong>을 비롯한 게임 로직·물리·적 AI를 담당했고 팀원의 렌더 라이브러리에 씬과 셰이더를 연동했습니다.</p>
-      <section class="engineering">
+      <section class="review-notes"><h2>전체 아키텍처</h2><p>게임 로직은 120Hz 고정 틱으로 상태를 갱신하고, 렌더러는 그 상태를 스냅샷으로 전달받아 화면을 그립니다. 모듈 내부 헤더를 서로 참조하지 않도록 데이터 타입을 분리했습니다. 별도 프로세스로 실행하는 라이브 에디터에서는 맵과 적 AI를 실시간으로 수정하고 성능을 기록할 수 있습니다.</p><a href="#sec-codebase">모듈 구조와 역할 분담 →</a> <a href="#sec-pipeline">렌더링 파이프라인 →</a></section>
+<section class="engineering">
 <div class="impact" data-base="408" data-after="1" data-edit="base" data-unit="회">
 <small>구현 비교</small><h3>프레임당 바닥 드로우 콜</h3><strong class="delta">99.75% 감소</strong><div class="rate-row"><span>타일 204개 × 2패스</span><b>408회</b><i style="width:100.0%"></i></div><div class="rate-row"><span>통합 평면</span><b>1회</b><i style="width:0.24509803921568626%"></i></div>
 <p class="assumption">메인·그림자 패스의 바닥 드로우 콜만 집계한 수치입니다. FPS 개선율은 아닙니다.</p></div>
@@ -1072,7 +1073,7 @@ footer {
           <p>조준선·디버그 선의 정점을 한 번에 전달하고 색상별로 배치 렌더링했습니다. 바닥도 단일 평면으로 변경해 드로우 콜을 줄였습니다.</p>
           <p>그림자 맵, HDR 씬, 데칼·파티클, 블룸·톤매핑, 렌즈 효과, 조준 UI 순으로 렌더링합니다. <a href="#sub-gpu-passes">6개 렌더 패스 보기</a></p>
         </details>
-        <p><strong>회고</strong>　동일 교전 장면에서 물리 틱 상한과 배치 렌더링을 각각 변경해 p95 프레임 시간 및 입력 지연을 비교할 계획입니다.</p>
+        <div id="jump-wall-case"><h3>점프 높이와 외벽 설계</h3><p>점프 또는 경사로를 이용하면 탱크가 기존 외벽을 넘어갈 수 있었습니다. 일반 점프는 약 8.1m, 경사로 점프는 약 10.6m까지 올라가는 점을 고려해 외벽을 13m로 설정했습니다. 벽 가까이 있던 경사로도 이동시켜 맵 밖으로 벗어날 가능성을 줄였습니다.</p><a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/blob/main/docs/junDevLog-2026-12-05.md">맵 설계 및 변경 기록 ↗</a></div><p><strong>회고</strong>　동일 교전 장면에서 물리 틱 상한과 배치 렌더링을 각각 변경해 p95 프레임 시간 및 입력 지연을 비교할 계획입니다.</p>
         <a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/commit/b8346de9e">성능 개선 커밋 ↗</a>
         <a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/blob/main/docs/junDevLog-2026-12-05.md">위임 범위와 개발 로그 ↗</a>
       </div>

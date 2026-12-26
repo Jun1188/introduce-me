@@ -18,17 +18,19 @@
 <div><small>게임인재원 AI 해커톤 · Unity · C#</small>
 <h1>모두의 카페</h1>
 <p>손님에게 질문하고 답변을 바탕으로 음료를 만드는 게임입니다. 말투는 손님마다 다르지만 레시피는 유지돼야 합니다.</p>
-<div class="credit"><b>내 기여</b>4인 팀에서 주문과 대화를 연결했습니다. Claude와 답변 생성 및 대체 규칙을 구현하고, Codex 리뷰에서 발견한 반례를 반영해 조건 순서를 고쳤습니다.</div></div>
+<div class="credit"><b>내 기여</b>4인 팀에서 주문 정보를 AI 대화에 연결하고, 질문에 맞는 답변을 생성하는 로직을 구현했습니다.</div></div>
 <img src="../assets/cafe-mainmenu.png" alt="노을이 비치는 모두의 카페 시작 화면">
 </div>
 
 <div class="study">
+<section class="architecture-overview" aria-label="전체 아키텍처"><h2>전체 아키텍처</h2><p>Unity에서 실제 주문 정보를 관리하고 AI로 손님의 대사를 생성합니다. 답변이 불충분하면 게임 데이터로 대신 답하며, UI에는 결정된 대사만 표시합니다.</p><div class="architecture-grid"><div><h3>게임 상태</h3><p>CafeSession과 CafeKnowledge에서 손님, 주문, 음료의 맛과 재료 정보를 관리합니다.</p></div><div><h3>AI 대화</h3><p>CafeConversation에서 주문 질문을 구분하고 필요한 정보와 대화 예시를 모델에 전달합니다.</p></div><div><h3>답변 검증 및 UI</h3><p>AnswersInput과 OrderFactReply에서 답변을 검사하고 필요하면 대체 답변을 생성합니다. CafeHud에서 대사와 진행 상태를 표시합니다.</p></div></div></section>
+
 <section class="engineering evidence">
 <small>커밋에 남은 반례 · “이 커피 달아요?”</small><h2>재료명 우선 판정 오류</h2>
 <div class="impact" data-base="1" data-after="0" data-edit="base" data-unit="건">
 <small>코드 대조 · 예시</small><h3>단맛 질문 오답 사례</h3><strong class="delta">100% 감소</strong><div class="rate-row"><span>재료명 우선</span><b>1건</b><i style="width:100.0%"></i></div><div class="rate-row"><span>단맛 우선</span><b>0건</b><i style="width:0.0%"></i></div>
 <p class="assumption">대체 답변이 실행된 오답 사례 1건입니다. 전체 대화 정확도는 아닙니다.</p></div>
-<p>“이 커피 달아요?”에 재료를 답하는 오류를 수정했습니다. 단맛·탄산 질문을 재료명보다 먼저 판정하도록 Claude와 구현하고 Codex로 검토했습니다.</p>
+<p>단맛을 물었는데 커피가 들어 있다는 답만 돌아와 플레이어가 레시피를 알아낼 수 없는 경우가 있었습니다. 대체 답변에서 단맛과 탄산 등 질문이 요구하는 속성을 재료명보다 먼저 확인하도록 수정했습니다.</p>
 <details><summary>말투와 주문 정보 분리</summary><p>프롬프트에는 음료 7개 속성(설명, 온도, 커피, 우유, 단맛, 탄산, 색)을 전달합니다. 생성 답변에 단서가 없으면 게임 데이터로 답합니다.</p></details>
 <p>리뷰에서 발견한 오답과 같은 조건을 비교했습니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam/commit/96c373f4e">변경 커밋 ↗</a>　<a href="orders.html">조건 4개 비교 →</a>
 </section>

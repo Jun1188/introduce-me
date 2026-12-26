@@ -649,3 +649,37 @@ body[data-view=detail] .reading-light:before{content:"";position:absolute;z-inde
 }
 
 .insight.bars>div.zero:after{min-width:0}
+
+/* A quieter orbit: one guide arc, restrained highlights and content-specific visuals. */
+.sky-wheel .orbit-rings{stroke:#99b5d52e;stroke-width:.14}
+.sky-wheel .orbit-track{stroke:#99b5d535}
+.sky-wheel .orbit-path{stroke:#a6c5e1b8;stroke-width:.24;filter:none}
+.sky-wheel[data-layout=branch] .focus-star{background:radial-gradient(closest-side,#19345a88,transparent 78%)}
+.sky-wheel[data-layout=branch] .focus-star i{inset:20%;border:1px solid #bed5ed70;box-shadow:none}
+.sky-wheel[data-layout=branch] .focus-star i:before{display:none}
+.focus-star i{border-style:solid;animation:none;opacity:.7}
+.orbit-choice i,.orbit-choice i:after,.focus-star:before,.focus-star:after{animation:none}
+.orbit-choice:has(svg){box-shadow:0 0 0 1px #94b9df70;background:radial-gradient(circle,#183753,#0a1a31 70%,transparent 71%)}
+.orbit-choice:has(svg).chosen{box-shadow:0 0 0 2px #ffdb95;background:radial-gradient(circle,#5f4932,#171d30 70%)}
+.orbit-choice:before{display:none}
+.orbit-choice svg{filter:none;stroke-width:1.35}
+.orbit-choice span{top:108%;text-shadow:0 2px 4px #030b1e;line-height:1.3}
+.sky-wheel[data-layout=end] .orbit-plane>svg{opacity:.25}
+.story-image.lab .wire{stroke-dasharray:none;animation:none;opacity:.65}
+.story-image.lab .flux{stroke-dasharray:none;animation:none}
+.story-image.lab svg .dim{fill:#14233b;stroke:#8eacc553;stroke-width:1}
+.story-image.lab svg .hot{fill:#22394d;stroke:#a8cedc9c;stroke-width:1.2}
+.insight.route{gap:10px 14px}
+.insight.route>div{padding:10px 0 7px;border-top:1px solid #9ab5d345}
+.insight.route>div:before,.insight.route>div:after{display:none}
+.insight.route dd{font-size:clamp(15px,1.3vw,19px)}
+.story-image.project-visual{display:grid;justify-items:center;width:92%;left:4%;top:27%;padding:0}
+.story-image.project-visual img{display:block;max-width:100%;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:12px;background:#061326;border:1px solid #aac4de45;box-shadow:0 16px 40px #0005}
+.story-image.project-visual.icon-visual img{width:55%;aspect-ratio:1;object-fit:contain;background:transparent;border:0;box-shadow:none}
+.story-image.project-visual figcaption{margin-top:10px;font-size:13px;color:#aac1db}
+@media(max-width:820px){
+ .orbit-choice span{max-width:min(94px,29vw);font-size:12px}
+ .story-image.project-visual{width:88%;left:6%;top:25%}
+ .story-image.project-visual.icon-visual img{width:48%}
+ .insight.route dd{font-size:clamp(13px,3.7vw,17px)}
+}

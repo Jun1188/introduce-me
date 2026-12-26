@@ -17,17 +17,20 @@
 <div><small>Unity 6 · C# · URP</small>
 <h1>CoreDawn</h1>
 <p>낮에는 광물을 채굴해 기지를 확장하고, 밤에는 적의 공격을 막는 1인칭 디펜스 게임입니다.</p>
-<div class="credit"><b>내 기여</b>Flow Field와 A*를 연결하고 둥지·웨이브·전투와 채굴 시스템을 구현했습니다. 두 달간 팀 일정과 회의를 맡아 Unicon에서 시연했습니다.</div></div>
-<div class="scoreboard">
+<div class="credit"><b>내 기여</b>두 달간 팀장으로 개발을 이끌었으며 채굴, 적의 이동과 웨이브, 전투 시스템을 구현했습니다. UNICON에서 게임을 시연했습니다.</div></div>
+<img src="../assets/coredawn-icon.png" alt="CoreDawn 게임 아이콘">
+</div>
+
+<div class="study">
+<section class="architecture-overview" aria-label="전체 아키텍처"><h2>전체 아키텍처</h2><p>Unity 씬과 게임 상태를 연결해 낮의 생산과 밤의 전투를 하나의 게임 흐름으로 구성했습니다. 적의 이동은 상황에 따라 경로 탐색 방식을 나누고, 포탑은 탄약 상태를 확인해 공격합니다.</p><div class="architecture-grid"><div><h3>월드와 자원</h3><p>WorldPopulator와 PlaceNodes에서 광물을 배치하고 점유 영역에 맞춰 모델 크기를 설정합니다. 채굴한 자원은 생산과 기지 확장에 사용합니다.</p></div><div><h3>적과 전투</h3><p>낮과 밤에 따라 적을 생성하고 웨이브를 관리합니다. 기지로 진격하는 적은 Flow Field를 공유하며 플레이어 추격에는 개별 A*를 사용합니다.</p></div><div><h3>건물 및 화면</h3><p>포탑은 탄약 보급 여부에 따라 공격합니다. 시뮬레이션 상태와 씬 오브젝트를 연동하며 URP로 씬을 렌더링하고 월드 맵과 UI에 상태를 표시합니다.</p></div></div></section>
+<section aria-label="입력 장치 오류 개선"><div class="scoreboard">
 <small>실행 기록　/　입력 장치가 없는 Unity 배치 모드</small>
 <h2>입력 장치 오류</h2>
 <div class="bigstat">67,656건 <i>→</i> <strong>0건</strong></div>
 <p>마우스가 없으면 버튼을 읽기 전에 반환합니다.</p>
 <a href="#batch">씬 통합 22/22 · 시뮬레이션 10/10 통과 ↗</a>
-</div>
-</div>
+</div></section>
 
-<div class="study">
 <section class="engineering evidence" id="navigation">
 <div class="compare-fleet"><div>
 <small>예상 · 적 100마리 가정</small>

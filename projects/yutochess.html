@@ -18,16 +18,18 @@
 <div><small>Python · Pico2D · 1인 제작</small>
 <h1>윷토체스</h1>
 <p>윷놀이와 덱 전투를 결합한 보드게임입니다. 시드 기반으로 3라운드의 맵을 생성하고, 윷 결과에 맞춰 전투 카드 3장 중 1장을 선택합니다.</p>
-<div class="credit"><b>개인 프로젝트 · 담당 범위 100%</b>AI와 협업해 기획부터 구현까지 전 과정을 혼자 맡았습니다. 이동·전투 규칙과 덱 편집을 설계했습니다. 화면 상태별 입력 우선순위와 플레이어용 문구를 정리하고, 바뀐 규칙과 코드 위치를 인계 문서로 남겼습니다.</div></div>
+<div class="credit"><b>개인 프로젝트 · 담당 범위 100%</b>AI를 활용해 기획부터 구현까지 혼자 맡았습니다. 윷놀이의 이동 규칙을 덱빌딩과 전투에 연결하고, 맵 생성과 UI를 개발했습니다.</div></div>
 <img src="../assets/yutochess-combat.png" alt="윷토체스 전투 화면">
 </div>
 
 <div class="study">
+<section class="architecture-overview" aria-label="전체 아키텍처"><h2>전체 아키텍처</h2><p>게임 규칙과 콘텐츠 데이터, 상태 관리, 입력 및 렌더링을 분리했습니다. 윷 투척부터 이동, 전투, 보상과 상점으로 이어지는 게임 흐름을 공용 규칙으로 관리합니다.</p><div class="architecture-grid"><div><h3>규칙과 데이터</h3><p>맵, 윷 결과, 카드와 스킬, 보상 및 상점 규칙을 공용 데이터로 관리합니다.</p></div><div><h3>게임 진행</h3><p>게임 엔진에서 현재 턴과 말의 이동, 이벤트, 전투 결과를 갱신합니다. 시드를 사용해 맵을 재현할 수 있습니다.</p></div><div><h3>입력과 렌더링</h3><p>flow_bt와 View에서 현재 단계에 맞는 입력을 판단합니다. Pico2D로 보드와 카드, 애니메이션을 그립니다.</p></div></div></section>
+
 <div class="impact" data-base="4" data-after="1" data-edit="base" data-unit="회">
 <small>계산 예시 · 실측 아님</small><h3>한 프레임의 입력 판정</h3><strong class="delta">75% 감소</strong><div class="rate-row"><span>UI별 독립 판정</span><b>4회</b><i style="width:100.0%"></i></div><div class="rate-row"><span>판정 결과 공유</span><b>1회</b><i style="width:25.0%"></i></div>
 <label>동시에 표시하는 UI 수 <output>4</output><input type="range" min="1" max="4" value="4" aria-label="동시에 표시하는 UI 수"></label><p class="assumption">보드·베팅 대상·칸 정보·보유 카드의 개별 판정과 View 생성 시 행동 트리 1회 평가를 비교했습니다.</p></div><section class="engineering evidence chapters"><h2>윷 투척과 전투 설계</h2><p>시드로 맵을 생성하고 이동 경로와 전투 카드를 연동했습니다.</p>
-<details open><summary><b>맵 생성</b>　랜덤 배치 → 경로가 검증된 3라운드</summary><p>순방향·역방향 BFS를 통해 시작점에서 도착점까지 이어지는 칸을 검증합니다. 위험 칸을 제외하고 적 칸의 이동 비용만 1로 두어 0-1 BFS로 전투가 가장 적은 경로를 찾습니다.</p><p>라운드 특성 9종을 조합하고 레이어별 IoU(교집합/합집합)로 이전 맵과의 중복을 제한했습니다. 동일 시드로 재현 가능합니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/9057e975f">변경 기록 · 9057e975f ↗</a></details>
-<details ><summary><b>게임마스터</b>　이벤트 배치 → 플레이어 경로와 연동</summary><p>플레이어 앞 2~7칸을 BFS로 탐색하고 목표까지의 최단 거리를 고려해 이벤트를 배치합니다. 특수 칸의 중복을 방지하고 변경 위치를 화면에 표시합니다.</p><p>소모품·스킬·소환패·유물을 하나의 인벤토리로 관리하고 스킬을 직접 장착할 수 있도록 했습니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/040cf1890">변경 기록 · 040cf1890 ↗</a></details>
+<details open><summary><b>맵 생성</b>　랜덤 배치 → 경로가 검증된 3라운드</summary><p>무작위로 배치한 장애물과 적 때문에 도착할 수 없는 칸이 생길 수 있었습니다. 순방향·역방향 BFS로 시작점에서 도착점까지 이어지는 칸을 검증했습니다. 위험 칸을 제외하고 적 칸의 이동 비용만 1로 두어 0-1 BFS로 전투가 가장 적은 경로를 찾습니다.</p><p>라운드 특성 9종을 조합하고 레이어별 IoU(교집합/합집합)로 이전 맵과의 중복을 제한했습니다. 동일 시드로 재현 가능합니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/9057e975f">변경 기록 · 9057e975f ↗</a></details>
+<details ><summary><b>게임마스터</b>　이벤트 배치 → 플레이어 경로와 연동</summary><p>이벤트가 이미 지나온 길에 배치되면 플레이에 영향을 주기 어렵습니다. 플레이어 앞 2~7칸을 탐색해 앞으로 선택할 경로에 이벤트를 배치했습니다. 특수 칸의 중복을 방지하고 변경 위치를 화면에 표시합니다.</p><p>소모품·스킬·소환패·유물을 하나의 인벤토리로 관리하고 스킬을 직접 장착할 수 있도록 했습니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/040cf1890">변경 기록 · 040cf1890 ↗</a></details>
 <details ><summary><b>조작 구조</b>　화면별 조건 → 프레임당 한 번의 입력 판정</summary><p>팝업 클릭이 보드 이동에도 적용되는 오류를 수정했습니다. 68줄의 키 분기를 모달·게임 단계별 행동 트리로 분리했습니다.</p><p>보드·베팅 대상·칸 정보·보유 카드가 같은 판정 결과를 사용합니다. 입력 테스트 4개를 추가했습니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/521100ae99">변경 기록 · 521100ae99 ↗</a></details>
 <details ><summary><b>전투와 덱</b>　투척 결과 → 카드 3장 중 1장 선택</summary><p>기본 전술·장착 스킬·전투 소모품을 하나의 덱으로 구성했습니다. 윷 결과에 따른 피해량을 카드 선택 전에 표시합니다.</p><p>상점에서 카드 구매·강화·삭제, 가방 스킬 편입을 지원합니다. 당시 테스트 320개 통과, 정적 64장면·모의 30판에서 보고된 문제 0건입니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/6d5df6f47">변경 기록 · 6d5df6f47 ↗</a></details>
 <details ><summary><b>제작 도구</b>　문구 수정과 규칙 변경 분리</summary><p>안내 문구는 Tkinter 편집기, 수치와 규칙은 공용 데이터로 분리했습니다.</p><p>장면 편집기는 시작 상태와 말 배치를 담당하므로 재현 장면을 유지하면서 문구만 수정할 수 있습니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/f0b40d00b">변경 기록 · f0b40d00b ↗</a></details>
@@ -75,7 +77,7 @@
 <details><summary>공통 UI 입력 판정</summary><p>개별 UI의 입력 우선순위 대신 매 프레임 행동 트리를 한 번 평가하고 네 UI가 결과를 공유하도록 수정했습니다.</p></details>
 <p>수정 당시 312/312 통과, 입력 구조 변경 후 316/316 통과.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/8ab6b0fee">변경 커밋 ↗</a>　<a href="flow.html">입력 구조와 검사 기록 →</a>
 </section></details>
-<section class="end"><h2>회고</h2><div><p>클릭 판정과 화면의 강조 표시가 일치하는지도 이동·카드 선택·팝업 닫기 단계별로 검증할 계획입니다.</p></div></section>
+<section id="handoff-case"><h2>AI 세션 간 작업 인계</h2><p>전투 규칙과 UI가 계속 바뀌어 새 AI 세션을 열 때마다 이전 결정과 현재 코드 상태를 다시 설명해야 했습니다. 최신 규칙, 코드 위치, 변경 이력, 재현 및 테스트 절차를 인계 문서에 모았습니다. 새 세션에서는 오래된 문서보다 최신 기록과 실제 코드·테스트를 우선하도록 정리했습니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/blob/8d3e1b00a/docs/handoff-codex-2026-12-07.md">작업 인계 문서 ↗</a></section><section class="end"><h2>회고</h2><div><p>클릭 판정과 화면의 강조 표시가 일치하는지도 이동·카드 선택·팝업 닫기 단계별로 검증할 계획입니다.</p></div></section>
 <section><h2>구현 기록</h2>
 <div class="sources"><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/6d5df6f47">전투 덱 도입 ↗</a><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/blob/f0b40d00b/run-test/skill_deck_v6.py">공명과 피해 계산 ↗</a><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/blob/f0b40d00b/run-test/flow_bt.py">행동 트리 구현 ↗</a>
 <a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/f0b40d00b">전투와 문구 편집 ↗</a>
