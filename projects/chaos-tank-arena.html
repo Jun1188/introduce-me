@@ -1009,7 +1009,7 @@ footer {
       <ul class="toc-list" id="tocList">
         <li><a href="#sec-codebase"><span class="toc-num">01</span> 코드베이스 아키텍처</a></li>
         <li><a class="sub" href="#sub-modules">모듈 경계와 규모</a></li>
-        <li><a class="sub" href="#sub-graphify">Graphify 지식 그래프</a></li>
+        <li><a class="sub" href="#sub-graphify">Graphify 코드 의존성 그래프</a></li>
         <li><a class="sub" href="#sub-figures-arch">아키텍처·커밋·LOC 도표</a></li>
 
         <li><a href="#sec-pipeline"><span class="toc-num">02</span> 그래픽스 파이프라인</a></li>
@@ -1049,41 +1049,34 @@ footer {
     <section class="hero">
       <div class="hero-kicker">2026-2 COMPUTER GRAPHICS TERM PROJECT · TEAM IDIOTs (변준영 · 박재성)</div>
       <h1>Chaos Tank Arena <span>기술 종합 정리</span></h1>
-      <p class="hero-desc">
-        회전 점프로 떠오른 전차가 슬로 모션으로 표적을 겨누는 3D 액션 게임입니다.
-        <strong>공중 조준과 충돌 판정</strong>을 담당했습니다.
-        물리와 적 AI를 구현하고, 팀원이 만든 렌더 라이브러리에 전장과 셰이더를 연결했습니다.
-      </p>
+      <p class="hero-desc">공중 회전 점프와 슬로 모션 조준을 구현한 3D 액션 게임입니다. <strong>공중 조준과 충돌 판정</strong>을 비롯한 게임 로직·물리·적 AI를 담당했고 팀원의 렌더 라이브러리에 씬과 셰이더를 연동했습니다.</p>
       <section class="engineering">
 <div class="impact" data-base="408" data-after="1" data-edit="base" data-unit="회">
 <small>구현 비교</small><h3>프레임당 바닥 드로우 콜</h3><strong class="delta">99.75% 감소</strong><div class="rate-row"><span>타일 204개 × 2패스</span><b>408회</b><i style="width:100.0%"></i></div><div class="rate-row"><span>통합 평면</span><b>1회</b><i style="width:0.24509803921568626%"></i></div>
-<p class="assumption">메인과 그림자 패스에 제출하던 바닥만 집계했습니다. 전체 FPS 개선율은 아닙니다.</p></div>
-<p>타일 204개를 메인 패스와 그림자 패스에서 각각 그렸습니다. 바닥을 삼각형 두 개로 합치고 그림자를 드리우는 목록에서 뺐습니다. 바닥이 그림자를 받는 계산은 메인 패스에 남습니다.</p>
-<table aria-label="바닥 한 장이 줄인 렌더링 비용"><thead><tr><th scope="col">바닥 제출 횟수와 물리 처리 상한</th><th scope="col">변경 전</th><th scope="col">변경 후</th></tr></thead><tbody><tr><th scope="row">메인 패스</th><td>204회</td><td>1회</td></tr><tr><th scope="row">그림자 패스</th><td>204회</td><td>0회</td></tr><tr><th scope="row">바닥 합계</th><td>408회</td><td>1회</td></tr><tr><th scope="row">프레임당 최대 물리 스텝</th><td>30회</td><td>6회</td></tr></tbody></table>
-<p><strong>프레임당 물리 스텝 상한 80% 감소</strong>　밀린 물리를 한꺼번에 처리하면 다음 입력도 대기합니다. 한 프레임에 따라잡을 시뮬레이션 시간을 250ms에서 50ms로 제한했습니다.</p><p><strong>실측 19.84~58.32 FPS</strong>　한 실행에서 기록한 범위입니다. p95 프레임 시간이 36.28~100.13ms여서 느린 프레임이 남아 있습니다. 동일 장면의 변경 전후 측정이 있어야 FPS 개선율을 구할 수 있습니다.</p><details><summary>프레임이 밀릴 때의 한계</summary><p>실제 프레임 시간은 픽셀 비용에도 좌우됩니다. 6m마다 반복되는 바닥은 시차 가림 매핑에 8~32단계를 사용합니다. 긴 지연에는 물리가 늦게 따라올 수 있습니다.</p><a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/commit/1c3694f">관련 코드 ↗</a></details>
+<p class="assumption">메인·그림자 패스의 바닥 드로우 콜만 집계한 수치입니다. FPS 개선율은 아닙니다.</p></div>
+<p>타일 204개를 메인·그림자 패스에서 각각 그리던 방식(408회)을 평면 1개로 변경했습니다. 그림자를 받는 처리는 유지했습니다.</p>
+<table aria-label="바닥 한 장이 줄인 렌더링 비용"><thead><tr><th scope="col">바닥 드로우 콜과 물리 스텝 상한</th><th scope="col">변경 전</th><th scope="col">변경 후</th></tr></thead><tbody><tr><th scope="row">메인 패스</th><td>204회</td><td>1회</td></tr><tr><th scope="row">그림자 패스</th><td>204회</td><td>0회</td></tr><tr><th scope="row">바닥 합계</th><td>408회</td><td>1회</td></tr><tr><th scope="row">프레임당 최대 물리 스텝</th><td>30회</td><td>6회</td></tr></tbody></table>
+<p><strong>프레임당 물리 스텝 상한 80% 감소</strong>　250ms(30틱)에서 50ms(6틱)로 제한해 물리 계산에 따른 입력 지연을 줄였습니다.</p><p><strong>실측 19.84~58.32 FPS</strong>　p95 프레임 시간 36.28~100.13ms. 같은 장면의 전후 비교가 없어 FPS 개선율은 산정하지 않았습니다.</p><details><summary>프레임이 밀릴 때의 한계</summary><p>바닥 POM은 6m마다 8~32단계를 사용하므로 픽셀 처리 비용도 발생합니다. 긴 지연에서는 물리와 실제 시간이 어긋날 수 있습니다.</p><a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/commit/1c3694f">관련 코드 ↗</a></details>
 </section>
 <div class="review-notes">
         <a href="enemy.html">적 전차의 시야와 추적 실험 →</a>
         <h2>교전 중 프레임당 물리 스텝 제한</h2>
-        <p>전차 18대와 폭발 효과가 한꺼번에 나오면 프레임이 길어졌습니다. 밀린 물리를 모두 따라잡으려다 다음 프레임까지 늦어지는 상황이 성능 로그에 남았습니다.</p>
+        <p>전차 18대와 폭발이 겹치는 교전에서 프레임 지연이 발생했습니다. 성능 로그에서 물리 계산 누적으로 다음 프레임까지 밀리는 문제를 확인했습니다.</p>
         <details open>
-          <summary>물리는 120Hz로 고정하고, 화면에는 중간 자세를 그렸습니다.</summary>
-          <p>화면이 그려지는 간격을 그대로 쓰면 같은 속도의 포탄도 한 번에 검사할 이동 거리가 달라집니다. 물리는 1/120초 단위로 계산하고 전차의 직전 자세와 현재 자세를 보간해 화면에 보이는 움직임을 부드럽게 했습니다.</p>
-          <p>한 프레임에서 처리하는 물리 계산을 최대 30회에서 6회로 줄였습니다. 한 번에 따라잡을 수 있는 시간은 50ms로 줄지만, 그만큼 다음 화면과 입력 처리가 물리 계산을 기다리는 부담을 줄입니다.</p>
+          <summary>120Hz 고정 물리와 렌더링 보간</summary>
+          <p>물리를 120Hz로 고정해 프레임 간격과 무관하게 이동·충돌을 계산합니다. 직전 틱과 현재 틱의 전차 자세를 보간해 렌더링했습니다.</p>
+          <p>프레임당 물리 계산 상한을 30틱에서 6틱(50ms)으로 낮췄습니다. 밀린 시간을 한 번에 처리하는 대신 입력과 렌더링 지연을 줄였습니다.</p>
         </details>
         <details>
           <summary>렌더링 호출 최적화</summary>
-          <p>조준선과 디버그 선을 각각 전송하면 선이 늘어날 때마다 그리기 호출도 늘어납니다. 정점을 한 번에 전송하고 같은 색끼리 묶어 그렸습니다. 바닥도 반복 배치한 모델을 하나의 평면으로 바꿔 반복 호출을 줄였습니다.</p>
-          <p>그림자 맵과 HDR 장면에 데칼·파티클을 합성하고, 블룸과 톤 매핑, 렌즈 효과를 거쳐 마지막에 조준 UI를 그립니다. <a href="#sub-gpu-passes">여섯 렌더 단계 보기</a></p>
+          <p>조준선·디버그 선의 정점을 한 번에 전달하고 색상별로 배치 렌더링했습니다. 바닥도 단일 평면으로 변경해 드로우 콜을 줄였습니다.</p>
+          <p>그림자 맵, HDR 씬, 데칼·파티클, 블룸·톤매핑, 렌즈 효과, 조준 UI 순으로 렌더링합니다. <a href="#sub-gpu-passes">6개 렌더 패스 보기</a></p>
         </details>
-        <p><strong>회고</strong>　평균 FPS만으로는 느린 프레임에서 무슨 일이 겹쳤는지 놓치기 쉽습니다. 다음에는 같은 교전 장면에서 틱 상한과 선 묶기만 각각 바꿔 프레임 시간의 상위 5%와 조작 지연을 비교하겠습니다.</p>
+        <p><strong>회고</strong>　동일 교전 장면에서 물리 틱 상한과 배치 렌더링을 각각 변경해 p95 프레임 시간 및 입력 지연을 비교할 계획입니다.</p>
         <a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/commit/b8346de9e">성능 개선 커밋 ↗</a>
         <a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/blob/main/docs/junDevLog-2026-12-05.md">위임 범위와 개발 로그 ↗</a>
       </div>
-      <p class="hero-desc">
-        Git 커밋 이력, 정적 지식 그래프(<code>graphify</code>), 개발·성능 로그를 바탕으로
-        코드 구조와 6패스 GPU 파이프라인, 구현 기술 22개와 문제 해결 사례 12건을 정리했습니다.
-      </p>
+      <p class="hero-desc">Git 커밋, 코드 의존성 그래프(<code>graphify</code>), 개발·성능 로그를 기반으로 6개 렌더 패스, 구현 기술 22개, 트러블슈팅 12건을 정리했습니다.</p>
       <div class="meta-strip">
         <span class="meta-chip"><strong>팀원</strong> 변준영(게임 로직·물리·AI·도구·에셋·실씬 렌더/최적화) · 박재성(렌더 라이브러리 코어)</span>
         <span class="meta-chip"><strong>스택</strong> C++23 · OpenGL · GLSL · GLFW · GLEW · Assimp · GLM · XAudio2 · ImGui</span>
@@ -1130,18 +1123,13 @@ footer {
       <div class="sec-header">
         <div class="sec-title-wrap">
           <span class="sec-index">01</span>
-          <h2>코드베이스 아키텍처 &amp; Graphify 분석</h2>
+          <h2>코드 구조 및 Graphify 분석</h2>
         </div>
         <span class="sec-tag">86 Source Files · AST 88% Extracted · 0 Import Cycles</span>
       </div>
 
       <h3 class="subsec" id="sub-modules">1.1 모듈 구조와 의존 방향</h3>
-      <p>
-        게임 로직(<code>src/game</code>, 변준영)과 렌더 라이브러리(<code>src/render</code>, 박재성)는 서로의 내부 헤더를 직접 포함하지 않습니다.
-        양쪽 모듈은 <code>src/shared/RenderBridge.h</code>의 순수 값 타입(<code>RenderFrameSnapshot</code>, <code>FXEvent</code>, <code>PresentedView</code>, <code>OBB</code>)으로만
-        데이터를 주고받습니다. <code>src/main.cpp</code>가 프레임 루프와 렌더 효과 연동을 조립하고, <code>src/tmpBoxing/</code>이
-        스냅샷을 받아 실제 Meshy 모델·바닥 POM·2패스 반투명·배치 드로우로 출력합니다.
-      </p>
+      <p>게임 로직(<code>src/game</code>, 변준영)과 렌더 라이브러리(<code>src/render</code>, 박재성)는 <code>src/shared/RenderBridge.h</code>의 데이터 타입(<code>RenderFrameSnapshot</code>, <code>FXEvent</code>, <code>PresentedView</code>, <code>OBB</code>)으로 통신합니다. <code>src/main.cpp</code>에서 프레임 루프와 렌더 효과를 연동하고, <code>src/tmpBoxing/</code>에서 Meshy 모델·바닥 POM·2패스 반투명·배치 렌더링을 처리합니다.</p>
 
       <div class="table-wrap">
         <table>
@@ -1152,7 +1140,7 @@ footer {
               <th style="text-align:right">파일 수</th>
               <th style="text-align:right">코드 줄 수</th>
               <th>담당 (Git 기준)</th>
-              <th>핵심 책임 및 구성 요소</th>
+              <th>주요 기능</th>
             </tr>
           </thead>
           <tbody>
@@ -1276,19 +1264,13 @@ footer {
         </svg>
       </div>
 
-      <h3 class="subsec" id="sub-graphify">1.2 Graphify 정적 지식 그래프 분석</h3>
-      <p>
-        <code>src/</code>와 <code>tools/editor/src/</code> 86개 소스를 <code>graphify</code>로 분석한 결과
-        <strong>2,772개 노드 · 5,261개 엣지 · 165개 커뮤니티</strong>(실효 147개)가 도출되었고, 순환 임포트는 <strong>0건</strong>입니다.
-        엣지의 88%(4,621건)는 AST 정적 추출(<code>EXTRACTED</code>), 12%(640건)는 추정(<code>INFERRED</code>, 평균 신뢰도 0.85)입니다.
-        게임 상태가 <code>ArenaScene</code>에 모이고, 화면 출력이 <code>RenderFrameSnapshot</code>을 거쳐 <code>PreviewRenderer</code>로 전달되는
-        단방향 파이프라인이 상위 허브(God Nodes) 차수에 그대로 나타납니다.
-      </p>
+      <h3 class="subsec" id="sub-graphify">1.2 Graphify 정적 코드 의존성 그래프 분석</h3>
+      <p><code>src/</code> 및 <code>tools/editor/src/</code>의 소스 86개를 <code>graphify</code>로 분석했습니다. <strong>노드 2,772개 · 엣지 5,261개 · 클러스터 165개</strong>(유효 147개), 순환 임포트 <strong>0건</strong>. 엣지의 88%(4,621개)는 AST 추출(<code>EXTRACTED</code>), 12%(640개)는 추정(<code>INFERRED</code>, 평균 신뢰도 0.85)입니다. 주요 데이터 흐름은 <code>ArenaScene</code> → <code>RenderFrameSnapshot</code> → <code>PreviewRenderer</code>입니다.</p>
 
       <div class="grid-2">
         <div class="card">
           <div class="card-title">
-            <span>핵심 허브 노드 (God Nodes Top 10)</span>
+            <span>핵심 허브 노드 (주요 노드 Top 10)</span>
             <span class="badge b-jun">연결 엣지 수 기준</span>
           </div>
           <div id="godNodesBars"></div>
@@ -1318,7 +1300,7 @@ footer {
         </div>
       </div>
 
-      <h3 class="subsec" id="sub-figures-arch">1.3 아키텍처 · 커밋 · 코드 규모 시각화</h3>
+      <h3 class="subsec" id="sub-figures-arch">1.3 모듈 구조·커밋·코드량</h3>
       <div class="grid-3">
         <figure class="figure-card" style="margin:0;">
           <div class="figure-stage" onclick="openLightbox('chaos-tank-arena-assets/fig1_architecture.png', '그림 1. 모듈 구조와 의존 방향 (graphify 분석 + 소스 확인)')">
@@ -1332,7 +1314,7 @@ footer {
             <img src="chaos-tank-arena-assets/fig4_commits.png" alt="일자별 커밋 수" loading="lazy">
             <span class="figure-zoom-hint">클릭 확대</span>
           </div>
-          <figcaption class="figure-cap"><strong>그림 4. 일자별 커밋 추이</strong> — 11/29~30 통합(24), 12/03 라이브 에디터·코믹 물리(22), 12/04 POM·렌더 병합(22)</figcaption>
+          <figcaption class="figure-cap"><strong>그림 4. 일자별 커밋 추이</strong> — 11/29~30 통합(24), 12/03 라이브 에디터·회전 점프 물리(22), 12/04 POM·렌더 병합(22)</figcaption>
         </figure>
         <figure class="figure-card" style="margin:0;">
           <div class="figure-stage" onclick="openLightbox('chaos-tank-arena-assets/fig5_loc.png', '그림 5. 영역별 코드 규모 (총 22,941줄)')">
@@ -1351,7 +1333,7 @@ footer {
       <div class="sec-header">
         <div class="sec-title-wrap">
           <span class="sec-index">02</span>
-          <h2>프레임 루프 &amp; 그래픽스 파이프라인</h2>
+          <h2>프레임 루프와 렌더링 파이프라인</h2>
         </div>
         <span class="sec-tag">120Hz Fixed-Timestep · 6 GPU Passes · Direct Pipeline Engineering</span>
       </div>
@@ -1390,10 +1372,8 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
         </figure>
       </div>
 
-      <h3 class="subsec" id="sub-gpu-passes">2.2 인터랙티브 6단계 GPU 렌더 패스 인스펙터</h3>
-      <p style="margin-top:0;color:var(--text-muted);font-size:0.88rem;">
-        각 패스를 선택하면 <strong>렌더 라이브러리 코어(박재성)</strong>와 <strong>실제 씬 렌더링·셰이더·연출·최적화(변준영)</strong>의 경계와 OpenGL 상태를 확인할 수 있습니다.
-      </p>
+      <h3 class="subsec" id="sub-gpu-passes">2.2 GPU 렌더 패스 6단계</h3>
+      <p style="margin-top:0;color:var(--text-muted);font-size:0.88rem;">패스별 <strong>렌더 라이브러리(박재성)</strong>와 <strong>씬 렌더링·셰이더·최적화(변준영)</strong>의 구현 범위 및 OpenGL 상태입니다.</p>
 
       <div class="pipeline-rail" id="pipelineRail" role="tablist" aria-label="GPU 렌더 패스">
         <button class="pass-btn active" data-pass="0" type="button">
@@ -1430,11 +1410,8 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
 
       <div class="pass-detail" id="passDetail"></div>
 
-      <h3 class="subsec" id="sub-my-render">2.3 렌더링 파이프라인 내 변준영 직접 구현·개선 영역</h3>
-      <p style="margin-top:0;color:var(--text-muted);font-size:0.88rem;">
-        역할 분담상 게임 로직을 맡았지만, 실제 화면을 완성하고 교전 프레임을 방어하는 과정에서 <strong>6개 GPU 패스 전 구간</strong>에 걸쳐
-        아래 렌더링·셰이더·최적화 작업을 직접 구현하고 커밋으로 검증했습니다.
-      </p>
+      <h3 class="subsec" id="sub-my-render">2.3 직접 구현한 렌더링 기능</h3>
+      <p style="margin-top:0;color:var(--text-muted);font-size:0.88rem;">게임 로직 외에 <strong>6개 GPU 패스</strong>의 렌더링·셰이더·최적화도 직접 구현했습니다. 아래 커밋에 작업 기록을 정리했습니다.</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -1462,12 +1439,12 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
             </tr>
             <tr>
               <td><strong>PASS 02-C<br>2패스 반투명 &amp;<br>모션 블러 잔상</strong></td>
-              <td>줌 시 <code>TankRenderFilter</code>로 포신만 불투명 분리하고 카메라-표적 사이 차폐물만 2패스 <code>α=0.14</code>(<code>glDepthMask(GL_FALSE)</code>) 처리. 뷰 공간 깊이 기반 가림 컬링으로 점프대 오숨김 해결. 가속 비례 Catmull-Rom Hermite 곡선(<code>motionBlurCurve</code>), HDR 주황 <code>(2.6, 1.75, 0.85)</code> 코믹 비행 잔상, 메가탄 6장 잔상, 조준 슬로우 시 잔상 자동 해제, 잔상 포탑 현재 조준 고정.</td>
+              <td>줌 시 <code>TankRenderFilter</code>로 포신만 불투명 분리하고 카메라-표적 사이 차폐물만 2패스 <code>α=0.14</code>(<code>glDepthMask(GL_FALSE)</code>) 처리. 뷰 공간 깊이 기반 가림 컬링으로 점프대 오숨김 해결. 가속 비례 Catmull-Rom Hermite 곡선(<code>motionBlurCurve</code>), HDR 주황 <code>(2.6, 1.75, 0.85)</code> 회전 비행 잔상, 메가탄 6장 잔상, 슬로 모션 조준 시 잔상 자동 해제, 잔상 포탑 현재 조준 고정.</td>
               <td><code>064d991</code> · <code>8a0b9a5</code> · <code>901c849</code> · <code>f66ccbc</code> · <code>8fd17de</code> · <code>de9f6ac</code> · <code>2054986</code></td>
             </tr>
             <tr>
               <td><strong>PASS 02~05<br>렌더 모듈 통합<br>&amp; 연출 조합</strong></td>
-              <td>박재성 렌더 라이브러리 API를 <code>main.cpp</code>에서 게임플레이 이벤트와 연동: 줌 시 <code>Skybox::setIntensity(0.72)</code>, 코믹 비행 추적 영구 점광원(<code>DynamicLightPool</code>), 비행 중 <code>BloomSettings::strength</code> +0.55 동적 상승, <code>CameraController</code> FOV <code>easeOutExpo</code>·<code>Sinc</code> 렌즈 킥, 탄종별 띠 연기(<code>emitSmogTrails</code>)·적 사망 2.4초 스모그(<code>emitDeathSmog</code>)·월드 시간 연동 부유 먼지 320개(<code>AmbientDust</code>).</td>
+              <td>박재성 렌더 라이브러리 API를 <code>main.cpp</code>에서 게임플레이 이벤트와 연동: 줌 시 <code>Skybox::setIntensity(0.72)</code>, 회전 비행 추적 영구 점광원(<code>DynamicLightPool</code>), 비행 중 <code>BloomSettings::strength</code> +0.55 동적 상승, <code>CameraController</code> FOV <code>easeOutExpo</code>·<code>Sinc</code> 렌즈 킥, 탄종별 띠 연기(<code>emitSmogTrails</code>)·적 사망 2.4초 스모그(<code>emitDeathSmog</code>)·월드 시간 연동 부유 먼지 320개(<code>AmbientDust</code>).</td>
               <td><code>dcd5e4e</code> · <code>ccda0f6</code> · <code>6d74c95</code> · <code>c9ccfe8</code> · <code>7e05957</code> · <code>2054986</code><br><code>src/main.cpp</code>, <code>AmbientDust.h</code></td>
             </tr>
             <tr>
@@ -1479,13 +1456,13 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
         </table>
       </div>
 
-      <h3 class="subsec" id="sub-shaders">2.4 셰이더 &amp; GPU 리소스 바인딩 맵</h3>
+      <h3 class="subsec" id="sub-shaders">2.4 셰이더와 GPU 리소스 바인딩</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>셰이더 경로</th>
-              <th>담당 / 소비자</th>
+              <th>담당 / 사용 모듈</th>
               <th>핵심 기능 및 유니폼 / 바인딩</th>
             </tr>
           </thead>
@@ -1552,7 +1529,7 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
       <div class="sec-header">
         <div class="sec-title-wrap">
           <span class="sec-index">03</span>
-          <h2>각 기능 구현 기술 세부사항</h2>
+          <h2>주요 구현 기술</h2>
         </div>
         <span class="sec-tag">22 Core Techniques · Git-Verified Attribution</span>
       </div>
@@ -1580,10 +1557,7 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
             <span>모션 블러 Catmull-Rom 접선 Hermite 곡선</span>
             <span class="badge b-jun">변준영 · PreviewRenderer::motionBlurCurve</span>
           </div>
-          <p style="margin:0 0 0.7rem;font-size:0.84rem;color:var(--text-muted);">
-            정규화 입력 <code>x ∈ [0, 1]</code>은 차체 가속도·코믹 비행·대시 충전·폭발 대시 중 최댓값을 사용합니다.
-            평상시 잔상은 12%로 억제해 시인성을 지키고, 급가속·폭발 대시 구간(0.65→1.0)에서 0.95→1.70으로 가파르게 증폭합니다. 조준 슬로우 진입 시에는 0으로 꺼집니다.
-          </p>
+          <p style="margin:0 0 0.7rem;font-size:0.84rem;color:var(--text-muted);">가속도, 비행, 대시 충전, 폭발 대시의 최댓값을 <code>x ∈ [0, 1]</code> 입력으로 사용합니다. 평상시 잔상 12%, 급가속 구간(0.65→1.0)은 0.95→1.70으로 증가하고 슬로 모션 조준 시에는 0입니다.</p>
           <svg id="blurCurveSvg" viewBox="0 0 460 205" style="width:100%;height:auto;display:block;background:var(--bg-code);border:1px solid var(--border);border-radius:8px;"></svg>
         </div>
 
@@ -1618,17 +1592,13 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
       <div class="sec-header">
         <div class="sec-title-wrap">
           <span class="sec-index">04</span>
-          <h2>구현 중 어려웠던 점과 해결 방법</h2>
+          <h2>트러블슈팅 및 성능 분석</h2>
         </div>
         <span class="sec-tag">변준영 실측 로그(perf-warnings) + 트러블슈팅 사례 12건</span>
       </div>
 
-      <h3 class="subsec" id="sub-perf-log">4.1 교전 프레임 드랍 실측 분석 (<code>log/perf-warnings-2026-12-05.log</code>)</h3>
-      <p>
-        변준영이 직접 제작한 라이브 에디터 성능 경고 모니터(<code>PerfWarnings.cpp</code>)로
-        2026-12-05 18:19:40~18:20:28(48초, 개체 42개) 교전 구간을 계측해 자동 기록한 72줄(<code>ENTER</code> 38건 · <code>END</code> 34건)의 실측 데이터입니다.
-        경고 기준은 <code>FPS &lt; 45</code>(1초 지속), <code>p95_ms &gt; 25ms</code>, <code>max_ms &gt; 50ms</code>, <code>physics_ticks &gt; 4</code>입니다.
-      </p>
+      <h3 class="subsec" id="sub-perf-log">4.1 교전 프레임 드롭 실측 분석 (<code>log/perf-warnings-2026-12-05.log</code>)</h3>
+      <p><code>PerfWarnings.cpp</code>로 2026-12-05 18:19:40~18:20:28(48초, 개체 42개) 교전 성능을 기록했습니다. 72줄(<code>ENTER</code> 38건, <code>END</code> 34건). 경고 기준: <code>FPS &lt; 45</code>(1초 지속), <code>p95_ms &gt; 25ms</code>, <code>max_ms &gt; 50ms</code>, <code>physics_ticks &gt; 4</code>.</p>
 
       <div class="kpi-grid" style="margin-bottom:1rem;">
         <div class="kpi" style="--accent: var(--crimson)">
@@ -1678,7 +1648,7 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
         ③ <strong>후속 5~9단계 후보</strong>: 그림자 유니폼 위치 캐싱 · 파티클 예산 제어 · 틱당 충돌체 1회 수집 및 BT 사전 변환 · 텔레메트리 작업 스레드 분리 · GPU 인스턴싱.
       </div>
 
-      <h3 class="subsec" id="sub-casebook">4.2 개발 과정 트러블슈팅 사례 12건 (증상 → 원인 → 해결 → 근거)</h3>
+      <h3 class="subsec" id="sub-casebook">4.2 트러블슈팅 12건 (증상 → 원인 → 해결 → 근거)</h3>
       <div class="filter-bar">
         <div class="filter-pills" id="caseFilters">
           <button class="pill-btn active" data-cat="all" type="button">전체 (12)</button>
@@ -1700,28 +1670,24 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
       <div class="sec-header">
         <div class="sec-title-wrap">
           <span class="sec-index">05</span>
-          <h2>개발 도구 · Git 기준 역할 · 개발 타임라인</h2>
+          <h2>개발 도구·담당 역할·이력</h2>
         </div>
         <span class="sec-tag">Live Editor v1 · Procedural Dungeon · 91 Commits</span>
       </div>
 
-      <h3 class="subsec" id="sub-live-editor">5.1 별도 프로세스 라이브 에디터 &amp; 맵 파이프라인</h3>
+      <h3 class="subsec" id="sub-live-editor">5.1 별도 프로세스 라이브 에디터</h3>
       <div class="grid-2" style="margin-bottom:1.2rem;">
         <div class="card">
           <div class="card-title">
             <span><code>ChaosLiveEditor.exe</code> 프로토콜 v1 (4,847 LOC)</span>
             <span class="badge b-jun">변준영 · live/*.json · 0.25s</span>
           </div>
-          <p style="margin:0 0 0.65rem;font-size:0.86rem;color:var(--text-muted);">
-            게임 창에 ImGui를 넣지 않고 별도 프로세스로 분리해 게임 프레임과 입력을 보호했습니다.
-            소켓 대신 <code>live/telemetry.json</code> · <code>tuning.json</code> · <code>commands.json</code>만
-            원자적 임시 파일 교체(<code>MoveFileExW</code>)와 단조 증가 <code>seq</code>로 주고받습니다.
-          </p>
+          <p style="margin:0 0 0.65rem;font-size:0.86rem;color:var(--text-muted);">게임과 ImGui 에디터를 별도 프로세스로 분리했습니다. 소켓 대신 <code>live/telemetry.json</code>, <code>tuning.json</code>, <code>commands.json</code>을 <code>MoveFileExW</code>로 원자적 교체하고 증가하는 <code>seq</code>로 동기화합니다.</p>
           <ul style="margin:0;padding-left:1.15rem;font-size:0.84rem;">
             <li><strong>성능 &amp; 경고 로그</strong>: FPS·avg·p95·max·물리 틱 모니터링, 임계 초과 시 <code>log/perf-warnings-YYYY-MM-DD.log</code> 자동 기록</li>
             <li><strong>수치(24종) &amp; 곡선</strong>: 게임이 <code>param_defs</code>를 공개해 슬라이더 자동 생성. 최대 16점 Catmull-Rom / Monotone 스플라인(<code>EaseSpline</code>) 실시간 반영</li>
             <li><strong>개체 · BT · 맵</strong>: 개체 이동/생성/제거, <code>enemy_bt.json</code> 편집·활성 노드 녹색 강조(<code>reload_bt</code>), <code>arena.json</code> 평면도·순찰 스플라인 편집(<code>reload_map</code>)</li>
-            <li><strong>원클릭 아레나 재컴파일</strong>: 맵·BT 저장 → <code>quit_game</code> → <code>vswhere</code> MSBuild 실행 → 성공 시 게임 자동 재실행</li>
+            <li><strong>맵 재컴파일 및 게임 재실행</strong>: 맵·BT 저장 → <code>quit_game</code> → <code>vswhere</code> MSBuild 실행 → 성공 시 게임 자동 재실행</li>
           </ul>
         </div>
 
@@ -1736,7 +1702,7 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
         </figure>
       </div>
 
-      <h3 class="subsec" id="sub-contrib">5.2 Git 커밋 대조 역할 분담 · 정적 감사 · 개발 타임라인</h3>
+      <h3 class="subsec" id="sub-contrib">5.2 Git 커밋 대조 역할 분담 · 정적 분석 · 개발 타임라인</h3>
       <div class="grid-2" style="margin-bottom:1.1rem;">
         <div class="card">
           <div class="card-title">
@@ -1745,8 +1711,8 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
           </div>
           <div style="font-size:0.85rem;">
             <p style="margin:0 0 0.65rem;"><span class="badge b-jun">변준영</span> <strong>77커밋(84.6%) · 약 19,000줄</strong><br>
-            • <strong>게임 로직·물리·AI·사운드</strong>: 120Hz 고정 틱/보간, 타이틀~승패/일시정지 루프, 계층 탱크, 15축 SAT·OBB·코믹 회전·벽타기, 트릭샷·메가탄·유도 미사일, 스프링 스플라인 카메라·<code>keepSubjectInFrame</code>, JSON 행동 트리(<code>EnemyBt</code>)·적 3종·순찰 스플라인, XAudio2 사운드.<br>
-            • <strong>에셋·실씬 렌더링·최적화</strong>: Meshy 전차·적·맵/잔해 소품 8종·VFX 2종 반입/정규화/실제 씬 적용, 바닥 단일 평면 POM(<code>floor.vs·fs</code>, 408→1 드로우콜), 2패스 반투명·깊이 가림 컬링, 배치 드로우·프러스텀 컬링·유니폼 캐싱, 모션 블러 곡선·HDR 잔상, 그림자 72m 추종·확산광 통일, 스모그·먼지 연출, 직교 2D <code>GameHud</code>.<br>
+            • <strong>게임 로직·물리·AI·사운드</strong>: 120Hz 고정 틱/보간, 타이틀~승패/일시정지 루프, 계층 탱크, 15축 SAT·OBB·회전 점프·벽타기, 트릭샷·메가탄·유도 미사일, 스프링 스플라인 카메라·<code>keepSubjectInFrame</code>, JSON 행동 트리(<code>EnemyBt</code>)·적 3종·순찰 스플라인, XAudio2 사운드.<br>
+            • <strong>에셋·씬 렌더링·최적화</strong>: Meshy 전차·적·맵/잔해 소품 8종·VFX 2종 반입/정규화/실제 씬 적용, 바닥 단일 평면 POM(<code>floor.vs·fs</code>, 408→1 드로우콜), 2패스 반투명·깊이 가림 컬링, 배치 드로우·프러스텀 컬링·유니폼 캐싱, 모션 블러 곡선·HDR 잔상, 그림자 72m 추종·확산광 통일, 스모그·먼지 연출, 직교 2D <code>GameHud</code>.<br>
             • <strong>도구·로그·통합</strong>: ImGui 라이브 에디터(4.8k줄), 웹 맵 에디터, 시드 4817 던전 생성기, 전체 개발 로그(<code>junDevLog</code>) 및 성능 경고 로그 수집·분석.</p>
             <p style="margin:0;"><span class="badge b-park">박재성</span> <strong>14커밋(15.4%) · 약 3,900줄</strong><br>
             • 최초 프레임워크 제작 및 <code>src/render/</code> 렌더 라이브러리 구축: <code>Skybox</code>, <code>ShadowMap</code>(2048² PCF·바이어스), <code>Bloom</code>(1/4 핑퐁 블러·톤맵), <code>ParticleSystem</code>/<code>ParticleFx</code>(4096 인스턴싱)·<code>ParticleTextures</code>(128² 절차 스프라이트), <code>DynamicLightPool</code>(free-list·세대 핸들·UBO), <code>TexturedModel</code>(다중 텍스처·접선 노멀맵), <code>ScorchDecals</code>, <code>ScreenVignette</code>, <code>CameraController</code>·<code>Easing.h</code>, FX 피격 금속/콘크리트 메시 파편용 <code>PropModels</code>·<code>PropDebris</code>, 초기 연결 및 렌더 브랜치 병합(<code>94fceef</code>).</p>
@@ -1755,7 +1721,7 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
 
         <div class="card">
           <div class="card-title">
-            <span>정적 감사 및 구조적 주의점</span>
+            <span>정적 분석 및 구조적 주의점</span>
             <span class="badge b-warn">아키텍처 회고</span>
           </div>
           <ul style="margin:0;padding-left:1.15rem;font-size:0.84rem;">
@@ -1773,7 +1739,7 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
             <tr>
               <th style="width:115px">기간</th>
               <th style="width:75px;text-align:right">커밋</th>
-              <th>주요 마일스톤 및 구현 내용</th>
+              <th>주요 구현 내용</th>
             </tr>
           </thead>
           <tbody>
@@ -1782,7 +1748,7 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
             <tr><td><strong>11/29 ~ 11/30</strong></td><td class="num">24</td><td>CP03 공용 프레임 연결(PR #2) · CP04 15축 SAT 접촉 물리 · CP05 적 BT · CP06 호버 적·직교 HUD · 타이틀~승패 루프 · <strong>박재성 렌더 라이브러리 8커밋</strong></td></tr>
             <tr><td><strong>12/03</strong></td><td class="num">22</td><td>별도 프로세스 라이브 에디터, 런타임 JSON 맵·BT 해석기, 카메라 화면 이탈 해결(<code>keepSubjectInFrame</code>), 과장 코믹 넉백·벽타기, <strong>변준영 Meshy 소품 8종·호버 적·드럼 파편 반입 및 씬 적용</strong> (PR #3)</td></tr>
             <tr><td><strong>12/04</strong></td><td class="num">22</td><td>바닥 전용 평면 POM(408→1 드로우콜), 프러스텀 컬링·배치 드로우, 공용 파일 원복 및 적 상속 분리, 확산광·그림자 광원 통일, <strong>박재성 이펙트 5커밋 병합</strong>(스프라이트·데칼·비네팅·피격 파편), 에디터 스플라인·순찰 스플라인·재컴파일</td></tr>
-            <tr><td><strong>12/05</strong></td><td class="num">8</td><td>240×300m 절차 생성 던전(시드 4817, 12방·경사로 12·적 18), 깃발 승리 루프, 메가탄·유도 미사일·폭발 대시 회전 점프, XAudio2 사운드·슬로우 감속, 일시정지, 교전 프레임 드랍 1~4단계 최적화, 성능 경고 로그</td></tr>
+            <tr><td><strong>12/05</strong></td><td class="num">8</td><td>240×300m 절차 생성 던전(시드 4817, 12방·경사로 12·적 18), 깃발 승리 루프, 메가탄·유도 미사일·폭발 대시 회전 점프, XAudio2 사운드·슬로우 감속, 일시정지, 교전 프레임 드롭 1~4단계 최적화, 성능 경고 로그</td></tr>
           </tbody>
         </table>
       </div>
@@ -1891,13 +1857,13 @@ const passes = [
   },
   {
     title: 'PASS 04 · 1/4 해상도 HDR 블룸 & 톤맵 합성 (Bloom::EndFrame)',
-    owner: '코어(Bloom FBO/블러/톤맵): 박재성 · 코믹 비행 동적 강도/HDR 잔상 연동: 변준영',
+    owner: '코어(Bloom FBO/블러/톤맵): 박재성 · 회전 비행 동적 강도/HDR 잔상 연동: 변준영',
     desc: 'HDR FBO에서 밝기 임계값을 넘는 픽셀을 추출해 1/4 해상도 핑퐁 버퍼에서 수평·수직 가우시안 블러를 수행한 뒤 원본과 합성·톤맵·감마 보정합니다.',
     bullets: [
       '[박재성] 1/4 크기 핑퐁 FBO 분리 가우시안 블러, softKnee 밝기 추출, 노출·톤맵·감마 보정 파이프라인 구현',
-      '[변준영] 코믹 비행 잔상 색을 임계값 초과 HDR 주황(2.6, 1.75, 0.85)으로 설계하고, 비행 중 BloomSettings::strength를 +0.55까지 동적 상승(10/s) 후 복귀(3/s) 연동'
+      '[변준영] 회전 비행 잔상 색을 임계값 초과 HDR 주황(2.6, 1.75, 0.85)으로 설계하고, 비행 중 BloomSettings::strength를 +0.55까지 동적 상승(10/s) 후 복귀(3/s) 연동'
     ],
-    myTouch: '변준영 직접 구현: HDR 초과 잔상 색 설계 및 main.cpp 코믹 비행 중 블룸 강도 동적 램프(ccda0f6)',
+    myTouch: '변준영 직접 구현: HDR 초과 잔상 색 설계 및 main.cpp 회전 비행 중 블룸 강도 동적 램프(ccda0f6)',
     shaders: 'bloomQuad.vs + bloomBright.fs → bloomBlur.fs(Ping-Pong) → bloomComposite.fs',
     glState: 'HDR FBO 해제 → 1/4 FBO A/B 교대 → Default Framebuffer 출력 · Depth Test OFF',
     files: 'src/render/Bloom.cpp · src/main.cpp'
@@ -1997,12 +1963,12 @@ const features = [
   },
   {
     cat: 'gfx', owner: 'both', ownerLabel: '박재성(코어) · 변준영(연동)',
-    title: '4. HDR 블룸 & 코믹 비행 글로우',
-    summary: '부동소수점 HDR FBO에서 밝은 픽셀을 1/4 해상도 버퍼로 추출·핑퐁 가우시안 블러 후 톤맵 합성하고, 코믹 비행에 동적 연동했습니다.',
+    title: '4. HDR 블룸 & 회전 비행 글로우',
+    summary: '부동소수점 HDR FBO에서 밝은 픽셀을 1/4 해상도 버퍼로 추출·핑퐁 가우시안 블러 후 톤맵 합성하고, 회전 비행에 동적 연동했습니다.',
     formula: 'HDR 잔상 = vec3(2.6, 1.75, 0.85) > threshold  |  비행 중 strength += 0.55 (10/s↑, 3/s↓)',
     details: [
       '박재성: 1/4 크기 핑퐁 FBO 수평/수직 가우시안 블러, softKnee 추출, 노출·톤맵·감마 보정 구현(2ba40e4)',
-      '변준영: 임계값 초과 HDR 주황 잔상 설계 및 main.cpp에서 코믹 비행 중 블룸 강도 동적 상승 연동(8fd17de, ccda0f6)'
+      '변준영: 임계값 초과 HDR 주황 잔상 설계 및 main.cpp에서 회전 비행 중 블룸 강도 동적 상승 연동(8fd17de, ccda0f6)'
     ],
     files: ['src/render/Bloom.cpp', 'assets/shaders/bloom/*', 'src/main.cpp']
   },
@@ -2020,11 +1986,11 @@ const features = [
   {
     cat: 'gfx', owner: 'both', ownerLabel: '박재성(코어) · 변준영(연동)',
     title: '6. 동적 점광원 풀 (DynamicLightPool · std140 UBO)',
-    summary: '최대 16개 점광원을 free-list와 세대 핸들로 관리해 UBO(binding 3)로 공유하고, 폭발·코믹 비행 광원을 연동했습니다.',
+    summary: '최대 16개 점광원을 free-list와 세대 핸들로 관리해 UBO(binding 3)로 공유하고, 폭발·회전 비행 광원을 연동했습니다.',
     formula: 'Handle = (slot, generation)  |  std140 UBO binding=3 (TTL 감쇠 + 영구광 Allocate/Free)',
     details: [
       '박재성: O(1) free-list 할당·회수, 만료 핸들 재사용 방지 세대 번호, TTL 감쇠 및 나무통 폭발 전용 광원(80ca58d, ce4516e)',
-      '변준영: 코믹 비행 중 플레이어를 추적하는 영구 주황 점광원(ttl=0, 반경 7.5m)을 Allocate/Get/Free로 연동(6d74c95)'
+      '변준영: 회전 비행 중 플레이어를 추적하는 영구 주황 점광원(ttl=0, 반경 7.5m)을 Allocate/Get/Free로 연동(6d74c95)'
     ],
     files: ['src/render/DynamicLightPool.cpp', 'src/render/shaders/DynamicLights.glsl', 'src/main.cpp']
   },
@@ -2088,7 +2054,7 @@ const features = [
   },
   {
     cat: 'phys', owner: 'jun', ownerLabel: '변준영',
-    title: '12. 코믹 물리 · 정수 바퀴 회전 · 벽타기 · 착지 Slerp',
+    title: '12. 회전 점프 물리 · 정수 바퀴 회전 · 벽타기 · 착지 Slerp',
     summary: '피격·폭발·폭발 대시 시 과장된 포물선과 고정 로컬축 정수 바퀴 회전 후, 출발 자세에 가깝게 착지 정렬하도록 설계했습니다.',
     formula: 'ComicImpact { Hit, Fire, Blast, BlastDash } · 회전 완료 = 0.75 × t_flight (정수 바퀴)',
     details: [
@@ -2104,7 +2070,7 @@ const features = [
     summary: '1/120초 고정 시뮬레이션과 α 보간을 분리하고, 트릭샷 전체 슬로우와 대시 시 적 전용 감속을 계층 적용했습니다.',
     formula: 'p_render = mix(p_prev, p_curr, α)  |  q_render = slerp(q_prev, q_curr, α)  |  maxTicks = 6',
     details: [
-      '조준 슬로우(0.32 → 0.18x)는 timeScale로 틱 누적 속도만 늦춰 물리 정확도와 60fps+ 카메라 보간을 동시에 확보',
+      '슬로 모션 조준(0.32 → 0.18x)는 timeScale로 틱 누적 속도만 늦춰 물리 정확도와 60fps+ 카메라 보간을 동시에 확보',
       'Shift 대시 중에는 플레이어는 정상 속도를 유지하고 적(이동·BT·쿨다운·적 탄)만 최대 0.30배까지 감속'
     ],
     files: ['src/game/TimeManager.cpp', 'src/game/ArenaScene.cpp']
@@ -2192,7 +2158,7 @@ const features = [
     cat: 'tool', owner: 'jun', ownerLabel: '변준영',
     title: '21. 별도 프로세스 ImGui 라이브 에디터 & 핫 리로드',
     summary: '게임과 독립된 ImGui 창에서 live/*.json 원자적 파일 교환으로 24개 수치·스플라인·개체·BT·맵·빌드를 실시간 제어합니다.',
-    formula: 'write(.tmp) → MoveFileExW(REPLACE) · seq 단조 증가 · param_defs 자기 기술 UI',
+    formula: 'write(.tmp) → MoveFileExW(REPLACE) · seq 순차 증가 · param_defs 자기 기술 UI',
     details: [
       'EaseSpline(최대 16점 Catmull-Rom/Monotone)을 게임과 에디터가 헤더 공유해 곡선 평가 결과 100% 동일',
       'BuildPanel: 맵/BT 저장 → quit_game → vswhere MSBuild 백그라운드 빌드 → 성공 시 ChaosTankArena.exe 자동 재실행'
@@ -2307,7 +2273,7 @@ renderFeatures();
     <polygon points="${area}" fill="url(#blurGrad)"/>
     <polyline points="${pts.join(' ')}" fill="none" stroke="#f59e0b" stroke-width="2.6"/>
     ${dots}
-    <text x="${W/2}" y="${H-1}" text-anchor="middle" fill="#6f7887" font-size="10">정규화 가속/비행 입력 (0 = 평상시 주행 → 1 = 코믹 비행/폭발 대시)</text>
+    <text x="${W/2}" y="${H-1}" text-anchor="middle" fill="#6f7887" font-size="10">정규화 가속/비행 입력 (0 = 평상시 주행 → 1 = 회전 비행/폭발 대시)</text>
   `;
 })();
 
@@ -2438,7 +2404,7 @@ renderPerfChart();
 const cases = [
   {
     cat: 'perf', tag: '성능·최적화',
-    title: '① 교전 프레임 드랍과 물리 틱 적체 (Spiral of Death)',
+    title: '① 교전 프레임 드롭과 물리 틱 적체 (Spiral of Death)',
     sym: '적 18대·폭발·연기 궤적이 겹치는 교전에서 FPS가 19.8~35까지 떨어지고 p95가 70~100ms로 급등, physics_ticks가 6틱 상한에 31회 도달.',
     why: '전투 중 11곳의 동기 콘솔 출력, 3D 디버그 선마다 개별 VBO 업로드+드로우, 프레임당 틱 상한 30회 적체, 매 프레임 창 제목 갱신.',
     fix: '1~4단계 최적화 적용: 전투 로그 GAME_COMBAT_LOG 매크로화(기본 OFF), 선 일괄 업로드·색별 묶음 드로우, 틱 상한 30→6(50ms), 창 제목 초당 4회 제한.',
@@ -2495,7 +2461,7 @@ const cases = [
   {
     cat: 'camphys', tag: '카메라·물리',
     title: '⑧ 폭발·피격 반동 비행 시 플레이어가 화면 밖으로 이탈',
-    sym: '코믹 물리 반동으로 크게 날아가면 카메라가 뒤처져 플레이어가 화면에서 사라지고, 마우스를 끝까지 올리면 외곽만 비춤.',
+    sym: '회전 점프 물리 반동으로 크게 날아가면 카메라가 뒤처져 플레이어가 화면에서 사라지고, 마우스를 끝까지 올리면 외곽만 비춤.',
     why: '카메라 추적 지연(0.38s / 3.5m)이 빠른 반동 비행을 못 따라갔고, 벽 충돌 밀어내기가 카메라를 불규칙하게 튕김.',
     fix: '반동 비행 중 추적 지연을 0.20s/1.1m로 줄이고, keepSubjectInFrame(좌우 0.40·상하 0.24 rad 최소 회전)을 렌더와 조준 기준에 동시 적용. 카메라 물리 충돌 제거.',
     ev: '커밋 9563cc8 · 7b45b17 · dev-log 2026-12-03 §1, §10'
