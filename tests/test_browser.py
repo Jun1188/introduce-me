@@ -32,6 +32,18 @@ with sync_playwright() as p:
                 is_first = page.url.endswith('#atlas')
                 assert wheel.get_attribute('data-distribution') == ('radial' if is_first else 'arc'), (width,page.url)
                 assert float(wheel.locator('.orbit-rings').evaluate('(e)=>getComputedStyle(e).opacity')) > 0
+                if page.url.split('#')[-1] in {'ai','tech','collab','record','programs'}:
+                    assert wheel.get_attribute('data-direction') == 'down-right'
+                    assert wheel.evaluate('''w=>{
+                        const box=w.querySelector('.focus-star').getBoundingClientRect();
+                        const cx=box.x+box.width/2,cy=box.y+box.height/2;
+                        return [...w.querySelectorAll('a[href]')].every(n=>{
+                            const b=n.getBoundingClientRect();
+                            return b.x+b.width/2>cx&&b.y+b.height/2>cy;
+                        });
+                    }'''), (width,page.url,'expected lower-right nodes')
+                elif not is_first:
+                    assert wheel.get_attribute('data-direction')=='up-right'
                 assert wheel.locator('.story-image').count() == 0
                 if count >= 4 or width<=820:
                     overlap = wheel.locator('a[href]').evaluate_all('''nodes => nodes.some((a,i)=>nodes.slice(i+1).some(b=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return Math.min(x.right,y.right)-Math.max(x.left,y.left)>3&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>3}))''')
