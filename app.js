@@ -276,17 +276,20 @@ const track=$('.orbit-track');
 const compact=matchMedia('(max-width:820px)');
 function layout(id,count) {
   const upper=['atlas','record','tech','collab','programs'].includes(id);
-  const radial=count>1&&(id==='atlas'||compact.matches||count>=5);
-  const radius=radial?33:64;
-  const [cx,cy]=count===0?[50,17]:count===1?[50,50]:radial?[50,44]:count===4?[25,83]:upper?[18,17]:[18,83];
+  // Only the first menu is a triangle. Every later menu keeps a side orbit.
+  const radial=id==='atlas'&&count===3;
+  const wide=count===5;
+  const radius=radial?33:wide?70:64;
+  const [cx,cy]=count===0?[50,17]:count===1?[50,50]:radial?[50,44]:wide?[15,84]:count===4?[25,83]:upper?[18,17]:[18,83];
   const pointAt=angle=>{
     const rad=angle*Math.PI/180;
     return [cx+radius*Math.cos(rad),cy+radius*Math.sin(rad)];
   };
-  const first=radial?(count===2?-145:count===4?-135:-90):count===4?-99:upper?17:-77;
-  const span=radial?(count===2?110:360-360/count):count===4?87:60;
+  const first=radial?-90:wide?-86:count===4?-99:upper?17:-77;
+  const span=radial?240:wide?82:count===4?87:60;
   const positions=count<2?[[cx,cy]]:Array.from({length:count},(_,i)=>pointAt(first+i*span/(count-1)));
   orbit.dataset.distribution=radial?'radial':'arc';
+  orbit.dataset.count=String(count);
   orbit.dataset.root=id==='atlas'?'true':'false';
   plane.style.setProperty('--cx',cx+'%');
   plane.style.setProperty('--cy',cy+'%');

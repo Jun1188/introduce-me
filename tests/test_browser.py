@@ -29,6 +29,9 @@ with sync_playwright() as p:
             if count != 1:
                 expect(copy.locator('.insight')).to_be_visible()
             if count > 1:
+                is_first = page.url.endswith('#atlas')
+                assert wheel.get_attribute('data-distribution') == ('radial' if is_first else 'arc'), (width,page.url)
+                assert float(wheel.locator('.orbit-rings').evaluate('(e)=>getComputedStyle(e).opacity')) > 0
                 assert wheel.locator('.story-image').count() == 0
                 if count >= 4 or width<=820:
                     overlap = wheel.locator('a[href]').evaluate_all('''nodes => nodes.some((a,i)=>nodes.slice(i+1).some(b=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return Math.min(x.right,y.right)-Math.max(x.left,y.left)>3&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>3}))''')
