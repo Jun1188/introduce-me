@@ -159,8 +159,8 @@ const tree={
   yutochess:['윷토체스','윷놀이에 덱빌딩과 보드 전투를 결합한 2D 전략 게임입니다.'],
   cafe:['모두의 카페','카페 직원이 되어 손님과 대화하고, 주문한 음료를 추리해 만드는 게임입니다.'],
   hub:['AI Hub','여러 AI 개발 도구와 작업 기록을 한곳에서 관리하고 PC나 AI가 바뀌어도 개발을 이어갈 수 있도록 만든 Windows 앱입니다.'],
-  community:['동아리 운영','게임개발 동아리 IDIOTS를 직접 창립하고 회장으로 활동을 기획·운영해 공동체의 규모를 키웠습니다.'],
-  events:['행사 운영','게임잼부터 전시 부스와 스태프 운영까지 맡았습니다.'],
+  community:['동아리 운영','2024년 게임 개발 동아리 IDIOTS를 창립하고 회장을 맡았습니다. Discord 구성원을 약 30명에서 약 80명으로 늘렸습니다.'],
+  events:['행사 운영','기업 탐방과 현업자 교류를 주선하고 연합 행사에서 운영과 스태프 인솔을 맡았습니다.'],
   creating:['멘토링','C++와 수학을 지도하며 어려운 개념을 이해하기 쉽게 전달하는 역량을 길렀습니다.'],
   foundation:['동아리 창립','2024년 게임을 함께 만들고 공부할 동료를 모아 IDIOTS를 창립했습니다.'],
   network:['대학 연합','다른 대학의 게임개발 동아리와 교류하여 UNIDEV 합류를 주선했습니다.'],
@@ -203,11 +203,11 @@ const details={
   handoff:'게임 규칙이 바뀔 때마다 다른 AI에 설명부터 반복하는 문제가 있었습니다. 최신 규칙과 수정 대상 코드, 직접 확인할 상황을 문서로 정리해 같은 맥락에서 개발을 이어갈 수 있도록 했습니다.',
   'chaos-tank-arena':'탱크를 조종해 적과 교전하는 3D 액션 게임입니다. 회전 점프와 공중 슬로 모션 조준이 특징이며, C++와 OpenGL로 팀 개발했습니다. 저는 게임 로직과 물리, 적 AI를 담당했습니다.',
   cafe:'카페 직원이 되어 손님과 대화하고 필요한 단서를 모아 음료를 만드는 게임입니다. Unity로 4명이 개발했으며, 저는 주문 정보를 대화와 연결하는 AI 로직을 담당했습니다.',
-  community:'2024년 IDIOTS를 창립한 뒤 회장으로 기업 탐방과 현업자 교류, 컨퍼런스·공모전의 기획부터 운영까지 주관했습니다. Discord 커뮤니티도 약 30명에서 약 80명으로 성장시켰습니다.',
+  community:'2024년 IDIOTS를 창립하고 회장으로 동아리의 운영 기반을 만들었습니다. Discord 구성원은 약 30명에서 졸업생을 포함해 약 80명으로 늘었습니다.',
   coredawn:'낮에 광물을 채굴하고 생산 시설과 방어선을 구축한 뒤 밤마다 몰려오는 적을 막는 1인칭 디펜스 게임입니다. 팀장으로 두 달간 개발을 이끌고 채굴과 전투 시스템을 구현했습니다.',
   yutochess:'윷을 던져 보드를 이동하고, 적을 만나면 덱으로 전투하는 2D 전략 게임입니다. 라운드 보상으로 덱을 강화하고 다음 라운드를 준비합니다. 기획부터 구현까지 혼자 맡았습니다.',
   creating:'2025~2026년 매 학기 C++ 전공 멘토링과 매년 선형대수학, 이산수학, 대학수학 멘토링을 진행했습니다. 멘티의 이해 수준에 맞게 설명하고, 어려운 문제를 단계별로 풀어가는 소통 역량을 길렀습니다.',
-  events:'UniJam에서는 게임잼을 진행하고 PlayX4에서는 연합 부스를 운영했습니다. GXG에서는 스태프 인솔과 현장 안내를 맡았습니다.',
+  events:'네오플·NC 기업 탐방과 현업자 네트워킹을 주선했습니다. UniJam 게임잼과 PlayX4 연합 부스를 운영했고, GXG에서는 스태프를 인솔하고 현장 안내를 맡았습니다.',
   hub:'AI마다 작업 기록이 나뉘어 개발 맥락을 반복해서 전달해야 하는 문제를 해결하고자 Windows용 AI Hub를 만들었습니다. 여러 AI 도구를 연동해 작업 인계, 공유 메모리 검색, 시스템 디버깅과 리소스 관리를 한곳에서 수행할 수 있습니다.',
 };
 const source={
@@ -224,7 +224,7 @@ const caseLinks={
   profile:[['활동 이력','#record'],['개발 기록','#activity'],['관련 링크','#contact']],
   cafe:[['기술 문서','projects/cafe.html'],['AI 설계','#orders']],
   conference:[['행사 운영 기록','#events']],
-  community:[['대학 연합 활동','#network']],
+  community:[['행사 운영','#events'],['대학 연합 활동','#network']],
   hub:[['기술 문서','projects/ai-hub.html'],['협업과 인계','projects/ai-hub.html#queue']]
 };
 const parent={profile:'about',activity:'contact',record:'activity',contact:'about'};
@@ -276,17 +276,20 @@ const track=$('.orbit-track');
 const compact=matchMedia('(max-width:820px)');
 function layout(id,count) {
   const upper=['atlas','record','tech','collab','programs'].includes(id);
-  const radial=count>1&&(id==='atlas'||compact.matches||count>=5);
-  const radius=radial?33:64;
-  const [cx,cy]=count===0?[50,17]:count===1?[50,50]:radial?[50,44]:count===4?[25,83]:upper?[18,17]:[18,83];
+  // Only the first menu is a triangle. Every later menu keeps a side orbit.
+  const radial=id==='atlas'&&count===3;
+  const wide=count===5;
+  const radius=radial?33:wide?70:64;
+  const [cx,cy]=count===0?[50,17]:count===1?[50,50]:radial?[50,44]:wide?[15,84]:count===4?[25,83]:upper?[18,17]:[18,83];
   const pointAt=angle=>{
     const rad=angle*Math.PI/180;
     return [cx+radius*Math.cos(rad),cy+radius*Math.sin(rad)];
   };
-  const first=radial?(count===2?-145:count===4?-135:-90):count===4?-99:upper?17:-77;
-  const span=radial?(count===2?110:360-360/count):count===4?87:60;
+  const first=radial?-90:wide?-86:count===4?-99:upper?17:-77;
+  const span=radial?240:wide?82:count===4?87:60;
   const positions=count<2?[[cx,cy]]:Array.from({length:count},(_,i)=>pointAt(first+i*span/(count-1)));
   orbit.dataset.distribution=radial?'radial':'arc';
+  orbit.dataset.count=String(count);
   orbit.dataset.root=id==='atlas'?'true':'false';
   plane.style.setProperty('--cx',cx+'%');
   plane.style.setProperty('--cy',cy+'%');
@@ -327,11 +330,11 @@ const graphics={
   yutochess:['route','장르|보드게임·덱빌딩','개발|Python · Pico2D','담당|1인 기획·개발'],
   cafe:['route','장르|대화형 추리','개발|Unity · C#','담당|주문·AI 대화'],
   hub:['route','환경|Windows · Electron','협업|공유 메모리·작업 인계','개발 지원|디버깅·리소스'],
-  community:['bars','Discord 초기|약 30명|30','현재 (졸업생 포함)|약 80명|80'],
+  community:['route','창립|2024년','역할|창립자·회장'],
   creating:['route','C++|매 학기','수학|매년'],
   foundation:['route','창립|2024년','역할|창립자·회장'],
   network:['route','대학 교류|연세대·KAIST','합류|UNIDEV','대표·임원|행사 기획'],
-  events:['route','UniJam|게임잼','PlayX4|연합 부스 운영','GXG|스태프 인솔'],
+  events:['route','네오플·NC|기업 탐방','UniJam|게임잼','PlayX4|연합 부스 운영','GXG|스태프 인솔'],
   profile:['route','2024|창립','2025|연합 합류','2026|행사 주최'],
   record:['route','2024|동아리 창립','2025|UNIDEV 합류','2026|기획·운영'],
   contact:['route','게임|4개 프로젝트','개인 도구|AI Hub','동아리|IDIOTS'],

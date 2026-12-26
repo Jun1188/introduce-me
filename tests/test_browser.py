@@ -29,6 +29,9 @@ with sync_playwright() as p:
             if count != 1:
                 expect(copy.locator('.insight')).to_be_visible()
             if count > 1:
+                is_first = page.url.endswith('#atlas')
+                assert wheel.get_attribute('data-distribution') == ('radial' if is_first else 'arc'), (width,page.url)
+                assert float(wheel.locator('.orbit-rings').evaluate('(e)=>getComputedStyle(e).opacity')) > 0
                 assert wheel.locator('.story-image').count() == 0
                 if count >= 4 or width<=820:
                     overlap = wheel.locator('a[href]').evaluate_all('''nodes => nodes.some((a,i)=>nodes.slice(i+1).some(b=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return Math.min(x.right,y.right)-Math.max(x.left,y.left)>3&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>3}))''')
@@ -126,6 +129,17 @@ with sync_playwright() as p:
         expect(copy).to_contain_text('게임 개발 동아리')
         expect(copy).to_contain_text('80명')
         expect(copy).to_contain_text('30명')
+        enter('community',0)
+        expect(wheel.locator('.community-growth .growth-label')).to_have_text(['약 30명','약 80명'])
+        expect(wheel.locator('.community-growth .growth-bar')).to_have_count(2)
+        assert 'ID CUP' not in copy.inner_text() and 'ID_con' not in copy.inner_text()
+        copy.get_by_role('link',name='행사 운영').click()
+        expect(copy).to_contain_text('네오플·NC')
+        expect(copy).to_contain_text('PlayX4')
+        page.keyboard.press('Escape')
+        expect(copy.locator('h1')).to_have_text('동아리 운영')
+        page.keyboard.press('Escape')
+        expect(wheel.locator('a[href="#community"]')).to_be_visible()
         page.keyboard.press('Escape')
         expect(wheel.locator('a[href="#work"]')).to_be_visible()
         enter('work',5)

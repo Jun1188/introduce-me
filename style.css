@@ -684,8 +684,7 @@ body[data-view=detail] .reading-light:before{content:"";position:absolute;z-inde
  .insight.route dd{font-size:clamp(13px,3.7vw,17px)}
 }
 
-/* Five destinations use a complete radial fan; smaller touch screens use the same
-   square coordinate system without relying on an arc whose center is off-screen. */
+/* The initial menu uses a centered triangle, followed by one side orbit. */
 .sky-wheel[data-distribution=radial] .focus-star{width:24%}
 .insight[data-key=cup] .featured{border-color:#ffdb95}
 .insight[data-key=cup] .featured :is(dt,dd){color:#ffdfa4}
@@ -743,10 +742,17 @@ body[data-view=detail] .reading-light:before{content:"";position:absolute;z-inde
 }
 .sky-wheel[data-layout=start] .focus-star:after{inset:7%}
 .sky-wheel[data-layout=start] .orbit-rings,
-.sky-wheel[data-layout=end] .orbit-rings,
-.sky-wheel[data-root=true] .orbit-rings,
+.sky-wheel[data-layout=end] .orbit-rings{opacity:0}
+.sky-wheel[data-root=true] .orbit-rings{opacity:1}
+.sky-wheel[data-root=true] .orbit-track{stroke:#9fbfd59c;stroke-width:.23}
 .sky-wheel[data-root=true] .orbit-path{opacity:0}
 .sky-wheel[data-root=true] .focus-star{width:28%}
+.sky-wheel[data-count="5"] .focus-star{width:28%}
+@media(max-width:820px){
+ .sky-wheel[data-layout=branch] .orbit-choice{width:clamp(44px,14%,64px)}
+ .sky-wheel[data-layout=branch] .orbit-choice span{font-size:13px;line-height:1.25;top:105%;max-width:min(92px,29vw)}
+ .sky-wheel[data-count="5"] .orbit-choice span{font-size:12px;max-width:min(90px,28vw)}
+}
 .sky-wheel[data-layout=end] .focus-star:has(img):after{display:none}
 .orbit-choice:has(svg) i{inset:-9%;background:radial-gradient(circle,#b4e4ff2b,#67b9ff0b 36%,transparent 68%);mix-blend-mode:normal;opacity:.8}
 .orbit-choice:has(svg) i:after{display:none}
@@ -755,3 +761,13 @@ body[data-view=detail] .reading-light:before{content:"";position:absolute;z-inde
 @keyframes light-breathe{from{opacity:.82;scale:.96}to{opacity:1;scale:1.04}}
 @keyframes node-shine{from{scale:.8;opacity:.55}40%{scale:1.32;opacity:1}to{scale:1;opacity:.84}}
 @media(prefers-reduced-motion:reduce){.sky-wheel .focus-star:before,.sky-wheel .focus-star:after,.orbit-choice i{animation:none!important}}
+
+/* Membership growth is the focal illustration, with proportional bars and no repeated event cards. */
+.story-image.community-growth{top:27%;width:92%;left:4%}
+.story-image.community-growth .growth-label{font:700 23px system-ui,sans-serif;fill:#eaf4ff}
+.story-image.community-growth .growth-bar{transform-box:fill-box;transform-origin:center bottom;animation:member-grow .82s var(--ease) .25s both}
+.story-image.community-growth .growth-bar.hot{fill:#6b552f;stroke:#ffe0a0;animation-delay:.46s}
+.story-image.community-growth .growth-arrow{stroke:#9dc7e9;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+@keyframes member-grow{from{transform:scaleY(0);opacity:.35}to{transform:scaleY(1);opacity:1}}
+@media(max-width:820px){.story-image.community-growth{top:28%;width:100%;left:0}}
+@media(prefers-reduced-motion:reduce){.story-image.community-growth .growth-bar{animation:none!important}}
