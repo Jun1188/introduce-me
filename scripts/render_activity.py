@@ -22,8 +22,8 @@ for row in ranked[:3]:
  parts.append('</div><details class="day-counts"><summary>날짜별 수치 보기</summary><ul>')
  for day in m['days']:
   if day['count']:parts.append(f'<li>{day["date"]}: {day["count"]}회</li>')
- parts.append('</ul><p class="note">기여가 없는 날짜는 목록에서 생략했습니다.</p></details></article>')
-parts.append('</div><p class="activity-legend">옅은색 → 진한색: GitHub 기여 단계. 색만으로 기여 수를 추정하지 않으며, 날짜별 수치는 각 칸의 설명으로 제공합니다.</p><p class="activity-source">'+html.escape(d['display_note_ko'])+' 활동 월 안의 빈 날짜는 달력의 흐름을 보존하기 위해 남겼습니다.</p><div class="activity-years">')
+ parts.append('</ul><p class="note">기여 0회인 날짜는 생략했습니다.</p></details></article>')
+parts.append('</div><p class="activity-legend">색상: GitHub 기여 단계. 각 칸에서 날짜별 기여 수를 확인할 수 있습니다.</p><p class="activity-source">'+'활동이 많았던 달부터 표시합니다(기여 0회인 달 제외).'+ '</p><div class="activity-years">')
 for y in reversed(d['years']):
  if str(y['year']) == '2024':continue
  parts.append(f'<details><summary>{y["year"]}년 · {y["count"]:,}회 기여 · 활동 {y["active_days"]}일</summary><p class="note">집계 범위 {y["observed_from"]} ~ {y["observed_through"]}</p><ul class="year-months">')
@@ -31,7 +31,7 @@ for y in reversed(d['years']):
   if m['count']:
    parts.append(f'<li>{int(m["month"].split("-")[1])}월 <strong>{m["count"]:,}회</strong> · {m["active_days"]}일</li>')
  parts.append('</ul></details>')
-parts.append('</div><h3>커리어로 이어진 대표 작업</h3>'+highlights+'<p class="activity-source">위 작업은 공개 프로젝트에서 선별했습니다. 잔디의 특정 날짜나 기여 수를 특정 프로젝트의 작업량으로 연결하지 않습니다.</p><p class="activity-source">'+html.escape(d['scope_note_ko'])+f' 집계 기준: {d["as_of"]}. 이 페이지에 저장한 스냅샷이므로 외부 서비스 연결 없이도 표시됩니다. 최신 기록은 아래 원본에서 확인할 수 있습니다.</p><a class="text-link" href="https://github.com/Jun1188">GitHub 공개 프로필 · 활동 대시보드 보기 ↗</a></div></details></section>')
+parts.append('</div><h3>주요 프로젝트 변경 내역</h3>'+highlights+'<p class="activity-source">위 사례는 공개 저장소의 주요 변경 내역이며, 날짜별 기여 수와 개별 프로젝트의 작업량은 별개입니다.</p><p class="activity-source">'+'GitHub 공개 프로필의 기여 수입니다. 커밋 외에 PR·이슈 및 익명화된 비공개 기여도 포함될 수 있습니다.'+f' 집계 기준: {d["as_of"]}. 최신 수치는 GitHub 프로필에서 확인할 수 있습니다.</p><a class="text-link" href="https://github.com/Jun1188">GitHub 공개 프로필 · 활동 대시보드 보기 ↗</a></div></details></section>')
 block=''.join(parts)
 s,n=re.subn(r'<section id="activity".*?</section>',lambda _:block,s,count=1,flags=re.S)
 if n!=1:raise ValueError("Expected exactly one activity chapter")

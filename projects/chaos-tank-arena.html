@@ -1019,12 +1019,12 @@ footer {
         <li><a class="sub" href="#sub-shaders">셰이더 &amp; 버퍼 인벤토리</a></li>
 
         <li><a href="#sec-features"><span class="toc-num">03</span> 기능별 구현 기술</a></li>
-        <li><a class="sub" href="#sub-tech-matrix">22대 구현 기술 카탈로그</a></li>
+        <li><a class="sub" href="#sub-tech-matrix">구현 기술 22개</a></li>
         <li><a class="sub" href="#sub-curves">모션 블러 · 보간 곡선</a></li>
 
         <li><a href="#sec-challenges"><span class="toc-num">04</span> 어려웠던 점과 해결</a></li>
         <li><a class="sub" href="#sub-perf-log">성능 경고 로그 실측 분석</a></li>
-        <li><a class="sub" href="#sub-casebook">12대 트러블슈팅 사례집</a></li>
+        <li><a class="sub" href="#sub-casebook">트러블슈팅 사례 12건</a></li>
 
         <li><a href="#sec-tools"><span class="toc-num">05</span> 도구 · 협업 · 커밋 이력</a></li>
         <li><a class="sub" href="#sub-live-editor">라이브 에디터 &amp; 맵 도구</a></li>
@@ -1051,20 +1051,20 @@ footer {
       <h1>Chaos Tank Arena <span>기술 종합 정리</span></h1>
       <p class="hero-desc">
         회전 점프로 떠오른 전차가 슬로 모션으로 표적을 겨누는 3D 액션 게임입니다.
-        <strong>제가 맡은 핵심은 공중에서도 조준과 충돌을 일관되게 유지하는 일</strong>이었습니다.
+        <strong>공중 조준과 충돌 판정</strong>을 담당했습니다.
         물리와 적 AI를 구현하고, 팀원이 만든 렌더 라이브러리에 전장과 셰이더를 연결했습니다.
       </p>
       <section class="engineering">
 <div class="impact" data-base="408" data-after="1" data-edit="base" data-unit="회">
 <small>구현 비교</small><h3>프레임당 바닥 드로우 콜</h3><strong class="delta">99.75% 감소</strong><div class="rate-row"><span>타일 204개 × 2패스</span><b>408회</b><i style="width:100.0%"></i></div><div class="rate-row"><span>통합 평면</span><b>1회</b><i style="width:0.24509803921568626%"></i></div>
-<p class="assumption">메인과 그림자 패스에 제출하던 바닥만 집계했습니다. 전체 FPS 개선율과는 별개입니다.</p></div>
+<p class="assumption">메인과 그림자 패스에 제출하던 바닥만 집계했습니다. 전체 FPS 개선율은 아닙니다.</p></div>
 <p>타일 204개를 메인 패스와 그림자 패스에서 각각 그렸습니다. 바닥을 삼각형 두 개로 합치고 그림자를 드리우는 목록에서 뺐습니다. 바닥이 그림자를 받는 계산은 메인 패스에 남습니다.</p>
 <table aria-label="바닥 한 장이 줄인 렌더링 비용"><thead><tr><th scope="col">바닥 제출 횟수와 물리 처리 상한</th><th scope="col">변경 전</th><th scope="col">변경 후</th></tr></thead><tbody><tr><th scope="row">메인 패스</th><td>204회</td><td>1회</td></tr><tr><th scope="row">그림자 패스</th><td>204회</td><td>0회</td></tr><tr><th scope="row">바닥 합계</th><td>408회</td><td>1회</td></tr><tr><th scope="row">프레임당 최대 물리 스텝</th><td>30회</td><td>6회</td></tr></tbody></table>
-<p><strong>프레임당 물리 스텝 상한 80% 감소</strong>　밀린 물리를 한꺼번에 처리하면 다음 입력도 대기합니다. 한 프레임에 따라잡을 시뮬레이션 시간을 250ms에서 50ms로 제한했습니다.</p><p><strong>실측 19.84~58.32 FPS</strong>　한 실행에서 기록한 범위입니다. p95 프레임 시간이 36.28~100.13ms여서 느린 프레임이 남아 있습니다. 동일 장면의 변경 전후 측정이 있어야 FPS 개선율을 구할 수 있습니다.</p><details><summary>프레임이 밀릴 때의 한계</summary><p>실제 프레임 시간은 픽셀 비용에도 좌우됩니다. 6m마다 반복되는 바닥은 시차 가림 매핑에 8~32단계를 사용합니다. 긴 지연에는 물리가 늦게 따라올 수 있습니다.</p><a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/commit/1c3694f">구현 근거 ↗</a></details>
+<p><strong>프레임당 물리 스텝 상한 80% 감소</strong>　밀린 물리를 한꺼번에 처리하면 다음 입력도 대기합니다. 한 프레임에 따라잡을 시뮬레이션 시간을 250ms에서 50ms로 제한했습니다.</p><p><strong>실측 19.84~58.32 FPS</strong>　한 실행에서 기록한 범위입니다. p95 프레임 시간이 36.28~100.13ms여서 느린 프레임이 남아 있습니다. 동일 장면의 변경 전후 측정이 있어야 FPS 개선율을 구할 수 있습니다.</p><details><summary>프레임이 밀릴 때의 한계</summary><p>실제 프레임 시간은 픽셀 비용에도 좌우됩니다. 6m마다 반복되는 바닥은 시차 가림 매핑에 8~32단계를 사용합니다. 긴 지연에는 물리가 늦게 따라올 수 있습니다.</p><a href="https://github.com/Jun1188/Chaos_Tank_Arena_OpenGL/commit/1c3694f">관련 코드 ↗</a></details>
 </section>
 <div class="review-notes">
         <a href="enemy.html">적 전차의 시야와 추적 실험 →</a>
-        <h2>교전 중 프레임이 밀리면 물리를 어디까지 계산할까?</h2>
+        <h2>교전 중 프레임당 물리 스텝 제한</h2>
         <p>전차 18대와 폭발 효과가 한꺼번에 나오면 프레임이 길어졌습니다. 밀린 물리를 모두 따라잡으려다 다음 프레임까지 늦어지는 상황이 성능 로그에 남았습니다.</p>
         <details open>
           <summary>물리는 120Hz로 고정하고, 화면에는 중간 자세를 그렸습니다.</summary>
@@ -1072,7 +1072,7 @@ footer {
           <p>한 프레임에서 처리하는 물리 계산을 최대 30회에서 6회로 줄였습니다. 한 번에 따라잡을 수 있는 시간은 50ms로 줄지만, 그만큼 다음 화면과 입력 처리가 물리 계산을 기다리는 부담을 줄입니다.</p>
         </details>
         <details>
-          <summary>그래픽스 파이프라인에서 줄인 비용</summary>
+          <summary>렌더링 호출 최적화</summary>
           <p>조준선과 디버그 선을 각각 전송하면 선이 늘어날 때마다 그리기 호출도 늘어납니다. 정점을 한 번에 전송하고 같은 색끼리 묶어 그렸습니다. 바닥도 반복 배치한 모델을 하나의 평면으로 바꿔 반복 호출을 줄였습니다.</p>
           <p>그림자 맵과 HDR 장면에 데칼·파티클을 합성하고, 블룸과 톤 매핑, 렌즈 효과를 거쳐 마지막에 조준 UI를 그립니다. <a href="#sub-gpu-passes">여섯 렌더 단계 보기</a></p>
         </details>
@@ -1365,8 +1365,8 @@ footer {
           </div>
           <ul style="margin:0.4rem 0 0;padding-left:1.15rem;font-size:0.87rem;">
             <li><strong>고정 틱(<code>kFixedDt = 1/120 s</code>)</strong>: <code>TimeManager::beginFrame</code>이 실제 경과 시간에 <code>timeScale</code>을 곱해 누적하고, <code>consumeStep()</code>으로 물리·AI·충돌을 일정 간격으로만 갱신합니다.</li>
-            <li><strong>Spiral of Death 방지</strong>: 프레임당 최대 <strong>6틱(게임 시간 50ms)</strong> 상한을 두어(기존 30틱에서 축소) 교전 히치 시 물리 적체로 프레임이 연쇄 붕괴하는 현상을 막았습니다.</li>
-            <li><strong>보간 스냅샷(<code>buildFrame(alpha)</code>)</strong>: 잔여 누적 시간 비율 <code>α ∈ [0, 1)</code>로 직전 틱과 현재 틱 자세를 <code>glm::mix</code>·<code>glm::slerp</code> 보간해 화면 끊김을 제거했습니다.</li>
+            <li><strong>Spiral of Death 방지</strong>: 프레임당 최대 <strong>6틱(게임 시간 50ms)</strong> 상한을 두어(기존 30틱에서 축소) 교전 중 프레임 지연으로 물리 계산이 연속해서 밀리는 현상을 완화했습니다.</li>
+            <li><strong>보간 스냅샷(<code>buildFrame(alpha)</code>)</strong>: 잔여 누적 시간 비율 <code>α ∈ [0, 1)</code>로 직전 틱과 현재 틱 자세를 <code>glm::mix</code>·<code>glm::slerp</code>로 보간해 화면에 표시합니다.</li>
             <li><strong>슬로우 모션과 실시간 카메라 분리</strong>: 트릭샷 슬로우(<code>0.32 → 0.18x</code>)와 Shift 대시 적 감속(최대 <code>0.30x</code>) 중에도 카메라·커서·UI는 실제 시간(<code>rawDt</code>)으로 반응하고, 사운드 음높이만 80% 비율로 연동 감속합니다.</li>
           </ul>
           <pre><code>// 1프레임 실행 흐름 (src/main.cpp)
@@ -1557,7 +1557,7 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
         <span class="sec-tag">22 Core Techniques · Git-Verified Attribution</span>
       </div>
 
-      <h3 class="subsec" id="sub-tech-matrix">3.1 22대 구현 기술 카탈로그 (분야 필터 &amp; 키워드 검색)</h3>
+      <h3 class="subsec" id="sub-tech-matrix">3.1 구현 기술 22개 (분야 필터 &amp; 키워드 검색)</h3>
 
       <div class="filter-bar">
         <div class="filter-pills" id="techFilters">
@@ -1620,7 +1620,7 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
           <span class="sec-index">04</span>
           <h2>구현 중 어려웠던 점과 해결 방법</h2>
         </div>
-        <span class="sec-tag">변준영 실측 로그(perf-warnings) + 12대 트러블슈팅 사례집</span>
+        <span class="sec-tag">변준영 실측 로그(perf-warnings) + 트러블슈팅 사례 12건</span>
       </div>
 
       <h3 class="subsec" id="sub-perf-log">4.1 교전 프레임 드랍 실측 분석 (<code>log/perf-warnings-2026-12-05.log</code>)</h3>
@@ -1678,7 +1678,7 @@ InputBuffer(GLFW 콜백) ─▶ TimeManager::beginFrame(dt * timeScale)
         ③ <strong>후속 5~9단계 후보</strong>: 그림자 유니폼 위치 캐싱 · 파티클 예산 제어 · 틱당 충돌체 1회 수집 및 BT 사전 변환 · 텔레메트리 작업 스레드 분리 · GPU 인스턴싱.
       </div>
 
-      <h3 class="subsec" id="sub-casebook">4.2 개발 과정 12대 트러블슈팅 사례집 (증상 → 원인 → 해결 → 근거)</h3>
+      <h3 class="subsec" id="sub-casebook">4.2 개발 과정 트러블슈팅 사례 12건 (증상 → 원인 → 해결 → 근거)</h3>
       <div class="filter-bar">
         <div class="filter-pills" id="caseFilters">
           <button class="pill-btn active" data-cat="all" type="button">전체 (12)</button>

@@ -34,7 +34,7 @@ function storyFigure(id,rows,animate) {
   const names={
     cup:['ID CUP','분야별 초청 연사'],conference:['ID_con','온라인 컨퍼런스 주요 연사'],
     creating:['멘토링','C++와 수학 세 과목'],events:['현장 운영','게임잼 · 전시 · 인솔'],
-    network:['UNIDEV','대학 교류에서 연합 행사로'],foundation:['IDIOTS','스터디에서 시작한 게임 개발 동아리'],
+    network:['UNIDEV','대학 교류·연합 행사'],foundation:['IDIOTS','게임 개발 동아리 창립·운영'],
     profile:['변준영','게임 개발과 동아리 활동'],contact:['Jun1188','프로젝트와 활동 아카이브'],
     handoff:['인계 문서','기존 문서에서 최신 판단 근거로 연결']
   };
@@ -93,7 +93,7 @@ function storyFigure(id,rows,animate) {
     ).join('');
     body=path('M82 46L358 46L372 130L358 214L82 214L68 130Z','wire')+spokes+
       circle(220,130,44,'wire')+circle(220,130,36,'hot')+text(220,136,'AI Hub','reply correct')+pills;
-    note='분석 결과와 제작 기록을 다음 작업에서 다시 씁니다.';
+    note='분석·제작 기록을 저장해 후속 작업에 활용합니다.';
   } else if(stock[id]){
     const [model,phase,label,...args]=stock[id];
     body=window.studyModels[model].draw(phase,...args)[0];
