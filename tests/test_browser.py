@@ -214,7 +214,7 @@ with sync_playwright() as p:
         check_stage(2)
         for alias in ['review','devlog','handoff']:
             page.goto(URL.rstrip('/')+'/#'+alias)
-            expect(copy.locator('h1')).to_have_text('AI 협업 사례')
+            expect(copy.locator('h1')).to_have_text('로그 기반 협업')
             expect(copy.locator('a[href="projects/cafe.html#ai-dialogue"]')).to_be_visible()
         page.goto(URL.rstrip('/')+'/#record')
         page.wait_for_timeout(1100)
