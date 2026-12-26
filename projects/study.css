@@ -54,3 +54,12 @@ details[open]>div{animation:appear .35s both}
  header,footer{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* Architecture first, with readable modules and no decorative connectors. */
+.architecture-overview{padding:28px 0 38px;border-top:1px solid var(--line)}
+.architecture-overview>p{max-width:74ch;line-height:1.75;margin:12px 0 24px}
+.architecture-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.architecture-grid>div{padding:20px;border:1px solid #8faed038;border-radius:10px;background:#10203770}
+.architecture-grid h3{font-size:18px;margin:0 0 10px;color:var(--accent,#b8deff)}
+.architecture-grid p{font-size:15px;line-height:1.7;margin:0;max-width:none}
+@media(max-width:760px){.architecture-grid{grid-template-columns:1fr;gap:10px}.architecture-grid>div{padding:16px}}
