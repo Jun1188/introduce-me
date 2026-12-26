@@ -771,3 +771,25 @@ body[data-view=detail] .reading-light:before{content:"";position:absolute;z-inde
 @keyframes member-grow{from{transform:scaleY(0);opacity:.35}to{transform:scaleY(1);opacity:1}}
 @media(max-width:820px){.story-image.community-growth{top:28%;width:100%;left:0}}
 @media(prefers-reduced-motion:reduce){.story-image.community-growth .growth-bar{animation:none!important}}
+
+/* The motion follows actual data flow; every stage remains legible without animation. */
+.story-image.workflow-visual{top:27%;left:3%;width:94%;pointer-events:none}
+.story-image.workflow-visual svg{overflow:hidden}
+.story-image.workflow-visual .work-frame{fill:#0b1b30;stroke:#91bbdd75;stroke-width:1.3}
+.story-image.workflow-visual .work-step g,.story-image.workflow-visual .hub-row g,.story-image.workflow-visual .hub-device path{fill:none;stroke:#b9dcf6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.story-image.workflow-visual .work-number{font:600 14px system-ui,sans-serif;fill:#a0b9d2}
+.story-image.workflow-visual .work-title{font:650 17px system-ui,sans-serif;fill:#e7f5ff}
+.story-image.workflow-visual .work-detail{font:500 13px system-ui,sans-serif;fill:#bdd0e5}
+.story-image.workflow-visual .work-badge{fill:#20384a;stroke:#ffda93}
+.story-image.workflow-visual .work-check{stroke:#ffda93}
+.story-image.workflow-visual .work-track{fill:none;stroke:#91bbdd66;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.story-image.workflow-visual .work-signal{fill:none;stroke:#ffda93;stroke-width:2.8;stroke-linecap:round;stroke-dasharray:.32 1;stroke-dashoffset:1;opacity:0;animation:workflow-travel 5.4s linear infinite;animation-delay:calc(var(--step,0)*.8s + .6s)}
+.story-image.workflow-visual .work-step .work-frame,.story-image.workflow-visual .hub-row .work-frame{animation:workflow-focus 5.4s ease-in-out infinite;animation-delay:calc(var(--step,0)*.8s)}
+.story-image.workflow-visual .hub-shell{fill:#0d2138;stroke:#bfdff7;stroke-width:1.5}
+.story-image.workflow-visual .hub-title{font:700 19px system-ui,sans-serif;fill:#e8f4ff}
+.story-image.workflow-visual .hub-dot{fill:#ffda93;opacity:.76}
+.story-image.workflow-visual .hub-device .work-title{font-size:16px}
+@keyframes workflow-travel{0%,5%{opacity:0;stroke-dashoffset:.32}9%{opacity:1}24%{opacity:1;stroke-dashoffset:-1}28%,100%{opacity:0;stroke-dashoffset:-1}}
+@keyframes workflow-focus{0%,100%{fill:#0b1b30;stroke:#91bbdd75}8%,23%{fill:#193653;stroke:#ffda93}36%{fill:#0b1b30;stroke:#91bbdd75}}
+@media(max-width:820px){.story-image.workflow-visual{top:28%;left:0;width:100%}.story-image.workflow-visual .work-detail{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.story-image.workflow-visual *{animation:none!important}}

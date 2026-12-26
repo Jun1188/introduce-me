@@ -50,6 +50,15 @@ class Content(unittest.TestCase):
   self.assertEqual(re.findall(r'href="([^"]+)"',tools),['#collaboration-case','#hub'])
   activity=self.text.split('<section id="activity"')[1].split('</section>')[0]
   self.assertNotIn('2024',activity)
+ def test_credible_comparisons(self):
+  for name in ['cafe','orders']:
+   text=(ROOT/'projects'/f'{name}.html').read_text()
+   self.assertNotIn('100% 감소',text)
+   self.assertNotIn('class="impact"',text)
+  for name in ['ai-hub','coredawn','chaos-tank-arena','enemy','flow','yutochess']:
+   text=(ROOT/'projects'/f'{name}.html').read_text()
+   self.assertNotRegex(text,r'[0-9.]+% (?:감소|개선|절감)')
+  self.assertIn('“살짝 달아요.”',(ROOT/'projects'/'cafe.html').read_text())
  def test_profile(self):
   import re
   section=self.text.split('<section id="about"')[1].split('</section>')[0]

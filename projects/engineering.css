@@ -146,3 +146,15 @@ main.console{display:block;min-height:0;width:min(91%,1100px);padding:clamp(24px
 .rsi-work div:is(:first-child,:last-child) small{color:#ffda93}
 .rsi-work b{display:block}
 @media(max-width:700px){.rsi-work{grid-template-columns:1fr;gap:0}.rsi-work div{border-top:0;border-left:1px solid #8cc8ec80;padding:.4rem 1rem;display:grid;grid-template-columns:5em 1fr}.rsi-work div:before{top:1rem;left:-5px}}
+
+/* Compare behavior rather than extrapolating a rate from a handful of examples. */
+.comparison{margin:1.1rem 0;padding:1rem 0;border-block:1px solid #97cff735;min-width:0}
+.comparison h3{font-size:clamp(17px,1.55vw,22px);margin:0 0 .8rem}
+.comparison-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.comparison-pair>div{border-left:2px solid #9ee0ff;padding:.25rem .8rem;min-width:0}
+.comparison-pair>div:last-child{border-color:#ffda93}
+.comparison-pair small{color:#b7dff4;font-size:.85rem}
+.comparison-pair>div:last-child small{color:#ffda93}
+.comparison-pair p{font-size:clamp(15px,1.3vw,18px);line-height:1.55;margin:.45rem 0}
+.comparison .comparison-note{margin:.85rem 0 0;color:#b7cbe1;font-size:14px;line-height:1.6}
+@media(max-width:540px){.comparison-pair{grid-template-columns:1fr}}

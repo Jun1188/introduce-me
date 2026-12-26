@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="lab.css">
 <script defer src="lab.js"></script>
-<link rel="stylesheet" href="engineering.css?v=17">
-<script defer src="impact.js"></script>
+<link rel="stylesheet" href="engineering.css?v=22">
+<script defer src="impact.js?v=22"></script>
 </head>
 <body style="--accent:#ffd39c">
 <header><a href="cafe.html#ai-dialogue">← 모두의 카페 기술 문서</a><a href="../index.html#cafe">프로젝트 소개 →</a></header>
@@ -18,10 +18,8 @@
 <h1>주문 질문과 대체 답변 판정</h1><p>주문에 관한 질문은 손님이 실제 주문한 음료를 기준으로 답합니다. AI가 말투를 생성하고 게임 데이터로 주문 정보를 검증합니다.</p></div>
 <section class="engineering evidence">
 <small>코드 대조 · 대체 답변에 한정</small><h2>재료명·속성 질문 판정 오류</h2>
-<div class="impact" data-base="4" data-after="0" data-edit="base" data-unit="건">
-<small>코드 대조 · 예시</small><h3>조건별 오답</h3><strong class="delta">100% 감소</strong><div class="rate-row"><span>재료명 우선</span><b>4건</b><i style="width:100.0%"></i></div><div class="rate-row"><span>속성 우선</span><b>0건</b><i style="width:0.0%"></i></div>
-<p class="assumption">리뷰에서 발견한 질문 1개와 비교용 질문 3개를 사용했습니다.</p></div>
-<p>OrderFactReply에 진입한 상태를 가정해 재료명과 속성 질문을 조합하고 두 버전의 조건 순서를 비교했습니다.</p><table aria-label="질문별 대체 답변의 판정"><thead><tr><th>질문</th><th>기존 응답 주제</th><th>수정 후</th></tr></thead><tbody><tr><th scope="row">이 커피 달아요?</th><td>커피</td><td>단맛</td></tr><tr><th scope="row">이 우유 달아요?</th><td>우유</td><td>단맛</td></tr><tr><th scope="row">이 커피에 탄산 있나요?</th><td>커피</td><td>탄산</td></tr><tr><th scope="row">이 우유에 탄산 있나요?</th><td>우유</td><td>탄산</td></tr></tbody></table>
+
+<p>리뷰에서 발견한 질문 1개와 추가로 구성한 질문 3개에 대해 대체 답변 함수의 조건 순서를 비교했습니다. 같은 질문에서 어떤 속성이 답변에 반영되는지 확인한 예시입니다.</p><table aria-label="질문별 대체 답변의 판정"><thead><tr><th>질문</th><th>기존 응답 주제</th><th>수정 후</th></tr></thead><tbody><tr><th scope="row">이 커피 달아요?</th><td>커피</td><td>단맛</td></tr><tr><th scope="row">이 우유 달아요?</th><td>우유</td><td>단맛</td></tr><tr><th scope="row">이 커피에 탄산 있나요?</th><td>커피</td><td>탄산</td></tr><tr><th scope="row">이 우유에 탄산 있나요?</th><td>우유</td><td>탄산</td></tr></tbody></table>
 <details><summary>비교 조건</summary><p>첫 질문만 실제 리뷰 사례이며 나머지는 비교용입니다. AI 대화 정확도를 실측한 결과는 아닙니다.</p></details>
 <p>주문 의도 분류에 실패하거나 모델의 답변을 사용한 경우 이 함수는 호출되지 않습니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam/commit/96c373f4e">변경 커밋 ↗</a>
 </section>

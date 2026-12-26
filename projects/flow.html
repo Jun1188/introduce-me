@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="lab.css">
 <script defer src="lab.js"></script>
-<link rel="stylesheet" href="engineering.css?v=17">
-<script defer src="impact.js"></script>
+<link rel="stylesheet" href="engineering.css?v=22">
+<script defer src="impact.js?v=22"></script>
 </head>
 <body style="--accent:#a9e4d4">
 <header><a href="yutochess.html#input-ai">← 윷토체스 기술 문서</a><a href="../index.html#yutochess">프로젝트 소개 →</a></header>
@@ -18,9 +18,7 @@
 <h1>행동 트리 기반 UI 입력 처리</h1><p>소지품 창을 누를 때 보드까지 이동하는 문제를 해결하기 위해 UI 입력에 행동 트리를 적용했습니다.</p></div>
 <section class="engineering evidence">
 <small>개발 기록 · 입력 우선순위</small><h2>UI 4곳의 입력 판정 통합</h2>
-<div class="impact" data-base="4" data-after="1" data-edit="base" data-unit="곳">
-<small>계산 예시 · 실측 아님</small><h3>입력 규칙 변경 지점</h3><strong class="delta">75% 감소</strong><div class="rate-row"><span>UI별 조건</span><b>4곳</b><i style="width:100.0%"></i></div><div class="rate-row"><span>공통 행동 트리</span><b>1곳</b><i style="width:25.0%"></i></div>
-<label>같은 규칙을 쓰는 UI 수 <output>4</output><input type="range" min="1" max="4" value="4" aria-label="같은 규칙을 쓰는 UI 수"></label><p class="assumption">네 UI의 개별 판정과 공통 트리 판정을 비교합니다. 렌더링은 비교에서 제외했습니다.</p></div>
+<div class="comparison" aria-label="모달 창을 열었을 때"><h3>모달 창을 열었을 때</h3><div class="comparison-pair"><div><small>개별 입력 처리</small><p>각 UI의 입력 조건을 따로 확인해야 합니다.</p></div><div><small>행동 트리 적용</small><p>열린 창이 있는지 먼저 검사해 뒤쪽 보드의 입력을 막습니다.</p></div></div></div>
 <p>키 입력을 모달 창과 플레이 단계별 트리로 분리했습니다. View에서 한 번 계산한 결과를 네 UI가 공유해 팝업 뒤의 보드 입력을 막았습니다.</p>
 <details><summary>구조 변경 테스트 결과</summary><p>행동 트리 동작, 모달 우선순위, 보드·손패 입력, 키 입력 분리 검사를 4개 추가했습니다. 기존 키 분기는 68줄입니다.</p></details>
 <p>312개에서 316개로 테스트를 추가했고 모두 통과했습니다. 정적 64장면과 모의 플레이 30판에서 문제 0건이 보고됐습니다.</p><a href="https://github.com/Jun1188/2DGP26_TermProj-Yutochess/commit/521100ae99">변경 커밋 ↗</a>
