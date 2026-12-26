@@ -41,11 +41,13 @@ class Content(unittest.TestCase):
   for key,expected in {
    'atlas':['work','lead','tools'],
    'work':['coredawn','chaos-tank-arena','yutochess','cafe'],
-   'tools':['tech','collab'], 'lead':['programs','community','creating'],
+   'tools':['hub'], 'lead':['programs','community','creating'],
    'record':['foundation','network','events']
   }.items():
    section=self.text.split('<section id="'+key+'"')[1].split('</section>')[0]
    self.assertEqual(re.findall(r'href="#([^"]+)"',section.split("</nav>")[0]),expected)
+  tools=self.text.split('<section id="tools"')[1].split('</section>')[0]
+  self.assertEqual(re.findall(r'href="([^"]+)"',tools),['projects/cafe.html#ai-dialogue','projects/chaos-tank-arena.html#jump-wall-case','projects/yutochess.html#handoff-case','#hub'])
   activity=self.text.split('<section id="activity"')[1].split('</section>')[0]
   self.assertNotIn('2024',activity)
  def test_profile(self):
