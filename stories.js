@@ -2,6 +2,7 @@
 function storyFigure(id, rows, animate) {
   const holder=document.createElement('figure');
   holder.className='story-image lab';
+  holder.dataset.key=id;
   const caption=document.createElement('figcaption');
   const projectImages={
     coredawn:['assets/coredawn-icon.png','CoreDawn 게임 아이콘','CoreDawn'],
@@ -73,7 +74,7 @@ function storyFigure(id, rows, animate) {
     const h=Math.min(72, Math.floor(210/rows.length));
     body=rows.map(([label,value],i)=>{
       const y=16+i*(h+8);
-      return rect(15,y,410,h,i===rows.length-1?'hot':'dim')+
+      return rect(15,y,410,h,(id==='cup'?i===0:i===rows.length-1)?'hot':'dim')+
         text(220,y+22,label,'minor')+text(220,y+46,value,'reply');
     }).join('');
   }

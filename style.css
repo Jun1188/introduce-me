@@ -683,3 +683,39 @@ body[data-view=detail] .reading-light:before{content:"";position:absolute;z-inde
  .story-image.project-visual.icon-visual img{width:48%}
  .insight.route dd{font-size:clamp(13px,3.7vw,17px)}
 }
+
+/* Five destinations use a complete radial fan; smaller touch screens use the same
+   square coordinate system without relying on an arc whose center is off-screen. */
+.sky-wheel[data-distribution=radial] .focus-star{width:24%}
+.insight[data-key=cup] .featured{border-color:#ffdb95}
+.insight[data-key=cup] .featured :is(dt,dd){color:#ffdfa4}
+.story-image.lab[data-key=cup] .hot{fill:#624e32;stroke:#ffdb95}
+@media(max-width:820px){
+ header{gap:clamp(8px,2.6vw,20px);padding-inline:clamp(10px,4vw,26px);height:auto;min-height:60px;flex-wrap:wrap}
+ header>*{white-space:nowrap}
+ .brand{letter-spacing:.09em;gap:4px}
+ .brand i{font-size:24px}
+ header #motion{font-size:12px}
+ .journey{min-height:calc(100svh - 60px);width:100%;padding:8px 0 max(22px,env(safe-area-inset-bottom));gap:10px;align-content:start}
+ body[data-view=arrival] .journey{align-content:center}
+ body[data-view=selection] .sky-wheel{width:min(96%,420px);min-width:0;max-width:none}
+ .sky-wheel[data-distribution=radial] .orbit-choice{width:clamp(44px,14%,64px)}
+ .sky-wheel[data-distribution=radial] .orbit-choice span{max-width:min(94px,29vw);font-size:13px;line-height:1.25;top:105%}
+ .reading-light{width:100%;min-height:0;padding:8px max(16px,5vw) 14px}
+ .reading-light p,.reading-light.peek-copy p{max-width:38ch;text-wrap:pretty;line-height:1.65;font-size:16px}
+ .reading-light .insight,.reading-light.peek-copy .insight,body[data-view=detail] .reading-light .insight{max-width:100%;width:100%;margin:16px auto}
+ .insight.route{gap:12px}
+ .insight.route dt{overflow-wrap:anywhere}
+ .insight.route dd{font-size:16px}
+ .reading-light :is(button,a){min-height:44px;margin:2px 7px}
+ .story-image.lab svg{max-width:100%;height:auto}
+ body[data-view=detail] .journey:not(:has(.orbit-demo:not([hidden]))){gap:0;padding:8px 0 22px}
+ body[data-view=detail] .journey:not(:has(.orbit-demo:not([hidden]))) .sky-wheel{width:min(94%,390px);min-width:0;max-width:none}
+ /* A short screen scrolls naturally instead of squeezing labels or clipping controls. */
+ .orbit-demo.scene{width:calc(100% - 32px);min-width:0}
+ .map nav:has(.star){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;height:auto;width:100%;padding:12px 0}
+ .map nav:has(.star)>svg{display:none}
+ .map nav .star{position:relative;left:auto;top:auto;translate:none;width:auto;height:auto;min-height:64px;padding:12px;border:1px solid #a5c9ec55;border-radius:10px}
+ .map nav .star i{display:none}
+ .map nav .star span{position:static;translate:none;width:auto;max-width:none;font-size:15px;line-height:1.5}
+}

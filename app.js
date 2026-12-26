@@ -145,17 +145,17 @@ const tree={
   about:['변준영','게임 클라이언트 개발 · 한국공학대학교 게임공학과','atlas'],
   profile:['변준영','한국공학대학교 게임공학과에 재학 중이며 C++와 Unity로 게임을 개발합니다.'],
   atlas:['경험','개발한 게임과 AI 도구, 그리고 동아리 운영과 멘토링 경험을 소개합니다.','work','ai','lead'],
-  work:['게임 개발','C++와 Unity, Python으로 개발한 네 가지 게임을 소개합니다.','coredawn','chaos-tank-arena','yutochess','cafe'],
-  ai:['AI 활용','게임 속 AI를 개발하고, AI를 활용한 개발 환경도 구축했습니다.','tech','collab','hub'],
+  work:['게임 개발','C++와 Unity, Python으로 개발한 게임 네 편과 개발 지원 도구 AI Hub를 소개합니다.','coredawn','chaos-tank-arena','yutochess','cafe','hub'],
+  ai:['AI 활용','게임 속 AI를 개발하고, AI를 활용한 개발 환경도 구축했습니다.','tech','collab'],
   tech:['게임 속 AI','게임에서 대화, 적의 행동, UI 입력을 어떻게 처리했는지 정리했습니다.','orders','enemy','flow'],
   orders:['주문 대화','손님의 답변이 주문과 어긋나는 문제를 해결했습니다.'],
   enemy:['적 AI','적이 플레이어를 발견하고 추격하는 방식을 설계했습니다.'],
   flow:['입력 우선순위','팝업을 조작할 때 게임 화면까지 반응하는 문제를 해결했습니다.'],
-  collab:['AI 협업','AI와 개발할 때 코드 리뷰, 설계 근거 기록, 작업 인계를 활용한 사례입니다.','review','devlog','handoff'],
+  collab:['AI 협업','AI와 개발할 때 코드 리뷰와 작업 인계를 활용한 사례, 그리고 여러 AI 도구의 협업을 지원하는 AI Hub를 소개합니다.','review','devlog','handoff','hub'],
   review:['교차 검토','다른 AI가 코드 리뷰에서 발견한 오류를 수정한 사례입니다.'],
   devlog:['개발 로그','맵을 벗어나는 문제를 방지하기 위해 점프 높이와 벽 높이를 비교했습니다.'],
   handoff:['작업 인계','AI 세션을 바꿔도 프로젝트의 최신 규칙을 유지하도록 작업 맥락을 정리했습니다.'],
-  lead:['기획·섭외','IDIOTS를 창립하고 기업 탐방, 컨퍼런스 ID_con, 게임 공모전 ID CUP을 기획했습니다.','programs','community','creating'],
+  lead:['기획·협업 능력','IDIOTS를 창립하고 운영하며 기업 탐방, 컨퍼런스, 공모전을 기획했습니다. 개발자들과 협업하고 멘토링을 진행했습니다.','programs','community','creating'],
   programs:['행사 기획','현업 개발자와 학생을 연결하기 위해 공모전 ID CUP을 기획하고 온라인 컨퍼런스 ID_con을 개최했습니다.','cup','conference'],
   conference:['ID_con','2026년 여름 현업 개발자를 직접 섭외해 온라인 컨퍼런스를 개최했습니다.'],
   cup:['ID CUP','동아리 구성원이 개발한 게임을 출품하고 현업자의 피드백을 받을 수 있도록 내부 공모전을 기획했습니다.'],
@@ -277,23 +277,28 @@ const plane=$('.orbit-plane');
 const rings=$('.orbit-rings');
 const path=$('.orbit-path');
 // One square viewBox. All positions and both ends of the arc share its radius.
-const radius=Number($('.orbit-track').getAttribute('r'));
+const track=$('.orbit-track');
+const compact=matchMedia('(max-width:820px)');
 function layout(id,count) {
   const upper=['atlas','record','tech','collab','programs'].includes(id);
-  const [cx,cy]=count===0?[50,17]:count===1?[50,50]:count===4?[25,83]:upper?[18,17]:[18,83];
+  const radial=count>1&&(compact.matches||count>=5);
+  const radius=radial?33:64;
+  const [cx,cy]=count===0?[50,17]:count===1?[50,50]:radial?[50,44]:count===4?[25,83]:upper?[18,17]:[18,83];
   const pointAt=angle=>{
     const rad=angle*Math.PI/180;
     return [cx+radius*Math.cos(rad),cy+radius*Math.sin(rad)];
   };
-  const first=count===4?-99:upper?17:-77;
-  const span=count===4?87:60;
+  const first=radial?(count===2?-145:count===4?-135:-90):count===4?-99:upper?17:-77;
+  const span=radial?(count===2?110:360-360/count):count===4?87:60;
   const positions=count<2?[[cx,cy]]:Array.from({length:count},(_,i)=>pointAt(first+i*span/(count-1)));
+  orbit.dataset.distribution=radial?'radial':'arc';
   plane.style.setProperty('--cx',cx+'%');
   plane.style.setProperty('--cy',cy+'%');
+  track.setAttribute('r',String(radius));
   rings.setAttribute('transform','translate('+cx+' '+cy+')');
   if(count>1){
     const start=pointAt(first-6), end=pointAt(first+span+6);
-    path.setAttribute('d','M'+start.join(' ')+' A'+radius+' '+radius+' 0 0 1 '+end.join(' '));
+    path.setAttribute('d','M'+start.join(' ')+' A'+radius+' '+radius+' 0 '+(span+12>180?1:0)+' 1 '+end.join(' '));
   }
   return positions;
 }
@@ -306,12 +311,12 @@ function putLink(text,url) {
 }
 // Compare like units only. Other models show a sequence or parallel roles.
 const graphics={
-  atlas:['route','게임|4개 프로젝트','AI|개발·협업 도구','리더십|동아리·멘토링'],
-  work:['route','CoreDawn|1인칭 디펜스','Chaos Tank Arena|3D 액션','윷토체스|2D 전략','모두의 카페|AI 추리'],
-  ai:['route','게임 AI|설계·구현','AI 협업|검토·인계','AI Hub|개인 개발 도구'],
+  atlas:['route','개발|게임 4편과 AI Hub','AI|구현·협업','기획·협업|동아리·멘토링'],
+  work:['route','CoreDawn|1인칭 디펜스','Chaos Tank Arena|3D 액션','윷토체스|2D 전략','모두의 카페|AI 추리','AI Hub|개발 지원 도구'],
+  ai:['route','게임 AI|설계·구현','AI 협업|검토·인계와 도구'],
   lead:['route','동아리|창립·회장','행사|기업 탐방·컨퍼런스·공모전','멘토링|C++·수학'],
   tech:['route','대화|모두의 카페','적 AI|Chaos Tank Arena','입력|윷토체스'],
-  collab:['route','교차 검토|오류 발견','개발 로그|설계 근거','인계|맥락 유지'],
+  collab:['route','교차 검토|오류 발견','개발 로그|설계 근거','인계|맥락 유지','AI Hub|협업 도구'],
   programs:['route','ID CUP|게임 공모전','ID_con|온라인 컨퍼런스'],
   orders:['route','수정 전|재료만 답변','수정 후|질문에 맞는 답변'],
   enemy:['bars','순찰 시야|90°|90','경계 시야|200°|200'],
@@ -351,11 +356,12 @@ function addGraphic(id,full){
   const chart=element('dl');
   chart.className='insight '+style;
   chart.dataset.key=id;
-  chart.style.setProperty('--cols',rows.length===4?2:rows.length);
+  chart.style.setProperty('--cols',rows.length>=4?2:rows.length);
   const max=style==='bars'?Math.max(1,...rows.map(row=>Number(row[2]))):1;
   rows.forEach(([term,value,size],i)=>{
     const group=element('div');
     group.style.setProperty('--lag',(80*i)+'ms');
+    if(id==='cup' && i===0) group.classList.add('featured');
     if(style==='bars'){
       group.classList.toggle('zero',Number(size)===0);
       group.style.setProperty('--extent',100*Number(size)/max+'%');
@@ -579,6 +585,11 @@ function closeDemo(){
 back.onclick=event=>{if(expandedDemo){event.preventDefault();closeDemo();}};
 addEventListener('keydown',event=>{
   if(event.key==='Escape'&&!back.hidden)back.click();
+});
+compact.addEventListener('change',()=>{
+  if(!key)return;
+  const positions=layout(key,cards.length);
+  cards.forEach((card,i)=>{card.style.left=positions[i][0]+'%';card.style.top=positions[i][1]+'%';});
 });
 addEventListener('hashchange',()=>renderOrbit());
 $('#main').hidden=true;
