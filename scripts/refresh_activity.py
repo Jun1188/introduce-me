@@ -83,7 +83,7 @@ def main():
         result=parse_year(html,year,as_of);result['source_url']=url;years.append(result)
     active=[{'month':m['month'],'count':m['count'],'active_days':m['active_days']} for y in years for m in y['months'] if m['count']>0]
     active.sort(key=lambda x:(-x['count'],x['month']))
-    obj={'schema_version':1,'username':USER,'source':'GitHub public profile contribution calendar (unauthenticated)','profile_url':f'https://github.com/{USER}','as_of':as_of.isoformat(),'retrieved_at':datetime.now(timezone.utc).isoformat(),'metric':'profile_contributions','scope_note_ko':'GitHub 공개 프로필의 기여 수입니다. 커밋 외에 PR·이슈 및 익명화된 비공개 기여도 포함될 수 있습니다.','display_note_ko':'활동이 많았던 달부터 표시합니다(기여 0회인 달 제외).','years':years,'active_months_ranked':active,'omitted_zero_months':[m['month'] for y in years for m in y['months'] if m['count']==0]}
+    obj={'schema_version':1,'username':USER,'source':'GitHub public profile contribution calendar (unauthenticated)','profile_url':f'https://github.com/{USER}','as_of':as_of.isoformat(),'retrieved_at':datetime.now(timezone.utc).isoformat(),'metric':'profile_contributions','scope_note_ko':'GitHub 공개 프로필 기준. 커밋·PR·이슈·익명화된 비공개 기여 등이 포함될 수 있습니다.','display_note_ko':'기여 수가 많은 달부터 표시합니다(0회 제외).','years':years,'active_months_ranked':active,'omitted_zero_months':[m['month'] for y in years for m in y['months'] if m['count']==0]}
     args.output.parent.mkdir(parents=True,exist_ok=True);tmp=args.output.with_suffix('.tmp');tmp.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n');tmp.replace(args.output)
     print(json.dumps({'as_of':obj['as_of'],'years':[{'year':y['year'],'count':y['count'],'days':y['observed_days']} for y in years],'top_months':active[:6]},ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

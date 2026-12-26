@@ -35,8 +35,8 @@ function storyFigure(id,rows,animate) {
     cup:['ID CUP','분야별 초청 연사'],conference:['ID_con','온라인 컨퍼런스 주요 연사'],
     creating:['멘토링','C++와 수학 세 과목'],events:['현장 운영','게임잼 · 전시 · 인솔'],
     network:['UNIDEV','대학 교류·연합 행사'],foundation:['IDIOTS','게임 개발 동아리 창립·운영'],
-    profile:['변준영','게임 개발과 동아리 활동'],contact:['Jun1188','프로젝트와 활동 아카이브'],
-    handoff:['인계 문서','기존 문서에서 최신 판단 근거로 연결']
+    profile:['변준영','게임 개발과 동아리 활동'],contact:['Jun1188','프로젝트·활동 기록'],
+    handoff:['인계 문서','최신 규칙과 코드 위치']
   };
   let body='',note='';
   if(id==='coredawn'){
@@ -55,7 +55,7 @@ function storyFigure(id,rows,animate) {
       circle(378,118,28,'wire')+circle(378,118,14,'hot')+circle(378,118,5,'shine')+
       path('M378 86v8m0 48v8M346 118h8m48 0h8','hot')+
       text(90,34,'Flow Field')+text(254,34,'감지 · A*')+text(378,34,'공격','correct')+
-      text(90,214,'공유 진격')+text(254,214,'개별 추격')+text(378,214,'표적 교전','correct');
+      text(90,214,'공통 경로')+text(254,214,'개별 추격')+text(378,214,'공격','correct');
     note='추격 경로는 0.5초마다 갱신합니다.';
   } else if(id==='yutochess'){
     const sticks=many(4,i=>{
@@ -76,7 +76,7 @@ function storyFigure(id,rows,animate) {
       path('M304 170v20','flux')+circle(304,193,4,'shine')+
       text(74,34,'윷 확정')+text(304,34,'스킬 카드 3장')+
       text(74,222,'걸 확정')+text(304,222,'1장 선택','correct');
-    note='족보와 맞는 기술은 선택 전에 효과를 표시합니다.';
+    note='족보 시너지 효과를 카드 선택 전에 표시합니다.';
   } else if(id==='hub'){
     const nodes=[
       [82,46,112,'REA',133,59],

@@ -67,7 +67,7 @@
     select(0);
   }
 
-  choices('coredawn','낮·밤 게임 루프',[
+  choices('coredawn','낮·밤 진행 방식',[
     ['채굴','광물을 캐서 공장에 쓸 자원을 모읍니다.'],
     ['공장','모은 자원으로 생산 시설을 확장합니다.'],
     ['방어','새벽까지 방어선을 지키며 전투를 이어갑니다.']
@@ -80,8 +80,8 @@
   });
 
   choices('cafe','“이 커피 달아요?” · 단맛이 약한 커피를 주문한 예시',[
-    ['수정 전','“네, 커피가 들어가요.” 재료 이름을 먼저 찾아서 엉뚱한 답을 합니다.'],
-    ['수정 후','“살짝 달아요.” 단맛을 묻는 표현을 먼저 찾아 주문한 음료의 당도에 맞춰 답합니다.']
+    ['수정 전','“네, 커피가 들어가요.” 재료명 우선 판정으로 오답.'],
+    ['수정 후','“살짝 달아요.” 단맛 질문을 우선 판정하고 당도 값으로 답합니다.']
   ],(view,i)=>{
     paint(view,label(200,23,'이 커피 달아요?')+path('M200 34V48H98V68',!i)+
       path('M200 34V48H302V68',i)+dot(98,68,5,!i)+dot(302,68,5,i)+
@@ -125,7 +125,7 @@
     paint(view,[memory,frame,trace][i]+label(200,110,['메모리 위치','프레임 구성','프레임 간격'][i]) );
   });
 
-  choices('queue','작업 하나와 두 PC · 인계 예시',[
+  choices('queue','PC 간 작업 인계 예시',[
     ['점유','PC A가 작업을 맡아 중복 처리를 막습니다.'],
     ['갱신','PC A의 작업이 계속되면 점유 기한을 연장합니다.'],
     ['인계','PC A가 작업을 넘긴 뒤 PC B가 인계 버전을 확인하고 이어받습니다.']
@@ -147,7 +147,7 @@
     });
   });
 
-  choices('network','대학 간 교류에서 연합 활동까지',[
+  choices('network','대학 간 교류 및 연합회 활동',[
     ['교류','연세대·KAIST 게임 개발 동아리와 교류했습니다.'],
     ['연합','IDIOTS의 UNIDEV 합류를 주선했습니다.'],
     ['운영','학교 대표자와 행사팀 임원으로 Unicon과 UniJam 기획에 참여했습니다.']
@@ -174,7 +174,7 @@
   const count=node('output');
   count.setAttribute('aria-live','polite');
   const groups=[...club.querySelectorAll('dl > div')];
-  const captions=['2024년 창립 당시 함께한 인원입니다.','동아리 규모는 창립 당시의 약 2.5배입니다.','졸업생까지 포함한 Discord 규모로, 회원 수와 중복됩니다.'];
+  const captions=['2024년 창립 당시 함께한 인원입니다.','동아리 규모는 창립 당시의 약 2.5배입니다.','졸업생 포함 Discord 약 80명(동아리 회원 포함).'];
   groups.forEach((group,i)=>{
     const button=node('button',group.querySelector('dt').textContent);
     const amount=group.querySelector('dd');

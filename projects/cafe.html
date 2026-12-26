@@ -17,20 +17,20 @@
 <div class="intro">
 <div><small>게임인재원 AI 해커톤 · Unity · C#</small>
 <h1>모두의 카페</h1>
-<p>카페 직원이 손님에게 질문하고, 대답을 단서로 음료를 만드는 게임입니다. 손님마다 말투는 달라도 같은 음료의 재료와 맛은 바뀌면 안 됩니다.</p>
+<p>손님에게 질문하고 답변을 바탕으로 음료를 만드는 게임입니다. 말투는 손님마다 다르지만 레시피는 유지돼야 합니다.</p>
 <div class="credit"><b>내 기여</b>4인 팀에서 주문과 대화를 연결했습니다. Claude와 답변 생성 및 대체 규칙을 구현하고, Codex 리뷰에서 발견한 반례를 반영해 조건 순서를 고쳤습니다.</div></div>
 <img src="../assets/cafe-mainmenu.png" alt="노을이 비치는 모두의 카페 시작 화면">
 </div>
 
 <div class="study">
 <section class="engineering evidence">
-<small>커밋에 남은 반례 · “이 커피 달아요?”</small><h2>재료명 우선 판정으로 발생한 오답</h2>
+<small>커밋에 남은 반례 · “이 커피 달아요?”</small><h2>재료명 우선 판정 오류</h2>
 <div class="impact" data-base="1" data-after="0" data-edit="base" data-unit="건">
-<small>코드 대조 · 예시</small><h3>단맛 질문에서 빗나간 답변</h3><strong class="delta">100% 감소</strong><div class="rate-row"><span>재료명 우선</span><b>1건</b><i style="width:100.0%"></i></div><div class="rate-row"><span>단맛 우선</span><b>0건</b><i style="width:0.0%"></i></div>
-<p class="assumption">“이 커피 달아요?” 한 문장이 대체 답변에 도달한 경우입니다. 전체 대화 정확도를 뜻하지 않습니다.</p></div>
-<p>플레이어가 손님의 말에서 레시피를 추리하는 게임입니다. 대체 답변에서 ‘커피’를 먼저 찾으면 단맛을 물어도 재료만 알려 줍니다. Codex가 지적한 반례를 바탕으로 Claude와 함께 단맛·탄산을 우유·커피보다 먼저 판정하도록 바꿨습니다.</p>
-<details><summary>모델의 말투와 주문 사실을 분리한 이유</summary><p>주문 대사와 잡담이 섞이면 플레이어가 필요한 단서를 놓칩니다. 설명·온도·커피·우유·단맛·탄산·색 7개 속성을 주문 정보로 제공하고, 생성한 답에 단서가 빠지면 게임 데이터로 답합니다.</p></details>
-<p>리뷰에 기록된 오답 1건을 수정했습니다. 아래 분석에서는 같은 원인이 적용되는 조건을 따로 비교합니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam/commit/96c373f4e">변경 커밋 ↗</a>　<a href="orders.html">조건 4개 비교 →</a>
+<small>코드 대조 · 예시</small><h3>단맛 질문 오답 사례</h3><strong class="delta">100% 감소</strong><div class="rate-row"><span>재료명 우선</span><b>1건</b><i style="width:100.0%"></i></div><div class="rate-row"><span>단맛 우선</span><b>0건</b><i style="width:0.0%"></i></div>
+<p class="assumption">대체 답변이 실행된 오답 사례 1건입니다. 전체 대화 정확도는 아닙니다.</p></div>
+<p>“이 커피 달아요?”에 재료를 답하는 오류를 수정했습니다. 단맛·탄산 질문을 재료명보다 먼저 판정하도록 Claude와 구현하고 Codex로 검토했습니다.</p>
+<details><summary>말투와 주문 정보 분리</summary><p>프롬프트에는 음료 7개 속성(설명, 온도, 커피, 우유, 단맛, 탄산, 색)을 전달합니다. 생성 답변에 단서가 없으면 게임 데이터로 답합니다.</p></details>
+<p>리뷰에서 발견한 오답과 같은 조건을 비교했습니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam/commit/96c373f4e">변경 커밋 ↗</a>　<a href="orders.html">조건 4개 비교 →</a>
 </section>
 <div class="lab" data-lab="cafe" hidden>
   <div class="plate"><svg viewBox="0 0 440 260" aria-hidden="true"></svg><p class="caption">OrderFactReply · 당도 1인 커피의 대체 답변</p></div>
@@ -39,32 +39,32 @@
   <div class="finding" aria-live="polite"><strong></strong><p></p></div><a href="orders.html">생성 대사의 관련성 검사 →</a></div>
 </div>
 <section><small>그래픽스 파이프라인</small>
-<h2>주문 데이터와 대화 UI 처리 순서</h2><p>Unity가 카페 장면을 그리고 대화 UI가 현재 손님과 대화 기록을 표시합니다. 제가 고친 부분은 대화창에 전달할 답을 결정하는 과정입니다.</p>
-<ol><li><b>시점과 장면</b><p>1인칭 카메라로 손님과 카운터를 보여 줍니다.</p></li>
-<li><b>주문 조회</b><p>CafeSession의 현재 주문으로 CafeKnowledge에서 음료 정보를 찾습니다.</p></li>
-<li><b>대사 결정</b><p>CafeConversation이 질문에 맞는 예시와 주문 정보를 고르고, 답에 필요한 특징이 있는지 확인합니다.</p></li>
-<li><b>대화 UI</b><p>CafeHud가 대화 기록과 현재 손님의 이름, 진행 상태를 Unity GUI로 그립니다.</p></li>
+<h2>주문 데이터와 대화 UI 처리 순서</h2><p>Unity UI에 전달할 주문 답변을 결정하는 로직을 담당했습니다.</p>
+<ol><li><b>시점과 장면</b><p>1인칭 카메라로 카페를 렌더링합니다.</p></li>
+<li><b>주문 조회</b><p>CafeSession의 주문을 기준으로 CafeKnowledge에서 음료 정보를 조회합니다.</p></li>
+<li><b>대사 결정</b><p>CafeConversation이 대화 예시와 주문 정보를 선택하고 생성된 답변의 단서를 검사합니다.</p></li>
+<li><b>대화 UI</b><p>CafeHud에서 손님 이름, 대화 기록, 진행 상태를 Unity GUI로 표시합니다.</p></li>
 </ol>
 </section>
 <section><h2>설계 및 구현</h2>
   <details open>
     <summary>잡담과 주문 대화 처리 분리</summary>
-    <div class="decision"><div><span class="label">문제</span><p>최근 대화만 따라가면 잡담 직후의 주문 질문도 잡담으로 이어집니다. 반대로 모든 질문에 고정 대사를 쓰려면 손님별 표현과 메뉴 조합을 일일이 작성해야 합니다.</p></div>
-    <div><span class="label">해결 방법</span><p>주문한 음료의 온도·우유·단맛·탄산 등을 프롬프트에 넣고 메뉴명은 가렸습니다. 주문 관련 질문일 때는 잡담 예시를 제외했습니다. 캐릭터의 말투는 유지하면서 메뉴가 바뀔 때 수정할 정보를 한곳에 모았습니다.</p></div></div>
+    <div class="decision"><div><span class="label">문제</span><p>잡담 직후 주문 질문을 해도 잡담이 이어지는 문제가 있었습니다. 고정 대사는 손님과 메뉴 조합마다 작성해야 한다는 단점이 있습니다.</p></div>
+    <div><span class="label">해결 방법</span><p>메뉴명은 숨기고 온도·우유·단맛·탄산 등 속성만 전달했습니다. 주문 질문에는 잡담 예시를 제외했습니다.</p></div></div>
   </details>
   <details>
-    <summary>단맛 질문의 조건 우선순위 오류</summary>
-    <div class="decision"><div><span class="label">문제</span><p>생성한 답에서 주문 단서가 전혀 잡히지 않으면 게임 데이터로 답합니다. 그런데 이 대체 규칙에서 ‘커피’를 먼저 검사해 단맛 질문을 재료 확인으로 해석했습니다. Codex 리뷰가 이 반례를 찾았습니다.</p></div>
-    <div><span class="label">해결 방법</span><p>‘달아요’ 같은 속성 표현을 먼저 판정하고 당도 값으로 답하게 했습니다. 당도 값이 1이면 “살짝 달아요”입니다. 같은 질문을 모델에 다시 보내지 않고 이미 가진 데이터로 처리합니다.</p></div></div>
+    <summary>단맛 질문 판정 오류</summary>
+    <div class="decision"><div><span class="label">문제</span><p>생성 답변에 단서가 없을 때 게임 데이터로 답하는 규칙에서, 단맛보다 재료를 먼저 판정해 오답이 나왔습니다.</p></div>
+    <div><span class="label">해결 방법</span><p>속성 질문을 먼저 확인한 뒤 당도 값으로 답하도록 수정했습니다. 당도 1은 “살짝 달아요”로 처리하며 모델을 다시 호출하지 않습니다.</p></div></div>
   </details>
 </section>
 <section class="engineering">
-<h2>주문 데이터 기반 대체 답변</h2>
-<p>CafeSession에서 손님과 주문을 고정합니다. CafeConversation은 최근 대화 8개에서 같은 손님의 일반 대사를 골라 모델에 전달합니다. 주문 질문에 단서가 빠지면 메뉴 데이터로 답을 만듭니다.</p>
-<table aria-label="주문 데이터 기반 대체 답변"><thead><tr><th scope="col">단맛 질문의 대체 답변</th><th scope="col">sweetness</th><th scope="col">판정</th></tr></thead><tbody><tr><th scope="row">무가당 음료</th><td>0</td><td>달지 않음</td></tr><tr><th scope="row">약한 단맛</th><td>1</td><td>살짝 달콤함</td></tr><tr><th scope="row">강한 단맛</th><td>2 이상</td><td>달콤함</td></tr></tbody></table>
-<details><summary>대화 판정과 화면 출력의 경계</summary><p>손님이 재료를 추리해야 하므로 주문명은 가리고 맛과 색을 단서로 남겼습니다. CafeHud.Conversations의 DrawConversationPanel은 대화 기록을 받아 DrawConversationThread와 GUI.Label로 그립니다. 화면을 다시 그릴 때 주문을 재판정하면 같은 질문에도 단서가 달라질 수 있어 판정과 표시를 분리했습니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam/commit/96c373f4e">관련 코드 ↗</a></details>
+<h2>주문 데이터로 대체 답변 생성</h2>
+<p>CafeSession에서 손님과 주문을 관리합니다. CafeConversation은 최근 대화 최대 8개를 활용하고 정보가 부족하면 주문 데이터로 답합니다.</p>
+<table aria-label="주문 데이터로 대체 답변 생성"><thead><tr><th scope="col">단맛 질문의 대체 답변</th><th scope="col">sweetness</th><th scope="col">판정</th></tr></thead><tbody><tr><th scope="row">무가당 음료</th><td>0</td><td>달지 않음</td></tr><tr><th scope="row">약한 단맛</th><td>1</td><td>살짝 달콤함</td></tr><tr><th scope="row">강한 단맛</th><td>2 이상</td><td>달콤함</td></tr></tbody></table>
+<details><summary>대화 로직과 UI 분리</summary><p>메뉴명은 숨기고 맛·색을 단서로 제공합니다. CafeHud.Conversations는 대화 기록만 렌더링하므로 화면을 다시 그려도 답변이 바뀌지 않습니다.</p><a href="https://github.com/Jun1188/ai-hack-gameJam/commit/96c373f4e">관련 코드 ↗</a></details>
 </section>
-<section class="end"><h2>회고</h2><div><p>대체 답변도 별도의 오류를 만들 수 있었습니다. 속성 단어 하나로 판정하면 우유와 단맛을 한꺼번에 묻는 경우가 남습니다. 다음에는 복합 질문과 손님별 말투까지 예문에 넣고, 사실과 표현을 나눠 검토하겠습니다.</p></div></section>
+<section class="end"><h2>회고</h2><div><p>단맛과 우유를 함께 묻는 복합 질문은 추가 검증이 필요합니다. 질문 속성과 실제 답변을 각각 비교할 계획입니다.</p></div></section>
 <section><h2>구현 기록</h2>
 <div class="sources"><a href="https://github.com/Jun1188/ai-hack-gameJam/commit/ef61202fe">주문 정보와 답변 생성 ↗</a>
 <a href="https://github.com/Jun1188/ai-hack-gameJam/commit/96c373f4e">리뷰와 조건 순서 수정 ↗</a>
