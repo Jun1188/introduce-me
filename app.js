@@ -259,7 +259,8 @@ function layout(id,count) {
   };
   const first=radial?-90:direction==='up'?-131:direction==='down-left'?163:17;
   const span=radial?240:direction==='up'?82:direction==='down-left'?-60:60;
-  const positions=count<2?[[cx,cy]]:Array.from({length:count},(_,i)=>pointAt(first+i*span/(count-1)));
+  const angles=count<2?[]:Array.from({length:count},(_,i)=>first+i*span/(count-1));
+  const positions=count<2?[[cx,cy]]:angles.map(pointAt);
   orbit.dataset.distribution=radial?'radial':'arc';
   orbit.dataset.count=String(count);
   orbit.dataset.direction=direction;
@@ -273,7 +274,47 @@ function layout(id,count) {
     const start=pointAt(first-sign*6), end=pointAt(first+span+sign*6);
     path.setAttribute('d','M'+start.join(' ')+' A'+radius+' '+radius+' 0 '+(Math.abs(span)+12>180?1:0)+' '+(sign>0?1:0)+' '+end.join(' '));
   }
-  return positions;
+  // All menus enter from the left of their own ring/visible arc. The opening
+  // triangle makes one clockwise sweep; later arcs preserve their layout.
+  const sweepAngles=radial?angles.map(angle=>angle<180?angle+360:angle):angles;
+  const leftIndex=radial?0:positions[0][0]<=positions.at(-1)[0]?0:positions.length-1;
+  const sweepSign=radial?1:count>1?Math.sign(sweepAngles.at(-1)-sweepAngles[0])*(leftIndex===0?1:-1):0;
+  const startAngle=radial?180:count>1?sweepAngles[leftIndex]-sweepSign*9:0;
+  return {positions,pointAt,sweepAngles,sweepSign,startAngle,radial};
+}
+function sweepIn(star,i,geometry,initial){
+  const {pointAt,sweepAngles,startAngle,radial,sweepSign}=geometry;
+  const target=sweepAngles[i], distance=Math.abs(target-startAngle);
+  // Start the farthest traveler first so stars don't rush through settled
+  // neighbors. Keep icons upright and read labels as each star comes to rest.
+  const order=sweepAngles.map((angle,index)=>({index,distance:(angle-startAngle)*sweepSign}))
+    .sort((a,b)=>b.distance-a.distance).findIndex(node=>node.index===i);
+  const delay=(radial?35:initial?35:100)+order*90;
+  const duration=radial?520+distance*.38:520+distance*.7;
+  const lead=radial?0:.16;
+  const [sx,sy]=pointAt(startAngle);
+  const at=(x,y,offset,opacity,scale)=>({left:x+'%',top:y+'%',offset,opacity,transform:'scale('+scale+')'});
+  const frames=[];
+  if(lead) frames.push(at(Math.max(2,sx-11),sy,0,0,.44));
+  const steps=Math.max(8,Math.ceil(distance/5));
+  for(let step=0;step<=steps;step++){
+    const t=step/steps;
+    const [x,y]=pointAt(startAngle+(target-startAngle)*t);
+    frames.push(at(x,y,lead+(1-lead)*t,
+      lead?Math.min(1,.65+t*2):Math.min(1,t*8),
+      .55+.45*Math.min(1,t*1.5)));
+  }
+  const flight=star.animate(frames,{id:'orbit-sweep',delay,duration,easing:'cubic-bezier(.23,.72,.22,1)',fill:'backwards'});
+  const label=star.querySelector('span').animate([{opacity:0},{opacity:1}],{
+    id:'orbit-label',delay:delay+duration*.68,duration:duration*.32,easing:'ease-out',fill:'backwards'
+  });
+  // Keyboard focus must not wait for the animation; the underlying left/top
+  // declarations already store the exact final coordinates.
+  return ()=>{
+    for(const animation of [flight,label]) {
+      if(animation.playState!=='finished'&&animation.playState!=='idle') animation.finish();
+    }
+  };
 }
 let key, cards=[], chosen, expandedDemo, revision=0;
 const figures=new Map([...document.querySelectorAll('main section.scene')].map(page=>[page.id,page.querySelector('figure')]));
@@ -432,7 +473,7 @@ function renderOrbit(initial=false) {
   }
   // The orbit transition is the only selection animation.
   for(const card of cards) {
-    if(!moving || card===incoming || previous==='about') card.remove();
+    if(!moving || card===incoming || previous==='about' || card.getAnimations().some(animation=>animation.id==='orbit-sweep'&&animation.playState==='running')) card.remove();
     else {
       orbit.append(card);
       card.inert=true;
@@ -477,7 +518,8 @@ function renderOrbit(initial=false) {
   const enteringAtlas=previous==='about'&&key==='atlas';
   if(enteringAtlas&&moving)hubPoint.animate([{scale:'1.08',opacity:.92},{scale:'1.18',opacity:1,offset:.3},{scale:'1',opacity:1}],{duration:570,easing:ease});
   for(const animation of plane.getAnimations()) animation.cancel();
-  const positions=layout(key,branches.length);
+  const geometry=layout(key,branches.length);
+  const {positions}=geometry;
   caption.hidden=false;
   for(const animation of path.getAnimations()) animation.cancel();
   if(moving && !entry && branches.length) {
@@ -509,22 +551,15 @@ function renderOrbit(initial=false) {
     if(!entry) star.prepend(emblem(child));
     plane.append(star);
     cards.push(star);
+    let settle=null;
     const preview=()=>{if(revision===tick&&!entry) describe(child);};
-    star.onpointermove=e=>{if(e.pointerType!=='touch'&&!touching)preview();};
+    star.onpointermove=e=>{if(e.pointerType!=='touch'&&!touching&&!star.getAnimations().some(animation=>animation.id==='orbit-sweep'&&animation.playState==='running'))preview();};
     // A touch-generated focus can reflow the caption before the browser sends click.
     let touching=false;
     star.onpointerdown=e=>{touching=e.pointerType==='touch';};
     star.onpointercancel=star.onblur=()=>{touching=false;};
-    star.onfocus=()=>{if(!touching)preview();};
-    if(moving&&enteringAtlas){
-      const dx=(50-x)*orbit.offsetWidth/100,dy=(44-y)*orbit.offsetHeight/100;
-      star.animate([{opacity:0,transform:'translate('+dx+'px,'+dy+'px) scale(.52)'},{opacity:1,transform:'translate(0,0) scale(1.05)',offset:.76},{opacity:1,transform:'none'}],{delay:90+i*90,duration:500,easing:ease,fill:'backwards'});
-    } else if(moving&&branches.length>1) {
-      star.animate([
-        {opacity:0,transform:'scale(.42)'},{opacity:1,transform:'scale(1.06)',offset:.72},
-        {opacity:1,transform:'scale(1)'}
-      ],{delay:(initial?0:160)+130+i*490/(branches.length-1),duration:380,easing:ease,fill:'backwards'});
-    }
+    star.onfocus=()=>{if(star.matches(':focus-visible'))settle?.();if(!touching)preview();};
+    if(moving&&branches.length>1) settle=sweepIn(star,i,geometry,initial);
   }
   const selected=branches.includes(previewKey)?previewKey:null;
   describe(entry?key:selected||key);
@@ -578,7 +613,7 @@ addEventListener('keydown',event=>{
 });
 compact.addEventListener('change',()=>{
   if(!key)return;
-  const positions=layout(key,cards.length);
+  const {positions}=layout(key,cards.length);
   cards.forEach((card,i)=>{card.style.left=positions[i][0]+'%';card.style.top=positions[i][1]+'%';});
 });
 addEventListener('hashchange',()=>renderOrbit());

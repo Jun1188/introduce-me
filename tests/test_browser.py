@@ -297,6 +297,64 @@ with sync_playwright() as p:
         results.append({'width':width,'height':height,'errors':errors})
         context.close()
 
+    # Inspect the in-flight sweep, not just the settled geometry. Every branch
+    # has one source, staggered departures, and an exact ring destination.
+    context = browser.new_context(viewport={'width':390,'height':844},has_touch=True)
+    page = context.new_page()
+    page.goto(URL)
+    for route,count in [('atlas',3),('work',4),('ai',2),('lead',3),('programs',2),('record',3)]:
+        sweep = page.evaluate('''([route,count])=>new Promise(resolve=>{
+            addEventListener('hashchange',()=>{
+                const wheel=document.querySelector('.sky-wheel');
+                const nodes=[...wheel.querySelectorAll('.orbit-plane>a.orbit-choice[href]')];
+                const center=wheel.querySelector('.orbit-plane');
+                const cx=parseFloat(center.style.getPropertyValue('--cx'));
+                const cy=parseFloat(center.style.getPropertyValue('--cy'));
+                const radius=Number(wheel.querySelector('.orbit-track').getAttribute('r'));
+                const data=nodes.map(node=>{
+                    const flight=node.getAnimations().find(a=>a.id==='orbit-sweep');
+                    if(!flight)return null;
+                    const frames=flight.effect.getKeyframes().map(f=>({
+                        x:parseFloat(f.left),y:parseFloat(f.top),offset:f.offset
+                    }));
+                    const timing=flight.effect.getTiming();
+                    // Observe a real intermediate DOM position also, with the
+                    // animation paused before restoring its normal playback.
+                    flight.pause();
+                    flight.currentTime=timing.delay+timing.duration*.28;
+                    const actual=parseFloat(getComputedStyle(node).left)/center.clientWidth*100;
+                    flight.play();
+                    return {frames,delay:timing.delay,duration:timing.duration,actual,
+                        x:parseFloat(node.style.left),y:parseFloat(node.style.top)};
+                });
+                resolve({data,cx,cy,radius,radial:route==='atlas',count:nodes.length});
+            },{once:true});
+            location.hash=route;
+        })''',[route,count])
+        assert sweep['count']==count and all(sweep['data']), (route,sweep)
+        data=sweep['data']
+        assert len({n['delay'] for n in data})==count, route
+        start=data[0]['frames'][0]
+        for n in data:
+            frames=n['frames']
+            assert abs(frames[0]['x']-start['x'])<.01 and abs(frames[0]['y']-start['y'])<.01,route
+            assert abs(frames[-1]['x']-n['x'])<.01 and abs(frames[-1]['y']-n['y'])<.01,route
+            assert max(abs(((f['x']-sweep['cx'])**2+(f['y']-sweep['cy'])**2)**.5-sweep['radius'])
+                       for f in (frames if sweep['radial'] else frames[1:]))<.02,route
+            assert max(f['x'] for f in frames)>frames[0]['x']+1,route
+            assert 0<=n['actual']<=100,route
+        if route=='atlas':
+            assert max(f['x'] for n in data for f in n['frames'])>sweep['cx']+sweep['radius']-1
+        # The next hash change must cancel/replace the old in-flight nodes.
+    page.wait_for_timeout(1100)
+    assert page.locator('.orbit-plane>a.orbit-choice[href]').count()==3
+    assert page.locator('.orbit-plane>a.orbit-choice[href]').evaluate_all("(nodes)=>nodes.every(n=>!n.getAnimations().some(a=>a.id==='orbit-sweep'&&a.playState==='running'))")
+    page.locator('#motion').click()
+    page.evaluate("location.hash='atlas'")
+    expect(page.locator('.sky-wheel')).to_have_attribute('data-root','true')
+    assert page.locator('.orbit-plane>a.orbit-choice[href]').evaluate_all("(nodes)=>nodes.every(n=>!n.getAnimations().some(a=>a.id==='orbit-sweep'))")
+    context.close()
+
     context = browser.new_context(java_script_enabled=False,viewport={'width':360,'height':800})
     page = context.new_page()
     page.goto(URL)
