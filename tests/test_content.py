@@ -59,6 +59,20 @@ class Content(unittest.TestCase):
    text=(ROOT/'projects'/f'{name}.html').read_text()
    self.assertNotRegex(text,r'[0-9.]+% (?:감소|개선|절감)')
   self.assertIn('“살짝 달아요.”',(ROOT/'projects'/'cafe.html').read_text())
+ def test_hub_technical_summary(self):
+  text=(ROOT/'projects/ai-hub.html').read_text()
+  doc=Document();doc.feed(text)
+  self.assertEqual(len(doc.ids),len(set(doc.ids)))
+  for panel in ['overview','memory','skills','rsi','rea','debug','studio','queue']:
+   self.assertIn(panel,doc.ids)
+   self.assertIn('#'+panel,doc.links)
+  for value in ['10.549','3.968','3.141','1.136','0.7407','0.2189','180.481','76.187','30.95','74.06','46,389','41,408','146','325','0/384','2,114','9,181']:
+   self.assertIn(value,text)
+  for boundary in ['합성 평가 60문항','자동 적용 보류','코드 커버리지나 기능 완료율이 아닙니다','다른 PC의 설치']:
+   self.assertIn(boundary,text)
+  self.assertEqual(text.count('class="measure-card"'),6)
+  for private in ['drive.google.com','135by135by','C:\\Users\\','api_key','ghp_','Jun1188/AI-Hub/blob/main']:
+   self.assertNotIn(private,text)
  def test_profile(self):
   import re
   section=self.text.split('<section id="about"')[1].split('</section>')[0]
