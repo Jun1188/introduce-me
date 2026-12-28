@@ -241,6 +241,19 @@ with sync_playwright() as p:
             expect(page.get_by_role('heading',name='전체 아키텍처',exact=True)).to_be_visible()
             expect(page.get_by_text('회고', exact=True).first).to_be_visible()
             if slug=='ai-hub':
+                overview=page.locator('article#overview')
+                expect(overview).to_be_visible()
+                expect(overview.locator('.measure-card')).to_have_count(6)
+                expect(overview).to_contain_text('−62.4% / −63.8%')
+                expect(overview).to_contain_text('자동 적용 보류')
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
+                cards=overview.locator('.measure-card')
+                assert cards.evaluate_all('(els)=>els.every(el=>el.scrollWidth<=el.clientWidth+1)'),width
+                cards.first.locator('summary').click()
+                expect(cards.first.locator('details')).to_have_attribute('open','')
+                cards.first.locator('summary').click()
+                if width==390:
+                    page.screenshot(path=str(OUT/'hub-summary-mobile.png'),full_page=True,animations='disabled')
                 page.get_by_text('공유 메모리',exact=True).first.click()
                 expect(page.locator('article.memory')).to_be_visible()
                 expect(page.locator('.policy')).to_contain_text('일부만 공개')
