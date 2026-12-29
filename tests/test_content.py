@@ -63,14 +63,22 @@ class Content(unittest.TestCase):
   text=(ROOT/'projects/ai-hub.html').read_text()
   doc=Document();doc.feed(text)
   self.assertEqual(len(doc.ids),len(set(doc.ids)))
-  for panel in ['overview','memory','skills','rsi','rea','debug','studio','queue']:
+  for panel in ['overview','supplement','memory','skills','rsi','rea','debug','studio','queue']:
    self.assertIn(panel,doc.ids)
    self.assertIn('#'+panel,doc.links)
   for value in ['10.549','3.968','3.141','1.136','0.7407','0.2189','180.481','76.187','30.95','74.06','46,389','41,408','146','325','0/384','2,114','9,181']:
    self.assertIn(value,text)
   for boundary in ['합성 평가 60문항','자동 적용 보류','코드 커버리지나 기능 완료율이 아닙니다','다른 PC의 설치']:
    self.assertIn(boundary,text)
-  self.assertEqual(text.count('class="measure-card"'),6)
+  overview=text.split('<article id="overview"')[1].split('</article>')[0]
+  supplement=text.split('<article id="supplement"')[1].split('</article>')[0]
+  self.assertEqual(overview.count('class="measure-card"'),6)
+  self.assertEqual(supplement.count('class="measure-card"'),6)
+  self.assertIn('href="#supplement"',overview)
+  for value in ['10,595','4,298','59.43%','30/30','49/64','24/64','39/64','58 ms','2,445 ms','56.111','519.1','575.2','346/346','2,189개']:
+   self.assertIn(value,supplement)
+  for boundary in ['검토 후보','후보 적용 보류','청구 비용은 아닙니다','전체 게임 프레임 지연','다른 PC 실제 수신']:
+   self.assertIn(boundary,supplement)
   for private in ['drive.google.com','135by135by','C:\\Users\\','api_key','ghp_','Jun1188/AI-Hub/blob/main']:
    self.assertNotIn(private,text)
  def test_profile(self):

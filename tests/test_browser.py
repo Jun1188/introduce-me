@@ -254,6 +254,24 @@ with sync_playwright() as p:
                 cards.first.locator('summary').click()
                 if width==390:
                     page.screenshot(path=str(OUT/'hub-summary-mobile.png'),full_page=True,animations='disabled')
+                overview.locator('a[href="#supplement"]').click()
+                supplement=page.locator('article#supplement')
+                expect(supplement).to_be_visible()
+                expect(page.locator('.console article:visible')).to_have_count(1)
+                expect(supplement.locator('.measure-card')).to_have_count(6)
+                expect(supplement).to_contain_text('346/346')
+                expect(supplement).to_contain_text('−59.43%')
+                expect(supplement).to_contain_text('후보 적용 보류')
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
+                assert supplement.locator('.measure-card').evaluate_all('(els)=>els.every(el=>el.scrollWidth<=el.clientWidth+1)'),width
+                supplement.locator('.measure-card summary').first.click()
+                expect(supplement.locator('.measure-card details').first).to_have_attribute('open','')
+                if width==390:
+                    page.screenshot(path=str(OUT/'hub-supplement-mobile.png'),full_page=True,animations='disabled')
+                page.goto(URL.rstrip('/')+'/projects/ai-hub.html#supplement')
+                expect(supplement).to_be_visible()
+                page.locator('.console nav a[href="#overview"]').click()
+                expect(overview).to_be_visible()
                 page.get_by_text('공유 메모리',exact=True).first.click()
                 expect(page.locator('article.memory')).to_be_visible()
                 expect(page.locator('.policy')).to_contain_text('일부만 공개')
