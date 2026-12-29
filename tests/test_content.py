@@ -50,6 +50,11 @@ class Content(unittest.TestCase):
   self.assertEqual(re.findall(r'href="([^"]+)"',tools),['#collaboration-case','#hub'])
   activity=self.text.split('<section id="activity"')[1].split('</section>')[0]
   self.assertNotIn('2024',activity)
+ def test_collaboration_explanation(self):
+  section=self.text.split('<section id="collaboration-case"')[1].split('</section>')[0]
+  self.assertIn('같은 문제를 다시 조사하지 않고 작업을 이어가도록',section)
+  self.assertNotIn('수정 근거',section)
+  self.assertIn('해결 방법',section)
  def test_credible_comparisons(self):
   for name in ['cafe','orders']:
    text=(ROOT/'projects'/f'{name}.html').read_text()

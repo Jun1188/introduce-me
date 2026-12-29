@@ -201,8 +201,11 @@ with sync_playwright() as p:
         expect(visual.get_by_role('img')).to_be_visible()
         expect(visual.locator('.work-step .work-title')).to_have_text(['교차 검토','개발 로그','작업 인계'])
         expect(visual.locator('.work-signal')).to_have_count(2)
+        expect(visual.locator('.work-step .work-detail')).to_have_text(['코드 오류 발견','원인 확인','오류 발생 상황','해결 방법 기록','다음 AI가','바로 개발 재개'])
+        expect(visual.locator('figcaption')).to_contain_text('같은 오류를 다시 조사하지 않고')
+        assert visual.locator('.work-step').evaluate_all('steps=>steps.every(step=>{const frame=step.querySelector(\'.work-frame\').getBBox();return Array.from(step.querySelectorAll(\'.work-title,.work-detail\')).every(label=>{const b=label.getBBox();return b.x>=frame.x&&b.x+b.width<=frame.x+frame.width&&b.y>=frame.y&&b.y+b.height<=frame.y+frame.height})})'),width
         assert visual.locator('.work-step .work-frame').first.evaluate('(e)=>getComputedStyle(e).animationName')=='workflow-focus'
-        expect(copy.locator('p')).to_have_text('AI의 코드 교차 검토로 오류를 찾고, 개발 로그에 문제와 수정 근거를 남겨 다음 세션에 작업을 인계했습니다.')
+        expect(copy.locator('p')).to_have_text('여러 AI가 코드를 교차 검토해 오류를 찾고, 발생 상황과 해결 방법을 개발 로그에 남겨 다음 AI가 같은 문제를 다시 조사하지 않고 작업을 이어가도록 했습니다.')
         for label,target in [('교차 검토','projects/cafe.html#ai-dialogue'),('개발 로그','projects/chaos-tank-arena.html#jump-wall-case'),('작업 인계','projects/yutochess.html#handoff-case')]:
             expect(copy.locator('a[href="'+target+'"]')).to_contain_text(label)
         page.keyboard.press('Escape')

@@ -42,16 +42,16 @@ function storyFigure(id, rows, animate) {
     holder.classList.add('workflow-visual');
     svg.setAttribute('role','img');
     svg.removeAttribute('aria-hidden');
-    svg.setAttribute('aria-label','코드 교차 검토로 문제를 발견하고 개발 로그에 기록해 다음 AI에 작업을 인계하는 흐름');
-    const stage=(x,step,label,icon,detail)=>`<g class="work-step" style="--step:${step}"><rect class="work-frame" x="${x}" y="60" width="126" height="142" rx="12"/>
-      <text class="work-number" x="${x+63}" y="88">0${step+1}</text><g transform="translate(${x+33} 99)">${icon}</g>
-      <text class="work-title" x="${x+63}" y="177">${label}</text><text class="work-detail" x="${x+63}" y="194">${detail}</text></g>`;
-    const review='<rect x="5" y="4" width="50" height="40" rx="5"/><path d="M16 18l-7 5 7 5m14-10 7 5-7 5M25 15l-5 17"/><circle cx="47" cy="37" r="12" class="work-badge"/><path class="work-check" d="M41 37l4 4 8-9"/>';
-    const log='<path d="M13 2h29l10 10v39H13zM42 2v10h10"/><path class="work-check" d="M21 20h22m-22 9h22m-22 9h15"/>';
-    const handoff='<rect x="2" y="2" width="35" height="25" rx="4"/><rect x="23" y="29" width="35" height="25" rx="4"/><path class="work-check" d="M19 29v11h-7m31-19h9v-9M14 36l-5 4 5 4m34-27 4 4 4-4"/><path d="M10 10h18m-18 7h9m21 20h12m-12 7h10"/>';
-    body='<path class="work-track" d="M134 131H157M283 131H306"/><path class="work-signal" pathLength="1" d="M134 131H157"/><path class="work-signal" style="--step:1" pathLength="1" d="M283 131H306"/>'+
-      stage(8,0,'교차 검토',review,'오류 발견')+stage(157,1,'개발 로그',log,'수정 근거')+stage(306,2,'작업 인계',handoff,'다음 세션');
-    note='검토 결과를 기록하고 다음 세션에서 이어서 개발합니다.';
+    svg.setAttribute('aria-label','AI 교차 검토로 코드 오류와 원인을 찾고, 발생 상황과 해결 방법을 개발 로그에 기록하면 다음 AI가 그 기록을 읽고 개발을 이어가는 과정');
+    const stage=(x,step,label,icon,lines)=>`<g class="work-step" style="--step:${step}"><rect class="work-frame" x="${x}" y="43" width="126" height="174" rx="12"/>
+      <text class="work-number" x="${x+63}" y="69">0${step+1}</text><g transform="translate(${x+33} 81)">${icon}</g>
+      <text class="work-title" x="${x+63}" y="158">${label}</text><text class="work-detail" x="${x+63}" y="181">${lines[0]}</text><text class="work-detail" x="${x+63}" y="201">${lines[1]}</text></g>`;
+    const review='<rect x="4" y="4" width="49" height="40" rx="5"/><path d="M14 17l-6 5 6 5m15-10 6 5-6 5M24 15l-6 16"/><circle cx="44" cy="36" r="9" class="work-badge work-check"/><path class="work-check" d="M51 43l7 7"/>';
+    const log='<path d="M11 2h30l10 10v40H11zM41 2v10h10"/><path class="work-check" d="M17 21l2 2 4-5m-6 13 2 2 4-5m-6 13 2 2 4-5"/><path d="M28 21h15m-15 10h15m-15 10h11"/>';
+    const handoff='<rect x="2" y="2" width="34" height="24" rx="4"/><path d="M10 10h17m-17 7h10"/><rect x="24" y="30" width="34" height="24" rx="4"/><path class="work-check" d="M19 29v12h-7m2-4-5 4 5 4M43 18h11v9m-4-4 4 4 4-4M34 41l5 5 10-12"/>';
+    body='<path class="work-track" d="M134 131H157M283 131H306 M151 127l5 4-5 4M300 127l5 4-5 4"/><path class="work-signal" pathLength="1" d="M134 131H157"/><path class="work-signal" style="--step:1" pathLength="1" d="M283 131H306"/>'+
+      stage(8,0,'교차 검토',review,['코드 오류 발견','원인 확인'])+stage(157,1,'개발 로그',log,['오류 발생 상황','해결 방법 기록'])+stage(306,2,'작업 인계',handoff,['다음 AI가','바로 개발 재개']);
+    note='같은 오류를 다시 조사하지 않고 이전 작업부터 개발을 이어갈 수 있습니다.';
   } else if(id==='hub'){
     holder.classList.add('workflow-visual','hub-visual');
     svg.setAttribute('role','img');svg.removeAttribute('aria-hidden');
