@@ -341,7 +341,7 @@ const graphics={
   community:['route','창립|2024년','역할|창립자·회장'],
   creating:['route','C++|매 학기','수학|매년'],
   foundation:['route','창립|2024년','역할|창립자·회장'],
-  network:['route','대학 교류|연세대·KAIST','합류|UNIDEV','대표·임원|행사 기획'],
+  network:['route','합류 주선|IDIOTS → UNIDEV','학교 대표|동아리 간 협업','행사팀 임원|행사 기획'],
   events:['route','네오플·NC|기업 탐방','UniJam|게임잼','PlayX4|연합 부스 운영','GXG|스태프 인솔'],
   profile:['route','2024|창립','2025|연합 합류','2026|행사 주최'],
   record:['route','2024|동아리 창립','2025|UNIDEV 합류','2026|기획·운영'],
