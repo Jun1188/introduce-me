@@ -186,7 +186,7 @@ const details={
   cafe:'카페 직원이 되어 손님과 대화하고 필요한 단서를 모아 음료를 만드는 게임입니다. Unity로 4명이 개발했으며, 저는 주문 정보를 대화와 연결하는 AI 로직을 담당했습니다.',
   community:'2024년 IDIOTS를 창립하고 회장으로 동아리의 운영 기반을 만들었습니다. Discord 구성원은 약 30명에서 졸업생을 포함해 약 80명으로 늘었습니다.',
   coredawn:'낮에 광물을 채굴하고 생산 시설과 방어선을 구축한 뒤 밤마다 몰려오는 적을 막는 1인칭 디펜스 게임입니다. 팀장으로 두 달간 개발을 이끌고 채굴과 전투 시스템을 구현했습니다.',
-  yutochess:'윷을 던져 보드를 이동하고, 적을 만나면 덱으로 전투하는 2D 전략 게임입니다. 라운드 보상으로 덱을 강화하고 다음 라운드를 준비합니다. 기획부터 구현까지 혼자 맡았습니다.',
+  yutochess:'윷을 던져 보드를 이동하고, 적을 만나면 덱으로 전투하는 2D 전략 게임입니다. 라운드 보상으로 덱을 강화합니다. 행동 트리로 UI 입력을 제어하고, 게임마스터가 진행 상황에 맞춰 적 배치나 회복 등을 결정하도록 했습니다.',
   creating:'2025~2026년 매 학기 C++ 전공 멘토링과 매년 선형대수학, 이산수학, 대학수학 멘토링을 진행했습니다. 멘티의 이해 수준에 맞게 설명하고, 어려운 문제를 단계별로 풀어가는 소통 역량을 길렀습니다.',
   events:'네오플·NC 기업 탐방과 현업자 네트워킹을 주선했습니다. UniJam 게임잼과 PlayX4 연합 부스를 운영했고, GXG에서는 스태프를 인솔하고 현장 안내를 맡았습니다.',
   hub:'AI마다 작업 기록이 나뉘어 개발 맥락을 반복해서 전달해야 하는 문제를 해결하고자 Windows용 AI Hub를 만들었습니다. 여러 AI 도구를 연동해 작업 인계, 공유 메모리 검색, 시스템 디버깅과 리소스 관리를 한곳에서 수행할 수 있습니다.',
@@ -563,7 +563,7 @@ function renderOrbit(initial=false) {
   }
   const selected=branches.includes(previewKey)?previewKey:null;
   describe(entry?key:selected||key);
-  if(!branches.length && figures.get(key)) {
+  if(!branches.length && key!=='chaos-tank-arena' && figures.get(key)) {
     const fig=figures.get(key);
     const trigger=element('button',key==='cafe'?'수정 전후 비교':key==='hub'?'디버깅 예시':'시연 보기');
     trigger.onclick=()=>{
