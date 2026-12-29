@@ -280,7 +280,7 @@ function layout(id,count) {
   const leftIndex=radial?0:positions[0][0]<=positions.at(-1)[0]?0:positions.length-1;
   const sweepSign=radial?1:count>1?Math.sign(sweepAngles.at(-1)-sweepAngles[0])*(leftIndex===0?1:-1):0;
   const startAngle=radial?180:count>1?sweepAngles[leftIndex]-sweepSign*9:0;
-  return {positions,pointAt,sweepAngles,sweepSign,startAngle,radial};
+  return {positions,pointAt,sweepAngles,sweepSign,startAngle,radial,center:[cx,cy]};
 }
 function sweepIn(star,i,geometry,initial){
   const {pointAt,sweepAngles,startAngle,radial,sweepSign}=geometry;
@@ -304,19 +304,66 @@ function sweepIn(star,i,geometry,initial){
       lead?Math.min(1,.65+t*2):Math.min(1,t*8),
       .55+.45*Math.min(1,t*1.5)));
   }
+  star.dataset.sweeping='true';
   const flight=star.animate(frames,{id:'orbit-sweep',delay,duration,easing:'cubic-bezier(.23,.72,.22,1)',fill:'backwards'});
   const label=star.querySelector('span').animate([{opacity:0},{opacity:1}],{
     id:'orbit-label',delay:delay+duration*.68,duration:duration*.32,easing:'ease-out',fill:'backwards'
   });
+  const enableHit=()=>delete star.dataset.sweeping;
+  flight.finished.then(enableHit,enableHit);
   // Keyboard focus must not wait for the animation; the underlying left/top
   // declarations already store the exact final coordinates.
   return ()=>{
     for(const animation of [flight,label]) {
       if(animation.playState!=='finished'&&animation.playState!=='idle') animation.finish();
     }
+    enableHit();
   };
 }
-let key, cards=[], chosen, expandedDemo, revision=0;
+let key, cards=[], chosen, expandedDemo, revision=0, hitGeometry;
+function addOrbitHit(control){
+  const hit=element('b');
+  hit.className='orbit-hit';
+  hit.setAttribute('aria-hidden','true');
+  control.append(hit);
+  control.draggable=false;
+  return hit;
+}
+addOrbitHit(hubPoint);
+// Size the invisible hit circles from final node positions, not animated boxes.
+// Each circle stops before the midpoint to every neighbour and its label.
+function updateOrbitHits(geometry=hitGeometry){
+  if(!geometry || !plane.offsetWidth || !plane.offsetHeight)return;
+  hitGeometry=geometry;
+  const w=plane.offsetWidth,h=plane.offsetHeight;
+  const at=([x,y])=>[w*x/100,h*y/100];
+  const nodes=cards.map((node,i)=>({node,p:at(geometry.positions[i]),label:node.querySelector('span')}));
+  if(key==='about'){
+    nodes[0]?.node.style.setProperty('--hit-diameter',Math.min(w,h)*.80+'px');
+    return;
+  }
+  nodes.push({node:hubPoint,p:at(geometry.center),label:null});
+  for(const target of nodes){
+    const {node,p:[x,y]}=target;
+    const desired=Math.max(32,node.offsetWidth/2+14);
+    let radius=desired;
+    for(const other of nodes){
+      if(other===target)continue;
+      const [ox,oy]=other.p;
+      radius=Math.min(radius,Math.max(0,Math.hypot(x-ox,y-oy)/2-3));
+      if(other.label){
+        const left=ox-other.node.offsetWidth/2+other.label.offsetLeft;
+        const top=oy-other.node.offsetHeight/2+other.label.offsetTop;
+        const right=left+other.label.offsetWidth,bottom=top+other.label.offsetHeight;
+        const distance=Math.hypot(Math.max(left-x,0,x-right),Math.max(top-y,0,y-bottom));
+        radius=Math.min(radius,Math.max(0,distance-3));
+      }
+    }
+    node.style.setProperty('--hit-diameter',2*radius+'px');
+  }
+}
+new ResizeObserver(()=>updateOrbitHits()).observe(plane);
+orbit.addEventListener('dragstart',event=>event.preventDefault());
 const figures=new Map([...document.querySelectorAll('main section.scene')].map(page=>[page.id,page.querySelector('figure')]));
 function putLink(text,url) {
   const a=element('a',text);
@@ -398,7 +445,7 @@ function describe(id) {
   if(context[id]) caption.prepend(element('small',context[id]));
   const chart=key==='about'?null:addGraphic(id,id===key);
   if (key==='about') {
-    caption.append(element('small','별을 눌러 시작'));
+    caption.append(element('small','별을 누르거나 Enter로 시작'));
     putLink('프로필 보기','#profile');
     putLink('GitHub ↗','https://github.com/Jun1188');
   } else if(!cards.length) {
@@ -507,6 +554,7 @@ function renderOrbit(initial=false) {
   if(photo && !['coredawn','chaos-tank-arena','yutochess','cafe','hub'].includes(key)) {
     const img=photo.cloneNode();
     img.loading='eager';
+    img.draggable=false;
     img.alt='';
     hubPoint.append(img);
     if(moving) img.animate([{opacity:0,scale:.72},{opacity:1,scale:1}],{duration:560,delay:120,fill:'backwards',easing:ease});
@@ -533,6 +581,7 @@ function renderOrbit(initial=false) {
     star.href='#'+child;
     if(entry) {
       star.setAttribute('aria-label','프로젝트와 활동 보기');
+      star.setAttribute('aria-keyshortcuts','Enter');
       let opening=false;
       star.onclick=e=>{
         if(!moving||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -549,20 +598,22 @@ function renderOrbit(initial=false) {
     star.style.setProperty('--phase',(-1.2*i)+'s');
     star.append(element('i'),element('span',entry?'시작':tree[child][0]));
     if(!entry) star.prepend(emblem(child));
+    addOrbitHit(star);
     plane.append(star);
     cards.push(star);
     let settle=null;
     const preview=()=>{if(revision===tick&&!entry) describe(child);};
     star.onpointermove=e=>{if(e.pointerType!=='touch'&&!touching&&!star.getAnimations().some(animation=>animation.id==='orbit-sweep'&&animation.playState==='running'))preview();};
-    // A touch-generated focus can reflow the caption before the browser sends click.
+    // A pointer-generated focus must not reflow the caption during a press.
     let touching=false;
-    star.onpointerdown=e=>{touching=e.pointerType==='touch';};
-    star.onpointercancel=star.onblur=()=>{touching=false;};
+    star.onpointerdown=()=>{touching=true;};
+    star.onpointerup=star.onpointercancel=star.onblur=()=>{touching=false;};
     star.onfocus=()=>{if(star.matches(':focus-visible'))settle?.();if(!touching)preview();};
     if(moving&&branches.length>1) settle=sweepIn(star,i,geometry,initial);
   }
   const selected=branches.includes(previewKey)?previewKey:null;
   describe(entry?key:selected||key);
+  updateOrbitHits(geometry);
   if(!branches.length && !['chaos-tank-arena','coredawn','yutochess'].includes(key) && figures.get(key)) {
     const fig=figures.get(key);
     const trigger=element('button',key==='cafe'?'수정 전후 비교':key==='hub'?'디버깅 예시':'시연 보기');
@@ -610,11 +661,18 @@ function closeDemo(){
 back.onclick=event=>{if(expandedDemo){event.preventDefault();closeDemo();}};
 addEventListener('keydown',event=>{
   if(event.key==='Escape'&&!back.hidden)back.click();
+  if(key==='about'&&event.key==='Enter'&&!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&
+     !event.target.closest?.('a,button,input,textarea,select,[contenteditable]')){
+    event.preventDefault();
+    cards[0]?.click();
+  }
 });
 compact.addEventListener('change',()=>{
   if(!key)return;
-  const {positions}=layout(key,cards.length);
+  const geometry=layout(key,cards.length);
+  const {positions}=geometry;
   cards.forEach((card,i)=>{card.style.left=positions[i][0]+'%';card.style.top=positions[i][1]+'%';});
+  updateOrbitHits(geometry);
 });
 addEventListener('hashchange',()=>renderOrbit());
 $('#main').hidden=true;

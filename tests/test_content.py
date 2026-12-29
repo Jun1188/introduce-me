@@ -64,6 +64,13 @@ class Content(unittest.TestCase):
   self.assertNotIn("'/Jun1188/AI-Hub'",case_links)
   for name in ['cafe','chaos-tank-arena','yutochess','ai-hub']:
    self.assertTrue((ROOT/'projects'/f'{name}.html').is_file())
+ def test_orbit_input_contract(self):
+  script=(ROOT/'app.js').read_text()
+  style=(ROOT/'style.css').read_text()
+  for value in ['control.draggable=false','updateOrbitHits(geometry)','event.key===\'Enter\'','Math.hypot(x-ox,y-oy)/2-3','orbit.addEventListener(\'dragstart\'']:
+   self.assertIn(value,script)
+  self.assertIn('.sky-wheel .orbit-hit',style)
+  self.assertIn('[data-sweeping]',style)
  def test_game_demo_buttons_removed(self):
   script=(ROOT/'app.js').read_text()
   self.assertIn("!['chaos-tank-arena','coredawn','yutochess'].includes(key)",script)
