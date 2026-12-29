@@ -193,7 +193,7 @@ const details={
 };
 const source={
   'chaos-tank-arena':'Chaos_Tank_Arena_OpenGL',
-  coredawn:'CoreDawn/tree/57999859e/Assets/Scripts/Test/Entity',yutochess:'2DGP26_TermProj-Yutochess/commit/6d5df6f47'
+  coredawn:'CoreDawn/tree/57999859e/Assets/Scripts/Test/Entity',yutochess:'2DGP26_TermProj-Yutochess'
 };
 const caseLinks={
   'collaboration-case':[['모두의 카페 · 교차 검토','projects/cafe.html#ai-dialogue'],['Chaos Tank Arena · 개발 로그','projects/chaos-tank-arena.html#jump-wall-case'],['윷토체스 · 작업 인계','projects/yutochess.html#handoff-case']],
@@ -404,7 +404,7 @@ function describe(id) {
   } else if(!cards.length) {
     if(source[id]){
       putLink('기술 문서','projects/'+id+'.html');
-      putLink(id==='chaos-tank-arena'?'GitHub ↗':'구현 코드 ↗','https://github.com/Jun1188/'+source[id]);
+      putLink(['chaos-tank-arena','yutochess'].includes(id)?'GitHub ↗':'구현 코드 ↗','https://github.com/Jun1188/'+source[id]);
     }
     if(id==='activity') {
       putLink('활동 이력','#record');
