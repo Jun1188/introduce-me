@@ -793,3 +793,12 @@ body[data-view=detail] .reading-light:before{content:"";position:absolute;z-inde
 @keyframes workflow-focus{0%,100%{fill:#0b1b30;stroke:#91bbdd75}8%,23%{fill:#193653;stroke:#ffda93}36%{fill:#0b1b30;stroke:#91bbdd75}}
 @media(max-width:820px){.story-image.workflow-visual{top:28%;left:0;width:100%}.story-image.workflow-visual .work-detail{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.story-image.workflow-visual *{animation:none!important}}
+
+/* Visual size stays unchanged; each independent circular input area grows only
+   as far as the spacing from other nodes allows. */
+.sky-wheel :is(.orbit-choice,.focus-star){pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;touch-action:manipulation}
+.sky-wheel :is(.orbit-choice,.focus-star) :is(img,svg,i){pointer-events:none;-webkit-user-drag:none;user-select:none}
+.sky-wheel .orbit-choice span{pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;cursor:pointer}
+.sky-wheel .orbit-hit{position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--hit-diameter,100%);height:var(--hit-diameter,100%);border-radius:50%;pointer-events:auto;touch-action:manipulation;cursor:pointer;z-index:2;-webkit-user-drag:none}
+.sky-wheel .focus-star:disabled .orbit-hit,.sky-wheel .orbit-choice:is([inert],[data-sweeping]) :is(.orbit-hit,span){pointer-events:none}
+.sky-wheel .orbit-choice[inert] .orbit-hit{pointer-events:none}

@@ -19,6 +19,7 @@ jobs:
       - name: Check real browser layouts and interaction
         run: |
           python -m http.server 8000 --bind 127.0.0.1 &
+          python tests/test_orbit_input.py
           python tests/test_browser.py
       - uses: actions/upload-artifact@v4
         if: always()
