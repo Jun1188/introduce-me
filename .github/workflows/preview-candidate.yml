@@ -4,6 +4,9 @@ on:
     branches: [main]
 permissions:
   contents: read
+  actions: read
+  pages: read
+  pull-requests: read
 jobs:
   candidate:
     if: github.event.pull_request.head.repo.full_name == github.repository
@@ -14,6 +17,10 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
+      - name: Check live release settings and reject unmerged unapproved PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/verify_portfolio_release.py --probe-pr
       - name: Stage exact PR head
         env:
           PREVIEW_HEAD: ${{ github.event.pull_request.head.sha }}

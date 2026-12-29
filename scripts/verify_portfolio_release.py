@@ -114,6 +114,7 @@ def compare_candidate(candidate_dir, release_dir, head):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--native", action="store_true")
+    ap.add_argument("--probe-pr", action="store_true")
     ap.add_argument("--candidate", type=Path)
     ap.add_argument("--release", type=Path)
     ap.add_argument("--head")
@@ -124,7 +125,9 @@ def main():
         compare_candidate(args.candidate, args.release, args.head)
         return
 
-    if os.environ["GITHUB_REPOSITORY"].casefold() != REPO.casefold() or os.environ["GITHUB_REF"] != "refs/heads/main":
+    if os.environ["GITHUB_REPOSITORY"].casefold() != REPO.casefold():
+        raise ValueError("Only introduce-me can release")
+    if not args.probe_pr and os.environ["GITHUB_REF"] != "refs/heads/main":
         raise ValueError("Only introduce-me main can release")
     commit = os.environ["GITHUB_SHA"]
     api = os.environ["GITHUB_API_URL"] + "/repos/" + REPO
@@ -135,10 +138,29 @@ def main():
         with urlopen(Request(api + path, headers=headers), timeout=30) as response:
             return json.load(response)
 
-    if get("/git/ref/heads/main")["object"]["sha"] != commit:
-        raise ValueError("Refusing to deploy a stale main commit")
     require_settings(get("/pages"), get("/environments/github-pages"),
                      get("/environments/github-pages/deployment-branch-policies?per_page=100")["branch_policies"])
+    if args.probe_pr:
+        if os.environ.get("GITHUB_EVENT_NAME") != "pull_request":
+            raise ValueError("Settings probe is only for a PR workflow")
+        event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+        pr = get(f"/pulls/{event['number']}")
+        try:
+            merged_pr(pr["head"]["sha"], [pr])
+        except ValueError:
+            print("Expected rejection: the live unmerged PR cannot release")
+        else:
+            raise ValueError("An open PR unexpectedly passed the merged-revision guard")
+        try:
+            require_native_approval(get(f"/actions/runs/{os.environ['GITHUB_RUN_ID']}/approvals"), commit)
+        except ValueError:
+            print("Expected rejection: no native owner deployment approval on this PR run")
+        else:
+            raise ValueError("A PR run unexpectedly has a native Release approval")
+        print("Live settings verified: Actions Pages source, owner reviewer, main-only branch policy; PR cannot release")
+        return
+    if get("/git/ref/heads/main")["object"]["sha"] != commit:
+        raise ValueError("Refusing to deploy a stale main commit")
     pr_summary = merged_pr(commit, get(f"/commits/{commit}/pulls?per_page=100"))
     pr = get(f"/pulls/{pr_summary['number']}")
     merged_pr(commit, [pr])
