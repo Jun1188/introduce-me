@@ -198,7 +198,7 @@ const source={
 const caseLinks={
   'collaboration-case':[['모두의 카페 · 교차 검토','projects/cafe.html#ai-dialogue'],['Chaos Tank Arena · 개발 로그','projects/chaos-tank-arena.html#jump-wall-case'],['윷토체스 · 작업 인계','projects/yutochess.html#handoff-case']],
   profile:[['활동 이력','#record'],['개발 기록','#activity'],['관련 링크','#contact']],
-  cafe:[['기술 문서','projects/cafe.html']],
+  cafe:[['기술 문서','projects/cafe.html'],['GitHub ↗','ai-hack-gameJam']],
   conference:[['행사 운영 기록','#events']],
   community:[['행사 운영','#events'],['대학 연합 활동','#network']],
   hub:[['기술 문서','projects/ai-hub.html'],['협업과 인계','projects/ai-hub.html#queue']]
