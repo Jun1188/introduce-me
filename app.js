@@ -192,7 +192,7 @@ const details={
   hub:'AI마다 작업 기록이 나뉘어 개발 맥락을 반복해서 전달해야 하는 문제를 해결하고자 Windows용 AI Hub를 만들었습니다. 여러 AI 도구를 연동해 작업 인계, 공유 메모리 검색, 시스템 디버깅과 리소스 관리를 한곳에서 수행할 수 있습니다.',
 };
 const source={
-  'chaos-tank-arena':'Chaos_Tank_Arena_OpenGL/commit/d75890aef',
+  'chaos-tank-arena':'Chaos_Tank_Arena_OpenGL',
   coredawn:'CoreDawn/tree/57999859e/Assets/Scripts/Test/Entity',yutochess:'2DGP26_TermProj-Yutochess/commit/6d5df6f47'
 };
 const caseLinks={
@@ -404,7 +404,7 @@ function describe(id) {
   } else if(!cards.length) {
     if(source[id]){
       putLink('기술 문서','projects/'+id+'.html');
-      putLink('구현 코드 ↗','https://github.com/Jun1188/'+source[id]);
+      putLink(id==='chaos-tank-arena'?'GitHub ↗':'구현 코드 ↗','https://github.com/Jun1188/'+source[id]);
     }
     if(id==='activity') {
       putLink('활동 이력','#record');
