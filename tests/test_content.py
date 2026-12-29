@@ -55,7 +55,7 @@ class Content(unittest.TestCase):
   script=(ROOT/'app.js').read_text()
   source=script.split('const source={',1)[1].split('};',1)[0]
   case_links=script.split('const caseLinks={',1)[1].split('};',1)[0]
-  for key,repo in [('chaos-tank-arena','Chaos_Tank_Arena_OpenGL'),('yutochess','2DGP26_TermProj-Yutochess')]:
+  for key,repo in [('coredawn','CoreDawn'),('chaos-tank-arena','Chaos_Tank_Arena_OpenGL'),('yutochess','2DGP26_TermProj-Yutochess')]:
    self.assertRegex(source, r"(?<![\w-])(?:'"+re.escape(key)+r"'|"+re.escape(key)+r"):'"+re.escape(repo)+r"'")
   for key,repo in [('cafe','ai-hack-gameJam'),('hub','ai-hub-public')]:
    line=next(s for s in case_links.splitlines() if s.strip().startswith(key+':'))
