@@ -802,3 +802,9 @@ body[data-view=detail] .reading-light:before{content:"";position:absolute;z-inde
 .sky-wheel .orbit-hit{position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--hit-diameter,100%);height:var(--hit-diameter,100%);border-radius:50%;pointer-events:auto;touch-action:manipulation;cursor:pointer;z-index:2;-webkit-user-drag:none}
 .sky-wheel .focus-star:disabled .orbit-hit,.sky-wheel .orbit-choice:is([inert],[data-sweeping]) :is(.orbit-hit,span){pointer-events:none}
 .sky-wheel .orbit-choice[inert] .orbit-hit{pointer-events:none}
+
+/* The arrival effect is drawn on the canvas; do not show a second native
+   rectangular tap flash over the transparent, expanded orbit targets. */
+.sky-wheel,.sky-wheel *{-webkit-tap-highlight-color:transparent}
+.sky-wheel[data-layout=start] .orbit-choice:is(:active,:focus:not(:focus-visible)){background:transparent;box-shadow:none;outline:none}
+.sky-wheel[data-layout=start] .orbit-hit{background:transparent;box-shadow:none}
