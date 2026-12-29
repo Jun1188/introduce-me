@@ -201,7 +201,7 @@ const caseLinks={
   cafe:[['기술 문서','projects/cafe.html'],['GitHub ↗','ai-hack-gameJam']],
   conference:[['행사 운영 기록','#events']],
   community:[['행사 운영','#events'],['대학 연합 활동','#network']],
-  hub:[['기술 문서','projects/ai-hub.html'],['협업과 인계','projects/ai-hub.html#queue']]
+  hub:[['기술 문서','projects/ai-hub.html'],['협업과 인계','projects/ai-hub.html#queue'],['GitHub (공개판) ↗','ai-hub-public']]
 };
 const parent={profile:'about',activity:'contact',record:'activity',contact:'about'};
 const trailKeys=[];
