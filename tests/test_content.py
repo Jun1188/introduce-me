@@ -64,6 +64,11 @@ class Content(unittest.TestCase):
    text=(ROOT/'projects'/f'{name}.html').read_text()
    self.assertNotRegex(text,r'[0-9.]+% (?:감소|개선|절감)')
   self.assertIn('“살짝 달아요.”',(ROOT/'projects'/'cafe.html').read_text())
+ def test_yutochess_behavior_tree(self):
+  text=(ROOT/'projects/yutochess.html').read_text()
+  for key in ['id="behavior-tree"','UI 행동 트리 코드','게임마스터 코드','정찰병 추적 코드','40회 탐색','최대 3단계']:
+   self.assertIn(key,text)
+  self.assertIn('7c6f8f697094b6d4d9bb003be6e132c56f0bbfbb/run-test/engine.py#L2187-L2275',text)
  def test_hub_technical_summary(self):
   text=(ROOT/'projects/ai-hub.html').read_text()
   doc=Document();doc.feed(text)
