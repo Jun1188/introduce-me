@@ -75,8 +75,10 @@ class Content(unittest.TestCase):
   self.assertEqual(overview.count('class="measure-card"'),6)
   self.assertEqual(supplement.count('class="measure-card"'),6)
   self.assertIn('href="#supplement"',overview)
-  for value in ['10,595','4,298','59.43%','30/30','49/64','24/64','39/64','58 ms','2,445 ms','56.111','519.1','575.2','346/346','2,189개']:
+  for value in ['10,595','4,298','59.43%','30/30','49/64','24/64','39/64','58 ms','2,445 ms','56.111','519.1','575.2']:
    self.assertIn(value,supplement)
+  self.assertNotIn('릴리스 검토 · 보고서 작성 시점',supplement)
+  self.assertNotIn('class="supplement-release"',supplement)
   for boundary in ['검토 후보','후보 적용 보류','청구 비용은 아닙니다','전체 게임 프레임 지연','다른 PC 실제 수신']:
    self.assertIn(boundary,supplement)
   for private in ['drive.google.com','135by135by','C:\\Users\\','api_key','ghp_','Jun1188/AI-Hub/blob/main']:

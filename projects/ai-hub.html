@@ -98,14 +98,11 @@ main .credit b{color:var(--gold)}
 
 .supplement-link{display:inline-block;margin:.6rem 0 .1rem;padding:.55rem .9rem;border:1px solid #a9e5ff55;border-radius:6px;color:var(--sky);font-weight:650;text-decoration:none}
 .supplement-link:hover{border-color:var(--gold);color:var(--gold)}
-.console .supplement-release{width:100%;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);padding:clamp(16px,2.5vw,26px);margin:1.25rem 0 0;border:1px solid #ffdfa660;border-radius:12px;background:linear-gradient(145deg,#172c427f,#0b162dca)}
-.supplement-release h3{font-size:clamp(19px,2vw,25px);margin:.45rem 0}
-.console .supplement-release p{max-width:55ch;font-size:15px;line-height:1.65}
 .measure-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:1rem 0}
 .measure-kpis>div{min-width:0;padding:.55rem .45rem;border-top:1px solid #97cff755}
 .measure-kpis b{display:block;color:var(--gold);font-size:clamp(18px,2vw,26px);line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .measure-kpis span{font-size:12px;line-height:1.4;color:#b7cbe1;display:block;margin-top:5px}
-@media(max-width:760px){.console .supplement-release{grid-template-columns:1fr;gap:6px}.measure-kpis b{font-size:19px}}
+@media(max-width:760px){.measure-kpis b{font-size:19px}}
 </style>
 <link rel="stylesheet" href="lab.css">
 <script defer src="lab.js"></script>
@@ -155,9 +152,6 @@ main .credit b{color:var(--gold)}
 </article><article id="supplement" class="overview supplement" aria-label="2.1.2 추가 개발 검증">
 <div class="results-head"><small>2026.12.29 보고서 · 운영 2.1.1 / 2.1.2 검토 후보</small>
 <h2>AI Hub 추가 검증</h2><p>공유 기억을 새 세션에서도 찾는 방법, AI에게 맡길 일과 로컬에서 처리할 일을 나누는 방법, 후보 모델과 제작 도구의 검증 결과를 정리했습니다.</p></div>
-<section class="supplement-release" aria-label="후보 복원과 회귀 검사">
-<div><small>릴리스 검토 · 보고서 작성 시점</small><h3>2.1.2 후보를 독립 복원하고 재검사</h3><p>설치 전에 파일을 복원하고 실패한 회귀 검사를 수정했습니다. 빈 폴더에서 소스 2,172개, 런타임 6개, 큐 도구 11개를 대조했습니다.</p><div class="measure-kpis"><div><b>346/346</b><span>오프라인 스크립트</span></div><div><b>2,189개</b><span>복원 파일 일치</span></div><div><b>4건</b><span>초회 회귀 실패</span></div></div></div>
-<div><div class="measure-chart" role="group" aria-label="회귀 범위 비교"><h4>회귀 범위 비교</h4><div class="measure-row before"><span>운영 2.1.1</span><b>325개</b><div class="measure-track" aria-hidden="true"><i style="--value:93.93%"></i></div></div><div class="measure-row after"><span>검토 후보 2.1.2</span><b>346개</b><div class="measure-track" aria-hidden="true"><i style="--value:100.00%"></i></div></div></div><p class="measure-note">스크립트 수는 검사 범위입니다. 보고서 작성 시점에 공유 지침은 병합했지만 Hub 2.1.2 앱의 병합·운영 설치는 별도였습니다.</p></div></section>
 <div class="measure-grid"><section class="measure-card" aria-labelledby="extra-measure-1">
 <div class="measure-kicker"><span>01</span><span class="measure-status ">이 PC 연결 갱신</span></div>
 <h3 id="extra-measure-1">공유 기억을 새 세션으로 전달</h3>
