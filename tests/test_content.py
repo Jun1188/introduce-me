@@ -68,7 +68,7 @@ class Content(unittest.TestCase):
    self.assertIn('#'+panel,doc.links)
   for value in ['10.549','3.968','3.141','1.136','0.7407','0.2189','180.481','76.187','30.95','74.06','46,389','41,408','146','325','0/384','2,114','9,181']:
    self.assertIn(value,text)
-  for boundary in ['합성 평가 60문항','자동 적용 보류','코드 커버리지나 기능 완료율이 아닙니다','다른 PC의 설치']:
+  for boundary in ['시험용으로 만든 60문항','자동 적용 보류','코드 커버리지나 기능 완료율이 아닙니다','다른 PC의 설치']:
    self.assertIn(boundary,text)
   overview=text.split('<article id="overview"')[1].split('</article>')[0]
   supplement=text.split('<article id="supplement"')[1].split('</article>')[0]
@@ -80,7 +80,7 @@ class Content(unittest.TestCase):
   self.assertNotIn('릴리스 검토 · 보고서 작성 시점',supplement)
   self.assertNotIn('class="supplement-release"',supplement)
   self.assertNotIn('로컬 모델 교체와 원복',supplement)
-  for boundary in ['검토 후보','기존 방식 유지','청구 비용은 아닙니다','전체 게임 프레임 지연','다른 PC 실제 수신']:
+  for boundary in ['검토 후보','기존 방식 유지','청구 비용은 아닙니다','전체 게임 프레임 지연','다른 PC의 실제 수신']:
    self.assertIn(boundary,supplement)
   for private in ['drive.google.com','135by135by','C:\\Users\\','api_key','ghp_','Jun1188/AI-Hub/blob/main']:
    self.assertNotIn(private,text)
