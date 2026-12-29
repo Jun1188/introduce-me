@@ -64,6 +64,11 @@ class Content(unittest.TestCase):
   self.assertNotIn("'/Jun1188/AI-Hub'",case_links)
   for name in ['cafe','chaos-tank-arena','yutochess','ai-hub']:
    self.assertTrue((ROOT/'projects'/f'{name}.html').is_file())
+ def test_arrival_effect(self):
+  script=(ROOT/'app.js').read_text()
+  for value in ["if(!firstStar){","arrival:rect.width*.60","arrival ? 520","duration:180","if(enteringAtlas&&moving)"]:
+   self.assertIn(value,script)
+  self.assertNotIn("scale:'1.18'",script)
  def test_orbit_input_contract(self):
   script=(ROOT/'app.js').read_text()
   style=(ROOT/'style.css').read_text()

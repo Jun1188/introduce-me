@@ -45,9 +45,21 @@ function draw(now) {
   }
   ctx.strokeStyle = '#a7dcff';
   for (let i=waves.length-1; i>=0; --i) {
-    const {x,y,start,big} = waves[i];
-    const t = (now-start)/(big ? 1100 : 780);
+    const {x,y,start,big,arrival} = waves[i];
+    const t = (now-start)/(arrival ? 520 : big ? 1100 : 780);
     if (t>=1) { waves.splice(i,1); continue; }
+    if(arrival){
+      // A single local ring follows the star, rather than a large wave from
+      // the arbitrary point inside its generous invisible hit area.
+      ctx.globalAlpha=.28*(1-t)**1.6;
+      ctx.lineWidth=1.4;
+      ctx.strokeStyle='#c5eaff';
+      ctx.beginPath();
+      ctx.arc(x,y,arrival*(.48+.52*(1-(1-t)**2)),0,Math.PI*2);
+      ctx.stroke();
+      ctx.strokeStyle='#a7dcff';
+      continue;
+    }
     const radius = (big ? Math.min(380,Math.hypot(w,h)*.58) : 125)*(1-(1-t)**3);
     ctx.globalAlpha = (big ? .78 : .42)*(1-t)**1.55;
     ctx.lineWidth = big ? 2.1 : 1.4;
@@ -102,9 +114,12 @@ document.addEventListener('visibilitychange',()=>draw(performance.now()));
 addEventListener('pointerdown',e=>{
   if(moving&&!current.hidden&&e.isPrimary&&e.button===0){
     const star=e.target.closest('.orbit-choice,.focus-star');
-    waves.push({x:e.clientX,y:e.clientY,start:performance.now(),big:Boolean(star)});
-    if(waves.length>20)waves.shift();
-    if(star&&!star.matches('.sky-wheel[data-layout=start] .orbit-choice')){
+    const firstStar=star?.matches('.sky-wheel[data-layout=start] .orbit-choice');
+    if(!firstStar){
+      waves.push({x:e.clientX,y:e.clientY,start:performance.now(),big:Boolean(star)});
+      if(waves.length>20)waves.shift();
+    }
+    if(star&&!firstStar){
       const light=star.querySelector('i');
       light?.animate([{scale:'.9',opacity:.8},{scale:'1.3',opacity:1,offset:.32},{scale:'1',opacity:.8}],{duration:550,easing:ease});
     }
@@ -564,7 +579,7 @@ function renderOrbit(initial=false) {
   hubPoint.setAttribute('aria-label','이전 단계로 돌아가기');
   hubPoint.onclick=()=>back.click();
   const enteringAtlas=previous==='about'&&key==='atlas';
-  if(enteringAtlas&&moving)hubPoint.animate([{scale:'1.08',opacity:.92},{scale:'1.18',opacity:1,offset:.3},{scale:'1',opacity:1}],{duration:570,easing:ease});
+  if(enteringAtlas&&moving)hubPoint.animate([{scale:'1.04'},{scale:'1'}],{duration:360,easing:ease});
   for(const animation of plane.getAnimations()) animation.cancel();
   const geometry=layout(key,branches.length);
   const {positions}=geometry;
@@ -588,7 +603,10 @@ function renderOrbit(initial=false) {
         e.preventDefault();
         if(opening)return;
         opening=true;
-        hubPoint.animate([{scale:'1'},{scale:'1.13',offset:.7},{scale:'1.08'}],{duration:210,easing:ease}).finished.then(()=>{
+        const rect=hubPoint.getBoundingClientRect();
+        waves.push({x:rect.left+rect.width/2,y:rect.top+rect.height/2,start:performance.now(),arrival:rect.width*.60});
+        if(waves.length>20)waves.shift();
+        hubPoint.animate([{scale:'1'},{scale:'.97',offset:.32},{scale:'1.04'}],{duration:180,easing:ease}).finished.then(()=>{
           if(revision===tick)location.hash='#atlas';
         },()=>{if(revision===tick)location.hash='#atlas';});
       };
