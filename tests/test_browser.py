@@ -258,10 +258,11 @@ with sync_playwright() as p:
                 supplement=page.locator('article#supplement')
                 expect(supplement).to_be_visible()
                 expect(page.locator('.console article:visible')).to_have_count(1)
-                expect(supplement.locator('.measure-card')).to_have_count(6)
+                expect(supplement.locator('.measure-card')).to_have_count(5)
                 expect(supplement.locator('.supplement-release')).to_have_count(0)
                 expect(supplement).to_contain_text('−59.43%')
-                expect(supplement).to_contain_text('후보 적용 보류')
+                expect(supplement).to_contain_text('기존 방식 유지')
+                expect(supplement.get_by_role('heading',name='로컬 모델 교체와 원복')).to_have_count(0)
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
                 assert supplement.locator('.measure-card').evaluate_all('(els)=>els.every(el=>el.scrollWidth<=el.clientWidth+1)'),width
                 supplement.locator('.measure-card summary').first.click()
