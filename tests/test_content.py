@@ -64,6 +64,11 @@ class Content(unittest.TestCase):
   self.assertNotIn("'/Jun1188/AI-Hub'",case_links)
   for name in ['cafe','chaos-tank-arena','yutochess','ai-hub']:
    self.assertTrue((ROOT/'projects'/f'{name}.html').is_file())
+ def test_game_demo_buttons_removed(self):
+  script=(ROOT/'app.js').read_text()
+  self.assertIn("!['chaos-tank-arena','coredawn','yutochess'].includes(key)",script)
+  self.assertIn("'수정 전후 비교'",script)
+  self.assertIn("'디버깅 예시'",script)
  def test_collaboration_explanation(self):
   section=self.text.split('<section id="collaboration-case"')[1].split('</section>')[0]
   self.assertIn('같은 문제를 다시 조사하지 않고 작업을 이어가도록',section)

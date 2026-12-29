@@ -563,7 +563,7 @@ function renderOrbit(initial=false) {
   }
   const selected=branches.includes(previewKey)?previewKey:null;
   describe(entry?key:selected||key);
-  if(!branches.length && key!=='chaos-tank-arena' && figures.get(key)) {
+  if(!branches.length && !['chaos-tank-arena','coredawn','yutochess'].includes(key) && figures.get(key)) {
     const fig=figures.get(key);
     const trigger=element('button',key==='cafe'?'수정 전후 비교':key==='hub'?'디버깅 예시':'시연 보기');
     trigger.onclick=()=>{
