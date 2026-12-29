@@ -1,0 +1,92 @@
+name: Release approved portfolio
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: portfolio-public-release
+  cancel-in-progress: true
+jobs:
+  verify-release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+      pull-requests: read
+      pages: read
+    outputs:
+      head: ${{ steps.gate.outputs.head }}
+      preview_run: ${{ steps.gate.outputs.preview_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require protected Preview, CI and pre-merge owner approval
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/verify_portfolio_release.py
+      - name: Download exact approved candidate
+        uses: actions/download-artifact@v4
+        with:
+          name: portfolio-preview-candidate-${{ steps.gate.outputs.head }}
+          run-id: ${{ steps.gate.outputs.preview_run }}
+          github-token: ${{ github.token }}
+          path: candidate/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate merged source
+        run: |
+          python tests/test_content.py
+          python tests/test_activity_data.py
+          python tests/test_project_links.py
+          python tests/test_portfolio_release_gate.py
+          node --check app.js
+          node --check stories.js
+          node --check scenes.js
+          node --check projects/lab.js
+      - name: Rebuild and require byte-identical approved Preview
+        env:
+          HEAD: ${{ steps.gate.outputs.head }}
+        run: |
+          python scripts/build_portfolio.py --site release --manifest release-manifest.json --head "$HEAD"
+          python scripts/verify_portfolio_release.py --head "$HEAD" --candidate candidate --release release
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: release/
+      - name: Show native approval requirement
+        run: |
+          echo "Release approval comment: Release 승인: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+  deploy:
+    needs: verify-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+      pull-requests: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify actual GitHub owner deployment review (never bypass)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/verify_portfolio_release.py --native
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment

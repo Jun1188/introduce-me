@@ -12,6 +12,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -19,7 +22,7 @@ jobs:
         with:
           node-version: '22'
       - name: Check content, activity data, and links
-        run: python tests/test_content.py && python tests/test_activity_data.py && python tests/test_project_links.py
+        run: python tests/test_content.py && python tests/test_activity_data.py && python tests/test_project_links.py && python tests/test_portfolio_release_gate.py
       - name: Check JavaScript syntax
         run: |
           node --check app.js

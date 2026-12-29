@@ -1,0 +1,30 @@
+name: Preview candidate (public artifact only)
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Stage exact PR head
+        env:
+          PREVIEW_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python scripts/build_portfolio.py --site candidate/site --manifest candidate/preview-manifest.json --head "$PREVIEW_HEAD"
+      - name: Upload candidate for protected preview deployment
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-preview-candidate-${{ github.event.pull_request.head.sha }}
+          path: candidate/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+      - name: Record candidate scope
+        run: echo 'This artifact is public in this public repository; only a separate authenticated Vercel deployment is a protected Preview.' >> "$GITHUB_STEP_SUMMARY"
