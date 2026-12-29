@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Commit the verified activity and project links, and rebuild Pages'
+        description: 'Create a review candidate branch and draft PR (never publish directly)'
         type: boolean
         default: false
 
@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
-      pages: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,31 +43,32 @@ jobs:
           python tests/test_activity_data.py
           python tests/test_content.py
           git diff --check
-      - name: Commit only the public activity snapshot and generated links
+      - name: Save verified public-data candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: activity-refresh-candidate
+          path: |
+            data/github-activity.json
+            index.html
+          if-no-files-found: error
+          retention-days: 14
+      - name: Create a review candidate only
         if: github.event_name == 'schedule' || inputs.publish
         env:
+          GH_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           git add -- data/github-activity.json index.html
           if git diff --cached --quiet; then
-            echo 'No local changes.'
-          else
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh public GitHub activity snapshot'
-            git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
-          fi
-      - name: Request the branch-based Pages build and check the public snapshot
-        if: github.event_name == 'schedule' || inputs.publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if python scripts/check_public_activity.py; then
-            echo 'Public snapshot already matches.'
+            echo 'No changed public counts or links.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status
-          for attempt in {1..30}; do
-            sleep 12
-            if python scripts/check_public_activity.py; then exit 0; fi
-          done
-          echo 'Pages did not serve the expected snapshot before the verification deadline.' >&2
-          exit 1
+          BRANCH="automation/portfolio-activity-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Prepare public GitHub activity review candidate'
+          git push origin "HEAD:refs/heads/$BRANCH"
+          echo "Verified candidate: https://github.com/$GITHUB_REPOSITORY/compare/$DEFAULT_BRANCH...$BRANCH" >> "$GITHUB_STEP_SUMMARY"
+          if PR_URL=$(gh pr create --base "$DEFAULT_BRANCH" --head "$BRANCH" --draft --title 'Review portfolio public activity snapshot' --body 'Generated and validated from public GitHub records. Review a protected Preview and obtain owner approval before merging; this job never publishes.'); then
+            echo "Draft PR: $PR_URL" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'GitHub did not permit bot PR creation. Candidate branch and artifact are available; create the PR manually.' >> "$GITHUB_STEP_SUMMARY"
+          fi
