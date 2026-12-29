@@ -33,7 +33,7 @@
 - 전체/게임/툴 필터와 기존 프로젝트 역할, 커뮤니티 이력을 보존합니다. 씬 에디터는 포함하지 않습니다.
 - Hub와 Shared Context는 실제 공개된 발췌본 범위만 안내합니다.
 
-검증: `python tests/test_content.py`, `node --check app.js`, HTTP 서버 실행 후 `python tests/test_browser.py`. 브라우저 검사는 Playwright Chromium이 필요하며 GitHub Actions에서 PC·모바일·키보드·필터·모션·JavaScript 비활성 화면을 확인합니다.
+검증: PR과 main 푸시에서는 `Verify portfolio`가 HTML 구조·공개 링크·활동 데이터·JavaScript 문법을 정적으로 검사합니다. 실제 레이아웃과 인터랙션은 별도 `Browser review (manual)` 워크플로를 수동 실행해 PC·모바일·키보드·모션·JavaScript 비활성 화면에서 확인합니다. 브라우저 검사는 자동 병합의 필수 조건이 아닙니다. 로컬에서도 Playwright Chromium을 설치하고 HTTP 서버를 실행한 뒤 `python tests/test_browser.py`로 검사할 수 있습니다.
 
 ### GitHub activity snapshot
 `data/github-activity.json` contains unauthenticated GitHub public-profile calendar counts, not commit-only counts. Profile settings may include anonymized private contributions; no private names or content are accessed. The calendar is rendered into HTML, so it works offline and with JavaScript disabled. Top three active months are explicitly date-labeled; zero-contribution months are omitted, but zero days within active months remain. Annual summaries preserve all recorded activity.

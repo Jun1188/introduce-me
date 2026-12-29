@@ -50,6 +50,20 @@ class Content(unittest.TestCase):
   self.assertEqual(re.findall(r'href="([^"]+)"',tools),['#collaboration-case','#hub'])
   activity=self.text.split('<section id="activity"')[1].split('</section>')[0]
   self.assertNotIn('2024',activity)
+ def test_portfolio_repository_links(self):
+  import re
+  script=(ROOT/'app.js').read_text()
+  source=script.split('const source={',1)[1].split('};',1)[0]
+  case_links=script.split('const caseLinks={',1)[1].split('};',1)[0]
+  for key,repo in [('chaos-tank-arena','Chaos_Tank_Arena_OpenGL'),('yutochess','2DGP26_TermProj-Yutochess')]:
+   self.assertRegex(source, r"(?<![\w-])(?:'"+re.escape(key)+r"'|"+re.escape(key)+r"):'"+re.escape(repo)+r"'")
+  for key,repo in [('cafe','ai-hack-gameJam'),('hub','ai-hub-public')]:
+   line=next(s for s in case_links.splitlines() if s.strip().startswith(key+':'))
+   self.assertIn("'"+repo+"'",line)
+   self.assertEqual(len(re.findall(r"\['[^']+','[^']+'\]",line)),2)
+  self.assertNotIn("'/Jun1188/AI-Hub'",case_links)
+  for name in ['cafe','chaos-tank-arena','yutochess','ai-hub']:
+   self.assertTrue((ROOT/'projects'/f'{name}.html').is_file())
  def test_collaboration_explanation(self):
   section=self.text.split('<section id="collaboration-case"')[1].split('</section>')[0]
   self.assertIn('같은 문제를 다시 조사하지 않고 작업을 이어가도록',section)
