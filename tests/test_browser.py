@@ -259,7 +259,7 @@ with sync_playwright() as p:
                 expect(supplement).to_be_visible()
                 expect(page.locator('.console article:visible')).to_have_count(1)
                 expect(supplement.locator('.measure-card')).to_have_count(6)
-                expect(supplement).to_contain_text('346/346')
+                expect(supplement.locator('.supplement-release')).to_have_count(0)
                 expect(supplement).to_contain_text('−59.43%')
                 expect(supplement).to_contain_text('후보 적용 보류')
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
