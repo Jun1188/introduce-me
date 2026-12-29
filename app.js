@@ -192,16 +192,16 @@ const details={
   hub:'AI마다 작업 기록이 나뉘어 개발 맥락을 반복해서 전달해야 하는 문제를 해결하고자 Windows용 AI Hub를 만들었습니다. 여러 AI 도구를 연동해 작업 인계, 공유 메모리 검색, 시스템 디버깅과 리소스 관리를 한곳에서 수행할 수 있습니다.',
 };
 const source={
-  'chaos-tank-arena':'Chaos_Tank_Arena_OpenGL/commit/d75890aef',
-  coredawn:'CoreDawn/tree/57999859e/Assets/Scripts/Test/Entity',yutochess:'2DGP26_TermProj-Yutochess/commit/6d5df6f47'
+  'chaos-tank-arena':'Chaos_Tank_Arena_OpenGL',
+  coredawn:'CoreDawn/tree/57999859e/Assets/Scripts/Test/Entity',yutochess:'2DGP26_TermProj-Yutochess'
 };
 const caseLinks={
   'collaboration-case':[['모두의 카페 · 교차 검토','projects/cafe.html#ai-dialogue'],['Chaos Tank Arena · 개발 로그','projects/chaos-tank-arena.html#jump-wall-case'],['윷토체스 · 작업 인계','projects/yutochess.html#handoff-case']],
   profile:[['활동 이력','#record'],['개발 기록','#activity'],['관련 링크','#contact']],
-  cafe:[['기술 문서','projects/cafe.html']],
+  cafe:[['기술 문서','projects/cafe.html'],['GitHub ↗','ai-hack-gameJam']],
   conference:[['행사 운영 기록','#events']],
   community:[['행사 운영','#events'],['대학 연합 활동','#network']],
-  hub:[['기술 문서','projects/ai-hub.html'],['협업과 인계','projects/ai-hub.html#queue']]
+  hub:[['기술 문서','projects/ai-hub.html'],['GitHub (공개판) ↗','ai-hub-public']]
 };
 const parent={profile:'about',activity:'contact',record:'activity',contact:'about'};
 const trailKeys=[];
@@ -341,7 +341,7 @@ const graphics={
   community:['route','창립|2024년','역할|창립자·회장'],
   creating:['route','C++|매 학기','수학|매년'],
   foundation:['route','창립|2024년','역할|창립자·회장'],
-  network:['route','대학 교류|연세대·KAIST','합류|UNIDEV','대표·임원|행사 기획'],
+  network:['route','합류 주선|IDIOTS → UNIDEV','학교 대표|동아리 간 협업','행사팀 임원|행사 기획'],
   events:['route','네오플·NC|기업 탐방','UniJam|게임잼','PlayX4|연합 부스 운영','GXG|스태프 인솔'],
   profile:['route','2024|창립','2025|연합 합류','2026|행사 주최'],
   record:['route','2024|동아리 창립','2025|UNIDEV 합류','2026|기획·운영'],
@@ -404,7 +404,7 @@ function describe(id) {
   } else if(!cards.length) {
     if(source[id]){
       putLink('기술 문서','projects/'+id+'.html');
-      putLink('구현 코드 ↗','https://github.com/Jun1188/'+source[id]);
+      putLink(['chaos-tank-arena','yutochess'].includes(id)?'GitHub ↗':'구현 코드 ↗','https://github.com/Jun1188/'+source[id]);
     }
     if(id==='activity') {
       putLink('활동 이력','#record');
