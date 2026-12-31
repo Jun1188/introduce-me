@@ -8,14 +8,14 @@
 <meta name="description" content="변준영의 게임 개발과 기획, AI 도구, 개발자 커뮤니티와 행사 운영 기록">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="projects/lab.css?v=sky-32">
-<link rel="stylesheet" href="style.css?v=sky-39">
+<link rel="stylesheet" href="style.css?v=sky-40">
 <script defer src="scenes.js?v=sky-32"></script>
 <script defer src="projects/lab.js?v=sky-32"></script>
 <script defer src="stories.js?v=sky-33"></script>
-<script defer src="app.js?v=sky-39"></script>
+<script defer src="app.js?v=sky-40"></script>
 <style>@media (scripting: enabled){#main:not([hidden]){animation:wait-for-sky 1.5s step-end}@keyframes wait-for-sky{from{visibility:hidden}to{visibility:visible}}}</style>
 <noscript><style>
-#motion,canvas{display:none}
+#motion,#fullscreen,canvas{display:none}
 main section[hidden]{display:block!important}
 main .map[hidden] nav{margin:auto}
 .north:before,.beacon:before,.beacon:after,.star i{animation:none}
@@ -28,7 +28,9 @@ main .map[hidden] nav{margin:auto}
 <header><a href="#about" class="brand"><i aria-hidden="true">✧</i> JUN1188</a>
 <a id="back" hidden href="#about">← 이전</a>
 <a class="fast-about" href="#contact">기록과 링크</a>
-<button id="motion" type="button">모션 끄기</button></header>
+<button id="motion" type="button" aria-pressed="true">모션 끄기</button>
+<button id="fullscreen" type="button" aria-pressed="false" hidden>전체화면으로 보기</button></header>
+<div id="fullscreen-hint" role="status" hidden>ESC를 누르면 전체화면을 종료할 수 있습니다.</div>
 <div class="journey" role="main" hidden tabindex="-1">
   <nav class="sky-wheel" aria-label="별자리" data-layout="start">
     <div class="orbit-plane">
