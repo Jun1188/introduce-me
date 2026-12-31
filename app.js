@@ -198,7 +198,7 @@ const orbit=$('.sky-wheel');
 const caption=$('.reading-light');
 const demo=$('.orbit-demo');
 const tree={
-  about:['변준영','게임 클라이언트 개발 · 한국공학대학교 게임공학과','atlas'],
+  about:['변준영','UX가 좋은 게임을 기획하고 개발합니다','atlas'],
   profile:['변준영','한국공학대학교 게임공학과에 재학 중이며 C++와 Unity로 게임을 개발합니다.'],
   atlas:['경험','게임 개발, AI 협업과 기획 경험을 소개합니다.','work','ai','lead'],
   work:['게임 개발','직접 개발한 게임 네 편을 소개합니다.','coredawn','chaos-tank-arena','yutochess','cafe'],
@@ -224,6 +224,7 @@ const tree={
 };
 // Keep the role separate from the one example in the reading area.
 const context={
+  about:'게임개발자',
   profile:'게임 클라이언트 개발',
   cup:'섭외 대상',
   'chaos-tank-arena':'C++ · OpenGL · 120Hz 물리',
