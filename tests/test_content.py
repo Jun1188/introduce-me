@@ -77,6 +77,17 @@ class Content(unittest.TestCase):
    self.assertIn(value,script)
   self.assertIn('.sky-wheel .orbit-hit',style)
   self.assertIn('[data-sweeping]',style)
+ def test_default_motion_and_fullscreen(self):
+  script=(ROOT/'app.js').read_text()
+  style=(ROOT/'style.css').read_text()
+  for value in ['setMotion(true);','document.documentElement.requestFullscreen()','event.isTrusted','autoFullscreenAttempted=true','fullscreenchange','startFullscreen(event)','fullscreenHint.hidden=true','performance.now()-lastFullscreenExit>500']:
+   self.assertIn(value,script)
+  self.assertIn('id="fullscreen" type="button"',self.text)
+  self.assertIn('전체화면으로 보기',self.text)
+  self.assertIn("active?'전체화면 끄기':'전체화면으로 보기'",script)
+  self.assertIn('id="fullscreen-hint" role="status" hidden',self.text)
+  self.assertIn('#fullscreen-hint{position:fixed',style)
+  self.assertIn("if(enteringAtlas&&moving)",script)
  def test_game_demo_buttons_removed(self):
   script=(ROOT/'app.js').read_text()
   self.assertIn("!['chaos-tank-arena','coredawn','yutochess'].includes(key)",script)
