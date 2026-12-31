@@ -133,6 +133,11 @@ class Content(unittest.TestCase):
   supplement=overview.split('<section id="supplement"')[1].split('<section id="earlier-results"')[0]
   earlier=overview.split('<section id="earlier-results"')[1]
   self.assertEqual(overview.count('class="measure-card"'),19)
+  self.assertNotIn('<small>2026.12.',overview)
+  self.assertNotIn('12/31 ·',overview)
+  self.assertNotIn('12/30 ·',overview)
+  self.assertEqual(overview.count('<summary>측정 환경과 출처</summary>'),3)
+  self.assertNotIn('<div class="hub-status">',overview)
   self.assertEqual(earlier.count('class="measure-card"'),6)
   self.assertEqual(supplement.count('class="measure-card"'),5)
   for group in ['latest','supplement','earlier-results']:
