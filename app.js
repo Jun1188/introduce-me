@@ -5,7 +5,7 @@ const back = $('#back');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const ease = 'cubic-bezier(.18,.76,.22,1)';
 const current=$('.journey');
-let moving;
+let moving, finishArrival=null;
 
 
 // Use the same annual totals as the calendar refreshed by GitHub Actions.
@@ -96,6 +96,7 @@ function draw(now) {
 function setMotion(enabled) {
   moving=enabled;
   if (!enabled) {
+    finishArrival?.();
     document.querySelectorAll('.burst').forEach(node=>node.remove());
     for (const effect of current.getAnimations({subtree:true})) effect.cancel();
   }
@@ -550,6 +551,54 @@ function point(node) {
   const rect=node.getBoundingClientRect();
   return {x:rect.left+rect.width/2,y:rect.top+rect.height/2};
 }
+function playArrivalZoom(tick){
+  const rect=hubPoint.getBoundingClientRect();
+  const layer=element('div');
+  layer.className='arrival-transit';
+  layer.setAttribute('aria-hidden','true');
+  const flare=element('div');
+  flare.className='arrival-transit-star';
+  flare.append(element('i'));
+  layer.append(flare);
+  document.body.append(layer);
+  hubPoint.classList.add('arrival-origin-hidden');
+  flare.style.width=rect.width+'px';
+  const dx=rect.left+rect.width/2-innerWidth/2;
+  const dy=rect.top+rect.height/2-innerHeight/2;
+  // Account for fullscreen increasing the viewport; use a composited transform
+  // rather than resizing a large element on every animation frame.
+  const coverScale=Math.max(1,2.4*Math.max(innerWidth,innerHeight,screen.width,screen.height)/Math.max(1,rect.width));
+  const start={transform:'translate(calc(-50% + '+dx+'px), calc(-50% + '+dy+'px)) scale(1)'};
+  const end={transform:'translate(-50%,-50%) scale('+coverScale+')'};
+  const duration=960;
+  // Expand the real star silhouette to beyond the viewport; the new scene
+  // becomes visible beneath it before the alpha fade has finished.
+  const zoom=flare.animate([start,end],{id:'arrival-zoom',duration,easing:'cubic-bezier(.38,.04,.18,1)',fill:'both'});
+  zoom.finished.catch(()=>{});
+  const fade=layer.animate([{opacity:1},{opacity:.88,offset:.28},{opacity:.54,offset:.56},{opacity:0}],{duration,easing:'linear',fill:'both'});
+  let advanced=false;
+  const advance=()=>{
+    if(advanced)return;
+    advanced=true;
+    if(revision===tick)location.hash='#atlas';
+  };
+  const reveal=setTimeout(advance,430);
+  let finished=false;
+  function finish(){
+    if(finished)return;
+    finished=true;
+    clearTimeout(reveal);
+    advance();
+    layer.remove();
+    hubPoint.classList.remove('arrival-origin-hidden');
+    if(finishArrival===finish)finishArrival=null;
+    zoom.cancel();
+    fade.cancel();
+  }
+  finishArrival=finish;
+  // Use the completion of the fade, including cancellation, to free the overlay.
+  fade.finished.then(finish,finish);
+}
 function renderOrbit(initial=false) {
   if(location.hash==='#main' && key) return;
   const [hash,previewKey]=location.hash.slice(1).split('/');
@@ -571,7 +620,6 @@ function renderOrbit(initial=false) {
   const start=point(incoming||hubPoint);
   const startSize=(incoming||hubPoint).getBoundingClientRect().width;
   const tick=++revision;
-  for(const animation of hubPoint.getAnimations())if(animation.id==='arrival-zoom')animation.cancel();
   if (!initial && moving && !caption.hidden) {
     const ghost=caption.cloneNode(true);
     ghost.classList.add('fading-copy');
@@ -627,7 +675,7 @@ function renderOrbit(initial=false) {
   hubPoint.setAttribute('aria-label','이전 단계로 돌아가기');
   hubPoint.onclick=()=>back.click();
   const enteringAtlas=previous==='about'&&key==='atlas';
-  if(enteringAtlas&&moving)hubPoint.animate([{scale:'1.22'},{scale:'1'}],{duration:560,easing:'cubic-bezier(.15,.78,.3,1)'});
+  if(enteringAtlas&&moving)hubPoint.animate([{opacity:0,scale:'.96'},{opacity:1,scale:'1'}],{duration:460,easing:ease});
   for(const animation of plane.getAnimations()) animation.cancel();
   const geometry=layout(key,branches.length);
   const {positions}=geometry;
@@ -654,9 +702,7 @@ function renderOrbit(initial=false) {
         const rect=hubPoint.getBoundingClientRect();
         waves.push({x:rect.left+rect.width/2,y:rect.top+rect.height/2,start:performance.now(),arrival:rect.width*.60});
         if(waves.length>20)waves.shift();
-        hubPoint.animate([{scale:'1'},{scale:'1.10',offset:.38},{scale:'1.30'}],{id:'arrival-zoom',duration:560,easing:'cubic-bezier(.35,.05,.18,1)',fill:'forwards'}).finished.then(()=>{
-          if(revision===tick)location.hash='#atlas';
-        },()=>{if(revision===tick)location.hash='#atlas';});
+        playArrivalZoom(tick);
       };
     }
     star.style.left=x+'%';
