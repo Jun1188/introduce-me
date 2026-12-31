@@ -71,10 +71,13 @@ class Content(unittest.TestCase):
    self.assertTrue((ROOT/'projects'/f'{name}.html').is_file())
  def test_arrival_effect(self):
   script=(ROOT/'app.js').read_text()
-  for value in ["if(!firstStar){","arrival:rect.width*.60","arrival ? 520","id:'arrival-zoom',duration:560","scale:'1.30'","scale:'1.22'","if(enteringAtlas&&moving)"]:
+  for value in ["if(!firstStar){","arrival:rect.width*.60","arrival ? 520","id:'arrival-zoom'","2.4*Math.max(innerWidth,innerHeight,screen.width,screen.height)","opacity:.54,offset:.56","const reveal=setTimeout(advance,430)","fade.finished.then(finish,finish)","if(enteringAtlas&&moving)"]:
    self.assertIn(value,script)
   self.assertNotIn("scale:'1.18'",script)
-  self.assertIn("-webkit-tap-highlight-color:transparent",(ROOT/'style.css').read_text())
+  style=(ROOT/'style.css').read_text()
+  self.assertIn("-webkit-tap-highlight-color:transparent",style)
+  self.assertIn(".arrival-transit{position:fixed;inset:0;overflow:hidden",style)
+  self.assertIn("body[data-view=arrival] .focus-star.arrival-origin-hidden",style)
  def test_orbit_input_contract(self):
   script=(ROOT/'app.js').read_text()
   style=(ROOT/'style.css').read_text()
