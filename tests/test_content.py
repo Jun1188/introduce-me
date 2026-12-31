@@ -105,7 +105,7 @@ class Content(unittest.TestCase):
   text=(ROOT/'projects/ai-hub.html').read_text()
   doc=Document();doc.feed(text)
   self.assertEqual(len(doc.ids),len(set(doc.ids)))
-  for panel in ['overview','supplement','memory','skills','rsi','rea','debug','studio','queue']:
+  for panel in ['overview','architecture','latest','supplement','memory','skills','rsi','rea','debug','studio','queue']:
    self.assertIn(panel,doc.ids)
    self.assertIn('#'+panel,doc.links)
   for value in ['10.549','3.968','3.141','1.136','0.7407','0.2189','180.481','76.187','30.95','74.06','46,389','41,408','146','325','0/384','2,114','9,181']:
@@ -124,6 +124,14 @@ class Content(unittest.TestCase):
   self.assertNotIn('로컬 모델 교체와 원복',supplement)
   for boundary in ['검토 후보','기존 방식 유지','청구 비용은 아닙니다','전체 게임 프레임 지연','다른 PC의 실제 수신']:
    self.assertIn(boundary,supplement)
+  arch=text.split('<article id="architecture"')[1].split('</article>')[0]
+  latest=text.split('<article id="latest"')[1].split('</article>')[0]
+  self.assertEqual(arch.count('class="hub-layer"'),4)
+  self.assertEqual(latest.count('class="measure-card"'),8)
+  for value in ['848.7','612.4','31.7','13.5','39.72','3.84','10,635','2,280','149 → 156','9.994','1,838.5','a084cf77']:
+   self.assertIn(value,latest)
+  for boundary in ['별도 성능 후보','원본 반영 보류','실제 청구액은 아닙니다','앱 설치·실제 GPU·Blender 검증은 미수행']:
+   self.assertIn(boundary,latest)
   for private in ['drive.google.com','135by135by','C:\\Users\\','api_key','ghp_','Jun1188/AI-Hub/blob/main']:
    self.assertNotIn(private,text)
  def test_profile(self):
