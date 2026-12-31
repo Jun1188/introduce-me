@@ -490,8 +490,9 @@ function addGraphic(id,full){
   return chart;
 }
 
-function describe(id) {
+function describe(id,animateCaption=true) {
   if(chosen===id) return;
+  for(const animation of caption.getAnimations())animation.cancel();
   chosen=id;
   const [name,summary]=tree[id];
   for(const card of cards) {
@@ -544,11 +545,16 @@ function describe(id) {
     }
     if(['events','network','foundation','community'].includes(id)) putLink('동아리 기록 ↗','https://jun1188.github.io/idiots/');
   }
-  if (moving) caption.animate([{opacity:.15,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:320,easing:ease});
+  if (moving&&animateCaption) caption.animate([{opacity:.15,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:320,easing:ease});
 }
 function point(node) {
   const rect=node.getBoundingClientRect();
   return {x:rect.left+rect.width/2,y:rect.top+rect.height/2};
+}
+function isReturnRoute(previous,next,backHref,history,parentMap){
+  return Boolean(previous&&previous!==next&&(
+    backHref==='#'+next||parentMap[previous]===next||history.includes(next)
+  ));
 }
 function renderOrbit(initial=false) {
   if(location.hash==='#main' && key) return;
@@ -567,12 +573,17 @@ function renderOrbit(initial=false) {
   const oldCollaboration=['review','devlog','handoff'].includes(hash);
   const next=oldCollaboration?'collaboration-case':Object.hasOwn(tree,hash)?hash:(['games','knowledge','action','tech'].includes(hash)?'work':['tools','collab'].includes(hash)?'ai':'about');
   const previous=key;
+  const returning=!initial&&isReturnRoute(previous,next,back.getAttribute('href'),trailKeys,parent);
+  // A return restores the settled parent layout instead of replaying the
+  // long forward sweep or scaling the entire ring from a leaf-sized star.
   const incoming=cards.find(b=>b.dataset.key===next);
-  const start=point(incoming||hubPoint);
-  const startSize=(incoming||hubPoint).getBoundingClientRect().width;
+  const start=returning?null:point(incoming||hubPoint);
+  const startSize=returning?0:(incoming||hubPoint).getBoundingClientRect().width;
   const tick=++revision;
   for(const animation of hubPoint.getAnimations())if(animation.id==='arrival-zoom')animation.cancel();
-  if (!initial && moving && !caption.hidden) {
+  for(const animation of caption.getAnimations())animation.cancel();
+  for(const residue of current.querySelectorAll('.fading-copy,[data-departing]'))residue.remove();
+  if (!initial && moving && !returning && !caption.hidden) {
     const ghost=caption.cloneNode(true);
     ghost.classList.add('fading-copy');
     ghost.inert=true;
@@ -583,9 +594,12 @@ function renderOrbit(initial=false) {
   }
   // The orbit transition is the only selection animation.
   for(const card of cards) {
-    if(!moving || card===incoming || previous==='about' || card.getAnimations().some(animation=>animation.id==='orbit-sweep'&&animation.playState==='running')) card.remove();
-    else {
+    if(!moving || returning || card===incoming || previous==='about' || card.getAnimations().some(animation=>animation.id==='orbit-sweep'&&animation.playState==='running')) {
+      for(const animation of card.getAnimations({subtree:true}))animation.cancel();
+      card.remove();
+    } else {
       orbit.append(card);
+      card.dataset.departing='true';
       card.inert=true;
       card.removeAttribute('href');
       card.animate([{opacity:1},{opacity:0,scale:.75}],{duration:230,easing:ease,fill:'forwards'}).finished.then(()=>card.remove(),()=>card.remove());
@@ -633,7 +647,7 @@ function renderOrbit(initial=false) {
   const {positions}=geometry;
   caption.hidden=false;
   for(const animation of path.getAnimations()) animation.cancel();
-  if(moving && !entry && branches.length) {
+  if(moving && !returning && !entry && branches.length) {
     path.animate([{strokeDashoffset:100},{strokeDashoffset:0}],{duration:780,delay:initial?0:160,easing:'ease-in-out',fill:'backwards'});
   }
   for(const [i,child] of branches.entries()){
@@ -675,10 +689,10 @@ function renderOrbit(initial=false) {
     star.onpointerdown=()=>{touching=true;};
     star.onpointerup=star.onpointercancel=star.onblur=()=>{touching=false;};
     star.onfocus=()=>{if(star.matches(':focus-visible'))settle?.();if(!touching)preview();};
-    if(moving&&branches.length>1) settle=sweepIn(star,i,geometry,initial);
+    if(moving&&branches.length>1&&!returning) settle=sweepIn(star,i,geometry,initial);
   }
   const selected=branches.includes(previewKey)?previewKey:null;
-  describe(entry?key:selected||key);
+  describe(entry?key:selected||key,initial);
   updateOrbitHits(geometry);
   if(!branches.length && !['chaos-tank-arena','coredawn','yutochess'].includes(key) && figures.get(key)) {
     const fig=figures.get(key);
@@ -695,7 +709,9 @@ function renderOrbit(initial=false) {
     caption.append(trigger);
   }
   // Measure after the caption and links settle into their grid rows.
-  if(moving&&!initial&&!enteringAtlas) {
+  if(moving&&returning) {
+    plane.animate([{opacity:.74,transform:'translateY(5px) scale(.985)'},{opacity:1,transform:'none'}],{id:'orbit-return',duration:230,easing:ease});
+  } else if(moving&&!initial&&!enteringAtlas) {
     const end=point(hubPoint);
     // Convert viewport measurements to local coordinates, including an in-flight demo zoom.
     const zoom=orbit.getBoundingClientRect().width/orbit.offsetWidth;
@@ -706,7 +722,7 @@ function renderOrbit(initial=false) {
       {transform:'none'}
     ],{duration:720,easing:ease});
   }
-  if(moving&&!initial) caption.animate([{opacity:0},{opacity:1}],{duration:300,delay:165,fill:'backwards'});
+  if(moving&&!initial) caption.animate(returning?[{opacity:.45,transform:'translateY(-4px)'},{opacity:1,transform:'none'}]:[{opacity:0},{opacity:1}],{duration:returning?200:300,delay:returning?0:165,easing:ease,fill:'backwards'});
   if(initial && moving) {
     orbit.animate([{opacity:.4,transform:'scale(.88)'},{opacity:1,transform:'scale(1)'}],{duration:960,easing:ease});
   }
@@ -721,8 +737,7 @@ function closeDemo(){
   demo.hidden=true;
   caption.hidden=false;
   const trigger=caption.querySelector('button');
-  trigger.hidden=false;
-  trigger.focus();
+  if(trigger){trigger.hidden=false;trigger.focus({preventScroll:true});}
 }
 back.onclick=event=>{if(expandedDemo){event.preventDefault();closeDemo();}};
 addEventListener('keydown',event=>{
