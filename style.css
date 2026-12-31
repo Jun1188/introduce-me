@@ -808,3 +808,9 @@ body[data-view=detail] .reading-light:before{content:"";position:absolute;z-inde
 .sky-wheel,.sky-wheel *{-webkit-tap-highlight-color:transparent}
 .sky-wheel[data-layout=start] .orbit-choice:is(:active,:focus:not(:focus-visible)){background:transparent;box-shadow:none;outline:none}
 .sky-wheel[data-layout=start] .orbit-hit{background:transparent;box-shadow:none}
+
+
+/* Fullscreen is an optional native mode. Keep the control and hint unobtrusive. */
+header #fullscreen{margin-left:0;white-space:nowrap;font-size:inherit}
+#fullscreen-hint{position:fixed;z-index:20;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;background:#0a1428d6;border:1px solid #cce7ff30;border-radius:12px;color:#f0f6ff;font-size:13px;line-height:1.5;text-align:center;box-shadow:0 8px 24px #0004;pointer-events:none;backdrop-filter:blur(12px)}
+@media(max-width:820px){header #fullscreen{font-size:12px}}

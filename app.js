@@ -102,13 +102,59 @@ function setMotion(enabled) {
   document.body.classList.toggle('motion-off',!enabled);
   document.body.classList.toggle('motion-on',enabled);
   motion.textContent=enabled ? '모션 끄기' : '모션 켜기';
+  motion.setAttribute('aria-pressed',String(enabled));
   waves.length=trail.length=0;
   draw(performance.now());
 }
 resize();
-setMotion(!reduced.matches);
+setMotion(true);
 motion.onclick=()=>setMotion(!moving);
 reduced.onchange=()=>setMotion(!reduced.matches);
+
+const fullscreenButton=$('#fullscreen');
+const fullscreenHint=$('#fullscreen-hint');
+let autoFullscreenAttempted=false, fullscreenPending=false, fullscreenHintTimer, lastFullscreenExit=-Infinity;
+const fullscreenSupported=Boolean(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+fullscreenButton.hidden=!fullscreenSupported;
+function syncFullscreen(){
+  const active=Boolean(document.fullscreenElement);
+  fullscreenButton.textContent=active?'전체화면 끄기':'전체화면으로 보기';
+  fullscreenButton.setAttribute('aria-pressed',String(active));
+  clearTimeout(fullscreenHintTimer);
+  fullscreenHint.hidden=!active;
+  if(active){
+    fullscreenHint.textContent=matchMedia('(pointer:coarse)').matches?'전체화면 끄기 버튼으로 종료할 수 있습니다.':'ESC를 누르면 전체화면을 종료할 수 있습니다.';
+    fullscreenHintTimer=setTimeout(()=>{fullscreenHint.hidden=true;},3200);
+  }else{
+    lastFullscreenExit=performance.now();
+  }
+}
+function enterFullscreen(){
+  if(!fullscreenSupported||document.fullscreenElement||fullscreenPending)return;
+  fullscreenPending=true;
+  // Native fullscreen must be requested synchronously from a trusted gesture.
+  try {
+    Promise.resolve(document.documentElement.requestFullscreen()).catch(()=>{}).finally(()=>{fullscreenPending=false;});
+  } catch {
+    fullscreenPending=false;
+  }
+}
+function startFullscreen(event){
+  if(autoFullscreenAttempted||!event.isTrusted||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  autoFullscreenAttempted=true;
+  enterFullscreen();
+}
+fullscreenButton.onclick=()=>{
+  autoFullscreenAttempted=true;
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  else enterFullscreen();
+};
+document.addEventListener('fullscreenchange',syncFullscreen);
+// The first star's existing click animation runs in the same user gesture;
+// the capture phase requests fullscreen before that animation or hash change.
+document.addEventListener('click',event=>{
+  if(event.button===0&&event.target.closest?.('.sky-wheel[data-layout=start] .orbit-choice'))startFullscreen(event);
+},true);
 addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>draw(performance.now()));
 addEventListener('pointerdown',e=>{
@@ -152,7 +198,7 @@ const orbit=$('.sky-wheel');
 const caption=$('.reading-light');
 const demo=$('.orbit-demo');
 const tree={
-  about:['변준영','게임 클라이언트 개발 · 한국공학대학교 게임공학과','atlas'],
+  about:['변준영','UX가 좋은 게임을 기획하고 개발합니다','atlas'],
   profile:['변준영','한국공학대학교 게임공학과에 재학 중이며 C++와 Unity로 게임을 개발합니다.'],
   atlas:['경험','게임 개발, AI 협업과 기획 경험을 소개합니다.','work','ai','lead'],
   work:['게임 개발','직접 개발한 게임 네 편을 소개합니다.','coredawn','chaos-tank-arena','yutochess','cafe'],
@@ -178,6 +224,7 @@ const tree={
 };
 // Keep the role separate from the one example in the reading area.
 const context={
+  about:'게임개발자',
   profile:'게임 클라이언트 개발',
   cup:'섭외 대상',
   'chaos-tank-arena':'C++ · OpenGL · 120Hz 물리',
@@ -443,8 +490,9 @@ function addGraphic(id,full){
   return chart;
 }
 
-function describe(id) {
+function describe(id,animateCaption=true) {
   if(chosen===id) return;
+  for(const animation of caption.getAnimations())animation.cancel();
   chosen=id;
   const [name,summary]=tree[id];
   for(const card of cards) {
@@ -497,11 +545,16 @@ function describe(id) {
     }
     if(['events','network','foundation','community'].includes(id)) putLink('동아리 기록 ↗','https://jun1188.github.io/idiots/');
   }
-  if (moving) caption.animate([{opacity:.15,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:320,easing:ease});
+  if (moving&&animateCaption) caption.animate([{opacity:.15,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:320,easing:ease});
 }
 function point(node) {
   const rect=node.getBoundingClientRect();
   return {x:rect.left+rect.width/2,y:rect.top+rect.height/2};
+}
+function isReturnRoute(previous,next,backHref,history,parentMap){
+  return Boolean(previous&&previous!==next&&(
+    backHref==='#'+next||parentMap[previous]===next||history.includes(next)
+  ));
 }
 function renderOrbit(initial=false) {
   if(location.hash==='#main' && key) return;
@@ -520,11 +573,17 @@ function renderOrbit(initial=false) {
   const oldCollaboration=['review','devlog','handoff'].includes(hash);
   const next=oldCollaboration?'collaboration-case':Object.hasOwn(tree,hash)?hash:(['games','knowledge','action','tech'].includes(hash)?'work':['tools','collab'].includes(hash)?'ai':'about');
   const previous=key;
+  const returning=!initial&&isReturnRoute(previous,next,back.getAttribute('href'),trailKeys,parent);
+  // A return restores the settled parent layout instead of replaying the
+  // long forward sweep or scaling the entire ring from a leaf-sized star.
   const incoming=cards.find(b=>b.dataset.key===next);
-  const start=point(incoming||hubPoint);
-  const startSize=(incoming||hubPoint).getBoundingClientRect().width;
+  const start=returning?null:point(incoming||hubPoint);
+  const startSize=returning?0:(incoming||hubPoint).getBoundingClientRect().width;
   const tick=++revision;
-  if (!initial && moving && !caption.hidden) {
+  for(const animation of hubPoint.getAnimations())if(animation.id==='arrival-zoom')animation.cancel();
+  for(const animation of caption.getAnimations())animation.cancel();
+  for(const residue of current.querySelectorAll('.fading-copy,[data-departing]'))residue.remove();
+  if (!initial && moving && !returning && !caption.hidden) {
     const ghost=caption.cloneNode(true);
     ghost.classList.add('fading-copy');
     ghost.inert=true;
@@ -535,9 +594,12 @@ function renderOrbit(initial=false) {
   }
   // The orbit transition is the only selection animation.
   for(const card of cards) {
-    if(!moving || card===incoming || previous==='about' || card.getAnimations().some(animation=>animation.id==='orbit-sweep'&&animation.playState==='running')) card.remove();
-    else {
+    if(!moving || returning || card===incoming || previous==='about' || card.getAnimations().some(animation=>animation.id==='orbit-sweep'&&animation.playState==='running')) {
+      for(const animation of card.getAnimations({subtree:true}))animation.cancel();
+      card.remove();
+    } else {
       orbit.append(card);
+      card.dataset.departing='true';
       card.inert=true;
       card.removeAttribute('href');
       card.animate([{opacity:1},{opacity:0,scale:.75}],{duration:230,easing:ease,fill:'forwards'}).finished.then(()=>card.remove(),()=>card.remove());
@@ -579,13 +641,13 @@ function renderOrbit(initial=false) {
   hubPoint.setAttribute('aria-label','이전 단계로 돌아가기');
   hubPoint.onclick=()=>back.click();
   const enteringAtlas=previous==='about'&&key==='atlas';
-  if(enteringAtlas&&moving)hubPoint.animate([{scale:'1.04'},{scale:'1'}],{duration:360,easing:ease});
+  if(enteringAtlas&&moving)hubPoint.animate([{scale:'1.22'},{scale:'1'}],{duration:560,easing:'cubic-bezier(.15,.78,.3,1)'});
   for(const animation of plane.getAnimations()) animation.cancel();
   const geometry=layout(key,branches.length);
   const {positions}=geometry;
   caption.hidden=false;
   for(const animation of path.getAnimations()) animation.cancel();
-  if(moving && !entry && branches.length) {
+  if(moving && !returning && !entry && branches.length) {
     path.animate([{strokeDashoffset:100},{strokeDashoffset:0}],{duration:780,delay:initial?0:160,easing:'ease-in-out',fill:'backwards'});
   }
   for(const [i,child] of branches.entries()){
@@ -606,7 +668,7 @@ function renderOrbit(initial=false) {
         const rect=hubPoint.getBoundingClientRect();
         waves.push({x:rect.left+rect.width/2,y:rect.top+rect.height/2,start:performance.now(),arrival:rect.width*.60});
         if(waves.length>20)waves.shift();
-        hubPoint.animate([{scale:'1'},{scale:'.97',offset:.32},{scale:'1.04'}],{duration:180,easing:ease}).finished.then(()=>{
+        hubPoint.animate([{scale:'1'},{scale:'1.10',offset:.38},{scale:'1.30'}],{id:'arrival-zoom',duration:560,easing:'cubic-bezier(.35,.05,.18,1)',fill:'forwards'}).finished.then(()=>{
           if(revision===tick)location.hash='#atlas';
         },()=>{if(revision===tick)location.hash='#atlas';});
       };
@@ -627,10 +689,10 @@ function renderOrbit(initial=false) {
     star.onpointerdown=()=>{touching=true;};
     star.onpointerup=star.onpointercancel=star.onblur=()=>{touching=false;};
     star.onfocus=()=>{if(star.matches(':focus-visible'))settle?.();if(!touching)preview();};
-    if(moving&&branches.length>1) settle=sweepIn(star,i,geometry,initial);
+    if(moving&&branches.length>1&&!returning) settle=sweepIn(star,i,geometry,initial);
   }
   const selected=branches.includes(previewKey)?previewKey:null;
-  describe(entry?key:selected||key);
+  describe(entry?key:selected||key,initial);
   updateOrbitHits(geometry);
   if(!branches.length && !['chaos-tank-arena','coredawn','yutochess'].includes(key) && figures.get(key)) {
     const fig=figures.get(key);
@@ -647,7 +709,9 @@ function renderOrbit(initial=false) {
     caption.append(trigger);
   }
   // Measure after the caption and links settle into their grid rows.
-  if(moving&&!initial&&!enteringAtlas) {
+  if(moving&&returning) {
+    plane.animate([{opacity:.74,transform:'translateY(5px) scale(.985)'},{opacity:1,transform:'none'}],{id:'orbit-return',duration:230,easing:ease});
+  } else if(moving&&!initial&&!enteringAtlas) {
     const end=point(hubPoint);
     // Convert viewport measurements to local coordinates, including an in-flight demo zoom.
     const zoom=orbit.getBoundingClientRect().width/orbit.offsetWidth;
@@ -658,7 +722,7 @@ function renderOrbit(initial=false) {
       {transform:'none'}
     ],{duration:720,easing:ease});
   }
-  if(moving&&!initial) caption.animate([{opacity:0},{opacity:1}],{duration:300,delay:165,fill:'backwards'});
+  if(moving&&!initial) caption.animate(returning?[{opacity:.45,transform:'translateY(-4px)'},{opacity:1,transform:'none'}]:[{opacity:0},{opacity:1}],{duration:returning?200:300,delay:returning?0:165,easing:ease,fill:'backwards'});
   if(initial && moving) {
     orbit.animate([{opacity:.4,transform:'scale(.88)'},{opacity:1,transform:'scale(1)'}],{duration:960,easing:ease});
   }
@@ -673,15 +737,15 @@ function closeDemo(){
   demo.hidden=true;
   caption.hidden=false;
   const trigger=caption.querySelector('button');
-  trigger.hidden=false;
-  trigger.focus();
+  if(trigger){trigger.hidden=false;trigger.focus({preventScroll:true});}
 }
 back.onclick=event=>{if(expandedDemo){event.preventDefault();closeDemo();}};
 addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&!back.hidden)back.click();
+  if(event.key==='Escape'&&!back.hidden&&!document.fullscreenElement&&performance.now()-lastFullscreenExit>500)back.click();
   if(key==='about'&&event.key==='Enter'&&!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&
      !event.target.closest?.('a,button,input,textarea,select,[contenteditable]')){
     event.preventDefault();
+    startFullscreen(event);
     cards[0]?.click();
   }
 });

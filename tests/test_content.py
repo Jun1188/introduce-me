@@ -16,7 +16,12 @@ class Content(unittest.TestCase):
  def setUpClass(cls):
   cls.text=(ROOT/'index.html').read_text();cls.doc=Document();cls.doc.feed(cls.text)
  def test_identity(self):
-  self.assertIn('게임 클라이언트 개발',self.text)
+  self.assertIn('게임개발자',self.text)
+  self.assertIn('UX가 좋은 게임을 기획하고 개발합니다',self.text)
+  script=(ROOT/'app.js').read_text()
+  self.assertIn("about:['변준영','UX가 좋은 게임을 기획하고 개발합니다','atlas']",script)
+  self.assertIn("about:'게임개발자'",script)
+  self.assertNotIn('게임 클라이언트 개발 · 한국공학대학교 게임공학과',script)
   self.assertIn('한국공학대학교 게임공학과 재학',self.text)
  def test_structure(self):
   self.assertEqual(1,self.doc.h1);self.assertEqual(len(self.doc.ids),len(set(self.doc.ids)))
@@ -66,7 +71,7 @@ class Content(unittest.TestCase):
    self.assertTrue((ROOT/'projects'/f'{name}.html').is_file())
  def test_arrival_effect(self):
   script=(ROOT/'app.js').read_text()
-  for value in ["if(!firstStar){","arrival:rect.width*.60","arrival ? 520","duration:180","if(enteringAtlas&&moving)"]:
+  for value in ["if(!firstStar){","arrival:rect.width*.60","arrival ? 520","id:'arrival-zoom',duration:560","scale:'1.30'","scale:'1.22'","if(enteringAtlas&&moving)"]:
    self.assertIn(value,script)
   self.assertNotIn("scale:'1.18'",script)
   self.assertIn("-webkit-tap-highlight-color:transparent",(ROOT/'style.css').read_text())
@@ -77,6 +82,24 @@ class Content(unittest.TestCase):
    self.assertIn(value,script)
   self.assertIn('.sky-wheel .orbit-hit',style)
   self.assertIn('[data-sweeping]',style)
+ def test_default_motion_and_fullscreen(self):
+  script=(ROOT/'app.js').read_text()
+  style=(ROOT/'style.css').read_text()
+  for value in ['setMotion(true);','document.documentElement.requestFullscreen()','event.isTrusted','autoFullscreenAttempted=true','fullscreenchange','startFullscreen(event)','fullscreenHint.hidden=true','performance.now()-lastFullscreenExit>500']:
+   self.assertIn(value,script)
+  self.assertIn('id="fullscreen" type="button"',self.text)
+  self.assertIn('전체화면으로 보기',self.text)
+  self.assertIn("active?'전체화면 끄기':'전체화면으로 보기'",script)
+  self.assertIn('id="fullscreen-hint" role="status" hidden',self.text)
+  self.assertIn('#fullscreen-hint{position:fixed',style)
+  self.assertIn("if(enteringAtlas&&moving)",script)
+ def test_back_navigation_transition(self):
+  script=(ROOT/'app.js').read_text()
+  for value in ['function isReturnRoute','const returning=!initial&&isReturnRoute','!returning && !caption.hidden','[data-departing]','returning || card===incoming','branches.length>1&&!returning',"id:'orbit-return',duration:230",'delay:returning?0:165','trigger.focus({preventScroll:true})']:
+   self.assertIn(value,script)
+  self.assertIn("scale:'1.30'",script)
+  self.assertNotIn('arrival-radiance',script)
+  self.assertNotIn('arrival-transit',script)
  def test_game_demo_buttons_removed(self):
   script=(ROOT/'app.js').read_text()
   self.assertIn("!['chaos-tank-arena','coredawn','yutochess'].includes(key)",script)
@@ -105,7 +128,7 @@ class Content(unittest.TestCase):
   text=(ROOT/'projects/ai-hub.html').read_text()
   doc=Document();doc.feed(text)
   self.assertEqual(len(doc.ids),len(set(doc.ids)))
-  for panel in ['overview','supplement','memory','skills','rsi','rea','debug','studio','queue']:
+  for panel in ['overview','architecture','memory','skills','rsi','rea','debug','studio','queue']:
    self.assertIn(panel,doc.ids)
    self.assertIn('#'+panel,doc.links)
   for value in ['10.549','3.968','3.141','1.136','0.7407','0.2189','180.481','76.187','30.95','74.06','46,389','41,408','146','325','0/384','2,114','9,181']:
@@ -113,10 +136,22 @@ class Content(unittest.TestCase):
   for boundary in ['시험용으로 만든 60문항','자동 적용 보류','코드 커버리지나 기능 완료율이 아닙니다','다른 PC의 설치']:
    self.assertIn(boundary,text)
   overview=text.split('<article id="overview"')[1].split('</article>')[0]
-  supplement=text.split('<article id="supplement"')[1].split('</article>')[0]
-  self.assertEqual(overview.count('class="measure-card"'),6)
+  latest=overview.split('<section id="latest"')[1].split('<section id="supplement"')[0]
+  supplement=overview.split('<section id="supplement"')[1].split('<section id="earlier-results"')[0]
+  earlier=overview.split('<section id="earlier-results"')[1]
+  self.assertEqual(overview.count('class="measure-card"'),19)
+  self.assertNotIn('<small>2026.12.',overview)
+  self.assertNotIn('12/31 ·',overview)
+  self.assertNotIn('12/30 ·',overview)
+  self.assertEqual(overview.count('<summary>측정 환경과 출처</summary>'),3)
+  self.assertNotIn('<div class="hub-status">',overview)
+  self.assertEqual(earlier.count('class="measure-card"'),6)
   self.assertEqual(supplement.count('class="measure-card"'),5)
-  self.assertIn('href="#supplement"',overview)
+  for group in ['latest','supplement','earlier-results']:
+   self.assertIn(group,doc.ids)
+   self.assertNotIn('#'+group,doc.links)
+  self.assertIn("legacyResult?'#overview'",text)
+  self.assertNotIn('같은 작업의 실행 횟수',text)
   for value in ['10,595','4,298','59.43%','30/30','49/64','24/64','39/64','56.111','519.1','575.2']:
    self.assertIn(value,supplement)
   self.assertNotIn('릴리스 검토 · 보고서 작성 시점',supplement)
@@ -124,6 +159,13 @@ class Content(unittest.TestCase):
   self.assertNotIn('로컬 모델 교체와 원복',supplement)
   for boundary in ['검토 후보','기존 방식 유지','청구 비용은 아닙니다','전체 게임 프레임 지연','다른 PC의 실제 수신']:
    self.assertIn(boundary,supplement)
+  arch=text.split('<article id="architecture"')[1].split('</article>')[0]
+  self.assertEqual(arch.count('class="hub-layer"'),4)
+  self.assertEqual(latest.count('class="measure-card"'),8)
+  for value in ['848.7','612.4','31.7','13.5','39.72','3.84','10,635','2,280','149 → 156','9.994','1,838.5','a084cf77']:
+   self.assertIn(value,latest)
+  for boundary in ['별도 성능 후보','원본 반영 보류','실제 청구액은 아닙니다','앱 설치·실제 GPU·Blender 검증은 미수행']:
+   self.assertIn(boundary,latest)
   for private in ['drive.google.com','135by135by','C:\\Users\\','api_key','ghp_','Jun1188/AI-Hub/blob/main']:
    self.assertNotIn(private,text)
  def test_profile(self):
