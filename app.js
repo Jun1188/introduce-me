@@ -556,10 +556,14 @@ function playArrivalZoom(tick){
   const layer=element('div');
   layer.className='arrival-transit';
   layer.setAttribute('aria-hidden','true');
+  const ambient=element('div');
+  ambient.className='arrival-ambient-light';
   const flare=element('div');
   flare.className='arrival-transit-star';
-  flare.append(element('i'));
-  layer.append(flare);
+  const radiance=element('span');
+  radiance.className='arrival-radiance';
+  flare.append(element('i'),radiance);
+  layer.append(ambient,flare);
   document.body.append(layer);
   hubPoint.classList.add('arrival-origin-hidden');
   flare.style.width=rect.width+'px';
@@ -575,6 +579,19 @@ function playArrivalZoom(tick){
   // becomes visible beneath it before the alpha fade has finished.
   const zoom=flare.animate([start,end],{id:'arrival-zoom',duration,easing:'cubic-bezier(.38,.04,.18,1)',fill:'both'});
   zoom.finished.catch(()=>{});
+  // The star brightens from its core; independent soft light layers swell
+  // before the crossfade, rather than flashing the whole viewport white.
+  const bloom=radiance.animate([
+    {opacity:.12,transform:'scale(.52)'},
+    {opacity:.94,transform:'scale(.92)',offset:.33},
+    {opacity:.60,transform:'scale(1.18)',offset:.62},
+    {opacity:0,transform:'scale(1.33)'}
+  ],{id:'arrival-radiance',duration,easing:'ease-in-out',fill:'both'});
+  const lightSpill=ambient.animate([
+    {opacity:0},{opacity:.82,offset:.38},{opacity:.34,offset:.69},{opacity:0}
+  ],{id:'arrival-light-spill',duration,easing:'ease-in-out',fill:'both'});
+  bloom.finished.catch(()=>{});
+  lightSpill.finished.catch(()=>{});
   const fade=layer.animate([{opacity:1},{opacity:.88,offset:.28},{opacity:.54,offset:.56},{opacity:0}],{duration,easing:'linear',fill:'both'});
   let advanced=false;
   const advance=()=>{
@@ -593,6 +610,8 @@ function playArrivalZoom(tick){
     hubPoint.classList.remove('arrival-origin-hidden');
     if(finishArrival===finish)finishArrival=null;
     zoom.cancel();
+    bloom.cancel();
+    lightSpill.cancel();
     fade.cancel();
   }
   finishArrival=finish;
