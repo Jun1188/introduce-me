@@ -105,7 +105,7 @@ class Content(unittest.TestCase):
   text=(ROOT/'projects/ai-hub.html').read_text()
   doc=Document();doc.feed(text)
   self.assertEqual(len(doc.ids),len(set(doc.ids)))
-  for panel in ['overview','architecture','latest','supplement','memory','skills','rsi','rea','debug','studio','queue']:
+  for panel in ['overview','architecture','memory','skills','rsi','rea','debug','studio','queue']:
    self.assertIn(panel,doc.ids)
    self.assertIn('#'+panel,doc.links)
   for value in ['10.549','3.968','3.141','1.136','0.7407','0.2189','180.481','76.187','30.95','74.06','46,389','41,408','146','325','0/384','2,114','9,181']:
@@ -113,10 +113,17 @@ class Content(unittest.TestCase):
   for boundary in ['시험용으로 만든 60문항','자동 적용 보류','코드 커버리지나 기능 완료율이 아닙니다','다른 PC의 설치']:
    self.assertIn(boundary,text)
   overview=text.split('<article id="overview"')[1].split('</article>')[0]
-  supplement=text.split('<article id="supplement"')[1].split('</article>')[0]
-  self.assertEqual(overview.count('class="measure-card"'),6)
+  latest=overview.split('<section id="latest"')[1].split('<section id="supplement"')[0]
+  supplement=overview.split('<section id="supplement"')[1].split('<section id="earlier-results"')[0]
+  earlier=overview.split('<section id="earlier-results"')[1]
+  self.assertEqual(overview.count('class="measure-card"'),19)
+  self.assertEqual(earlier.count('class="measure-card"'),6)
   self.assertEqual(supplement.count('class="measure-card"'),5)
-  self.assertIn('href="#supplement"',overview)
+  for group in ['latest','supplement','earlier-results']:
+   self.assertIn(group,doc.ids)
+   self.assertNotIn('#'+group,doc.links)
+  self.assertIn("legacyResult?'#overview'",text)
+  self.assertNotIn('같은 작업의 실행 횟수',text)
   for value in ['10,595','4,298','59.43%','30/30','49/64','24/64','39/64','56.111','519.1','575.2']:
    self.assertIn(value,supplement)
   self.assertNotIn('릴리스 검토 · 보고서 작성 시점',supplement)
@@ -125,7 +132,6 @@ class Content(unittest.TestCase):
   for boundary in ['검토 후보','기존 방식 유지','청구 비용은 아닙니다','전체 게임 프레임 지연','다른 PC의 실제 수신']:
    self.assertIn(boundary,supplement)
   arch=text.split('<article id="architecture"')[1].split('</article>')[0]
-  latest=text.split('<article id="latest"')[1].split('</article>')[0]
   self.assertEqual(arch.count('class="hub-layer"'),4)
   self.assertEqual(latest.count('class="measure-card"'),8)
   for value in ['848.7','612.4','31.7','13.5','39.72','3.84','10,635','2,280','149 → 156','9.994','1,838.5','a084cf77']:
