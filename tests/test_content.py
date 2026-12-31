@@ -16,7 +16,12 @@ class Content(unittest.TestCase):
  def setUpClass(cls):
   cls.text=(ROOT/'index.html').read_text();cls.doc=Document();cls.doc.feed(cls.text)
  def test_identity(self):
-  self.assertIn('게임 클라이언트 개발',self.text)
+  self.assertIn('게임개발자',self.text)
+  self.assertIn('UX가 좋은 게임을 기획하고 개발합니다',self.text)
+  script=(ROOT/'app.js').read_text()
+  self.assertIn("about:['변준영','UX가 좋은 게임을 기획하고 개발합니다','atlas']",script)
+  self.assertIn("about:'게임개발자'",script)
+  self.assertNotIn('게임 클라이언트 개발 · 한국공학대학교 게임공학과',script)
   self.assertIn('한국공학대학교 게임공학과 재학',self.text)
  def test_structure(self):
   self.assertEqual(1,self.doc.h1);self.assertEqual(len(self.doc.ids),len(set(self.doc.ids)))
