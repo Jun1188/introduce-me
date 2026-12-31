@@ -93,6 +93,13 @@ class Content(unittest.TestCase):
   self.assertIn('id="fullscreen-hint" role="status" hidden',self.text)
   self.assertIn('#fullscreen-hint{position:fixed',style)
   self.assertIn("if(enteringAtlas&&moving)",script)
+ def test_back_navigation_transition(self):
+  script=(ROOT/'app.js').read_text()
+  for value in ['function isReturnRoute','const returning=!initial&&isReturnRoute','!returning && !caption.hidden','[data-departing]','returning || card===incoming','branches.length>1&&!returning',"id:'orbit-return',duration:230",'delay:returning?0:165','trigger.focus({preventScroll:true})']:
+   self.assertIn(value,script)
+  self.assertIn("scale:'1.30'",script)
+  self.assertNotIn('arrival-radiance',script)
+  self.assertNotIn('arrival-transit',script)
  def test_game_demo_buttons_removed(self):
   script=(ROOT/'app.js').read_text()
   self.assertIn("!['chaos-tank-arena','coredawn','yutochess'].includes(key)",script)
