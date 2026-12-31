@@ -71,7 +71,7 @@ class Content(unittest.TestCase):
    self.assertTrue((ROOT/'projects'/f'{name}.html').is_file())
  def test_arrival_effect(self):
   script=(ROOT/'app.js').read_text()
-  for value in ["if(!firstStar){","arrival:rect.width*.60","arrival ? 520","duration:180","if(enteringAtlas&&moving)"]:
+  for value in ["if(!firstStar){","arrival:rect.width*.60","arrival ? 520","id:'arrival-zoom',duration:560","scale:'1.30'","scale:'1.22'","if(enteringAtlas&&moving)"]:
    self.assertIn(value,script)
   self.assertNotIn("scale:'1.18'",script)
   self.assertIn("-webkit-tap-highlight-color:transparent",(ROOT/'style.css').read_text())
