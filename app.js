@@ -571,6 +571,7 @@ function renderOrbit(initial=false) {
   const start=point(incoming||hubPoint);
   const startSize=(incoming||hubPoint).getBoundingClientRect().width;
   const tick=++revision;
+  for(const animation of hubPoint.getAnimations())if(animation.id==='arrival-zoom')animation.cancel();
   if (!initial && moving && !caption.hidden) {
     const ghost=caption.cloneNode(true);
     ghost.classList.add('fading-copy');
@@ -626,7 +627,7 @@ function renderOrbit(initial=false) {
   hubPoint.setAttribute('aria-label','이전 단계로 돌아가기');
   hubPoint.onclick=()=>back.click();
   const enteringAtlas=previous==='about'&&key==='atlas';
-  if(enteringAtlas&&moving)hubPoint.animate([{scale:'1.04'},{scale:'1'}],{duration:360,easing:ease});
+  if(enteringAtlas&&moving)hubPoint.animate([{scale:'1.22'},{scale:'1'}],{duration:560,easing:'cubic-bezier(.15,.78,.3,1)'});
   for(const animation of plane.getAnimations()) animation.cancel();
   const geometry=layout(key,branches.length);
   const {positions}=geometry;
@@ -653,7 +654,7 @@ function renderOrbit(initial=false) {
         const rect=hubPoint.getBoundingClientRect();
         waves.push({x:rect.left+rect.width/2,y:rect.top+rect.height/2,start:performance.now(),arrival:rect.width*.60});
         if(waves.length>20)waves.shift();
-        hubPoint.animate([{scale:'1'},{scale:'.97',offset:.32},{scale:'1.04'}],{duration:180,easing:ease}).finished.then(()=>{
+        hubPoint.animate([{scale:'1'},{scale:'1.10',offset:.38},{scale:'1.30'}],{id:'arrival-zoom',duration:560,easing:'cubic-bezier(.35,.05,.18,1)',fill:'forwards'}).finished.then(()=>{
           if(revision===tick)location.hash='#atlas';
         },()=>{if(revision===tick)location.hash='#atlas';});
       };
