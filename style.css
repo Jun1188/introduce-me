@@ -823,3 +823,7 @@ header #fullscreen{margin-left:0;white-space:nowrap;font-size:inherit}
 .arrival-transit-star:before{inset:-7%;border-radius:50%;background:radial-gradient(circle,#f8fdff80 0%,#b8e5ff36 12%,#699fea16 32%,transparent 65%)}
 .arrival-transit-star:after{inset:7%;clip-path:polygon(50% 0,52.5% 43%,63% 37%,57% 47.5%,100% 50%,57% 52.5%,63% 63%,52.5% 57%,50% 100%,47.5% 57%,37% 63%,43% 52.5%,0 50%,43% 47.5%,37% 37%,47.5% 43%);background:radial-gradient(circle,#fff 0 13%,#f1fbff 26%,#b2deffcf 57%,#7cbaff29 100%);filter:drop-shadow(0 0 9px #c5eaff)}
 body[data-view=arrival] .focus-star.arrival-origin-hidden{opacity:0!important}
+
+/* Luminous core, soft spill, and elongated starlight bloom. No hard flash. */
+.arrival-ambient-light{position:absolute;inset:0;opacity:0;pointer-events:none;will-change:opacity;background:radial-gradient(ellipse at center,#b2ddff6b 0%,#689cfb38 25%,#6a73c81b 47%,transparent 76%);mix-blend-mode:screen}
+.arrival-radiance{position:absolute;inset:-23%;border-radius:50%;opacity:0;pointer-events:none;will-change:transform,opacity;mix-blend-mode:screen;background:radial-gradient(ellipse 7% 45% at 50% 50%,#eefbffb3 0%,#a9dcff38 22%,transparent 78%),radial-gradient(ellipse 45% 7% at 50% 50%,#eefbffad 0%,#9acfff30 24%,transparent 78%),radial-gradient(circle,#ffffffd0 0%,#dff3ff9c 7%,#a3d8ff64 15%,#80a9fc27 31%,transparent 69%)}
