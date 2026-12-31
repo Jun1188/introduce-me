@@ -102,13 +102,59 @@ function setMotion(enabled) {
   document.body.classList.toggle('motion-off',!enabled);
   document.body.classList.toggle('motion-on',enabled);
   motion.textContent=enabled ? '모션 끄기' : '모션 켜기';
+  motion.setAttribute('aria-pressed',String(enabled));
   waves.length=trail.length=0;
   draw(performance.now());
 }
 resize();
-setMotion(!reduced.matches);
+setMotion(true);
 motion.onclick=()=>setMotion(!moving);
 reduced.onchange=()=>setMotion(!reduced.matches);
+
+const fullscreenButton=$('#fullscreen');
+const fullscreenHint=$('#fullscreen-hint');
+let autoFullscreenAttempted=false, fullscreenPending=false, fullscreenHintTimer, lastFullscreenExit=-Infinity;
+const fullscreenSupported=Boolean(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+fullscreenButton.hidden=!fullscreenSupported;
+function syncFullscreen(){
+  const active=Boolean(document.fullscreenElement);
+  fullscreenButton.textContent=active?'전체화면 끄기':'전체화면으로 보기';
+  fullscreenButton.setAttribute('aria-pressed',String(active));
+  clearTimeout(fullscreenHintTimer);
+  fullscreenHint.hidden=!active;
+  if(active){
+    fullscreenHint.textContent=matchMedia('(pointer:coarse)').matches?'전체화면 끄기 버튼으로 종료할 수 있습니다.':'ESC를 누르면 전체화면을 종료할 수 있습니다.';
+    fullscreenHintTimer=setTimeout(()=>{fullscreenHint.hidden=true;},3200);
+  }else{
+    lastFullscreenExit=performance.now();
+  }
+}
+function enterFullscreen(){
+  if(!fullscreenSupported||document.fullscreenElement||fullscreenPending)return;
+  fullscreenPending=true;
+  // Native fullscreen must be requested synchronously from a trusted gesture.
+  try {
+    Promise.resolve(document.documentElement.requestFullscreen()).catch(()=>{}).finally(()=>{fullscreenPending=false;});
+  } catch {
+    fullscreenPending=false;
+  }
+}
+function startFullscreen(event){
+  if(autoFullscreenAttempted||!event.isTrusted||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  autoFullscreenAttempted=true;
+  enterFullscreen();
+}
+fullscreenButton.onclick=()=>{
+  autoFullscreenAttempted=true;
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  else enterFullscreen();
+};
+document.addEventListener('fullscreenchange',syncFullscreen);
+// The first star's existing click animation runs in the same user gesture;
+// the capture phase requests fullscreen before that animation or hash change.
+document.addEventListener('click',event=>{
+  if(event.button===0&&event.target.closest?.('.sky-wheel[data-layout=start] .orbit-choice'))startFullscreen(event);
+},true);
 addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>draw(performance.now()));
 addEventListener('pointerdown',e=>{
@@ -678,10 +724,11 @@ function closeDemo(){
 }
 back.onclick=event=>{if(expandedDemo){event.preventDefault();closeDemo();}};
 addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&!back.hidden)back.click();
+  if(event.key==='Escape'&&!back.hidden&&!document.fullscreenElement&&performance.now()-lastFullscreenExit>500)back.click();
   if(key==='about'&&event.key==='Enter'&&!event.repeat&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&
      !event.target.closest?.('a,button,input,textarea,select,[contenteditable]')){
     event.preventDefault();
+    startFullscreen(event);
     cards[0]?.click();
   }
 });
