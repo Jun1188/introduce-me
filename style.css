@@ -814,3 +814,12 @@ body[data-view=detail] .reading-light:before{content:"";position:absolute;z-inde
 header #fullscreen{margin-left:0;white-space:nowrap;font-size:inherit}
 #fullscreen-hint{position:fixed;z-index:20;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;background:#0a1428d6;border:1px solid #cce7ff30;border-radius:12px;color:#f0f6ff;font-size:13px;line-height:1.5;text-align:center;box-shadow:0 8px 24px #0004;pointer-events:none;backdrop-filter:blur(12px)}
 @media(max-width:820px){header #fullscreen{font-size:12px}}
+
+/* The entrance star expands independently of the next orbit's layout. */
+.arrival-transit{position:fixed;inset:0;overflow:hidden;z-index:15;pointer-events:none;isolation:isolate}
+.arrival-transit-star{position:absolute;left:50%;top:50%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;will-change:transform}
+.arrival-transit-star i,.arrival-transit-star:before,.arrival-transit-star:after{content:"";position:absolute;pointer-events:none}
+.arrival-transit-star i{inset:6%;border-radius:50%;opacity:.75;background:radial-gradient(circle,#e4f7ff42 0%,#8ccaff28 23%,#467fcd12 46%,transparent 72%)}
+.arrival-transit-star:before{inset:-7%;border-radius:50%;background:radial-gradient(circle,#f8fdff80 0%,#b8e5ff36 12%,#699fea16 32%,transparent 65%)}
+.arrival-transit-star:after{inset:7%;clip-path:polygon(50% 0,52.5% 43%,63% 37%,57% 47.5%,100% 50%,57% 52.5%,63% 63%,52.5% 57%,50% 100%,47.5% 57%,37% 63%,43% 52.5%,0 50%,43% 47.5%,37% 37%,47.5% 43%);background:radial-gradient(circle,#fff 0 13%,#f1fbff 26%,#b2deffcf 57%,#7cbaff29 100%);filter:drop-shadow(0 0 9px #c5eaff)}
+body[data-view=arrival] .focus-star.arrival-origin-hidden{opacity:0!important}
